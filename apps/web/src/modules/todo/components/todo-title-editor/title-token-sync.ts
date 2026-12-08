@@ -7,28 +7,42 @@ import {
   $isRangeSelection,
   $setSelection,
   type ElementNode,
+  type LexicalNode,
   type PointType,
 } from "lexical";
-import { findTimeTokens } from "@tomato/time-parser";
+import { TitleTokenKind } from "../../todo.constants";
+import { findTitleTokens } from "../../utils/find-title-tokens";
+import { $createTagTokenNode, $isTagTokenNode } from "./tag-token-node";
 import { $createTimeTokenNode, $isTimeTokenNode } from "./time-token-node";
 
-export const SYNC_TAG = "time-token-sync";
+export const SYNC_TAG = "title-token-sync";
 
 type Segment = {
   text: string;
-  isToken: boolean;
+  /** `null` for plain text. */
+  kind: TitleTokenKind | null;
 };
 
 function toSegments(text: string): Segment[] {
   const segments: Segment[] = [];
   let cursor = 0;
-  for (const { start, end } of findTimeTokens(text)) {
-    if (start > cursor) segments.push({ text: text.slice(cursor, start), isToken: false });
-    segments.push({ text: text.slice(start, end), isToken: true });
+  for (const { start, end, kind } of findTitleTokens(text)) {
+    if (start > cursor) segments.push({ text: text.slice(cursor, start), kind: null });
+    segments.push({ text: text.slice(start, end), kind });
     cursor = end;
   }
-  if (cursor < text.length) segments.push({ text: text.slice(cursor), isToken: false });
+  if (cursor < text.length) segments.push({ text: text.slice(cursor), kind: null });
   return segments;
+}
+
+function $kindOf(node: LexicalNode): TitleTokenKind | null {
+  if ($isTagTokenNode(node)) return TitleTokenKind.TAG;
+  return $isTimeTokenNode(node) ? TitleTokenKind.TIME : null;
+}
+
+function $createSegmentNode({ text, kind }: Segment) {
+  if (kind === TitleTokenKind.TAG) return $createTagTokenNode(text);
+  return kind === TitleTokenKind.TIME ? $createTimeTokenNode(text) : $createTextNode(text);
 }
 
 function $getParagraph() {
@@ -50,7 +64,7 @@ function $isInSync(paragraph: ElementNode, segments: Segment[]) {
     children.length === segments.length &&
     children.every(
       (child, index) =>
-        child.getTextContent() === segments[index].text && $isTimeTokenNode(child) === segments[index].isToken,
+        child.getTextContent() === segments[index].text && $kindOf(child) === segments[index].kind,
     )
   );
 }
@@ -74,7 +88,7 @@ function $selectTextOffsets(paragraph: ElementNode, anchor: number, focus: numbe
   $setSelection(selection);
 }
 
-export function $syncTimeTokens() {
+export function $syncTitleTokens() {
   const paragraph = $getParagraph();
   if (!paragraph) return;
 
@@ -88,10 +102,6 @@ export function $syncTimeTokens() {
     : null;
 
   paragraph.clear();
-  paragraph.append(
-    ...segments.map((segment) =>
-      segment.isToken ? $createTimeTokenNode(segment.text) : $createTextNode(segment.text),
-    ),
-  );
+  paragraph.append(...segments.map($createSegmentNode));
   if (offsets) $selectTextOffsets(paragraph, offsets[0], offsets[1]);
 }

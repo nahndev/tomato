@@ -14,6 +14,7 @@ const SECTION_TITLES: Record<Section, string> = {
 };
 
 interface TodoUserBoardProps extends TodoHandlers {
+  departmentId: string;
   todos: Todo[];
   now: Date;
   isLoading: boolean;
@@ -22,7 +23,7 @@ interface TodoUserBoardProps extends TodoHandlers {
   onAdd?: (draft: TodoDraft) => Promise<void>;
 }
 
-export function TodoUserBoard({ todos, now, isLoading, hasError, onAdd, ...handlers }: TodoUserBoardProps) {
+export function TodoUserBoard({ departmentId, todos, now, isLoading, hasError, onAdd, ...handlers }: TodoUserBoardProps) {
   const groups = groupBySection(todos, now);
 
   return (
@@ -47,7 +48,7 @@ export function TodoUserBoard({ todos, now, isLoading, hasError, onAdd, ...handl
       </DataState>
       {onAdd && (
         <div className={cn(groups.length > 0 && "border-t border-border")}>
-          <TodoQuickAdd onAdd={onAdd} />
+          <TodoQuickAdd departmentId={departmentId} onAdd={onAdd} />
         </div>
       )}
     </div>

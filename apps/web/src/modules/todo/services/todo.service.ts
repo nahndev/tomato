@@ -1,7 +1,7 @@
 import { apiClient } from "@/shared/lib/api-client";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import { TODO_HISTORY_PAGE_SIZE } from "../todo.constants";
-import type { CreateTodoInput, EditTodoInput, Todo, TodoRange } from "../todo.types";
+import type { CreateTodoInput, CreateTodoTagInput, EditTodoInput, Todo, TodoRange, TodoTag, UpdateTodoTagInput } from "../todo.types";
 
 const todosUrl = (departmentId: string) => `/departments/${departmentId}/todos`;
 
@@ -41,4 +41,21 @@ export async function editTodo(departmentId: string, id: string, input: EditTodo
 
 export async function deleteTodo(departmentId: string, id: string): Promise<void> {
   await apiClient.delete(`${todosUrl(departmentId)}/${id}`);
+}
+
+const todoTagsUrl = (departmentId: string) => `/departments/${departmentId}/todo-tags`;
+
+export async function listTodoTags(departmentId: string, signal?: AbortSignal): Promise<TodoTag[]> {
+  const { data } = await apiClient.get<TodoTag[]>(todoTagsUrl(departmentId), { signal });
+  return data;
+}
+
+export async function createTodoTag(departmentId: string, input: CreateTodoTagInput): Promise<TodoTag> {
+  const { data } = await apiClient.post<TodoTag>(todoTagsUrl(departmentId), input);
+  return data;
+}
+
+export async function updateTodoTag(departmentId: string, id: string, input: UpdateTodoTagInput): Promise<TodoTag> {
+  const { data } = await apiClient.patch<TodoTag>(`${todoTagsUrl(departmentId)}/${id}`, input);
+  return data;
 }

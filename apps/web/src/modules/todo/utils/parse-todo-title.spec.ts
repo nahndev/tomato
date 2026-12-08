@@ -22,6 +22,14 @@ describe("parseTodoTitle", () => {
     expect(parseTodoTitle("Tomorrow", now)).toEqual({ title: "Tomorrow", deadlineAt: null });
   });
 
+  it("keeps the tags in the title and never reads them as time info", () => {
+    expect(parseTodoTitle("#design review tomorrow 10:00", now)).toEqual({
+      title: "#design review",
+      deadlineAt: local(12, 4, 10),
+    });
+    expect(parseTodoTitle("Plan #today", now)).toEqual({ title: "Plan #today", deadlineAt: null });
+  });
+
   it("keeps an invalid date in the title", () => {
     expect(parseTodoTitle("Ticket 31/02 tomorrow", now)).toEqual({ title: "Ticket 31/02", deadlineAt: local(12, 4, 8, 15) });
   });

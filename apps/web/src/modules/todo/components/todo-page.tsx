@@ -66,13 +66,14 @@ export function TodoPage({ departmentId }: { departmentId: string }) {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-8 p-4 md:flex-row">
-      <TodoSidebar users={members} summaries={summaries} selected={selectedUser?.id ?? TODO_EVERYONE_ITEM} onSelect={setSelected} />
+      <TodoSidebar departmentId={departmentId} users={members} summaries={summaries} selected={selectedUser?.id ?? TODO_EVERYONE_ITEM} onSelect={setSelected} />
       <div className="flex w-full min-w-0 flex-1 flex-col gap-8">
         <TodoHeader now={now} memberCount={members.length} overdueCount={overdueCount} onNewTodo={openNewTodo} />
         {selectedUser ? (
           <div key={selectedUser.id} className="flex flex-col gap-6">
             <TodoUserBoard
               key={isOwner ? quickAddKey : undefined}
+              departmentId={departmentId}
               todos={selectedTodos}
               now={now}
               isLoading={isLoading}

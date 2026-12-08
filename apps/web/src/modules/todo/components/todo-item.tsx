@@ -16,6 +16,7 @@ import { formatTime } from "../utils/format-time";
 import { isOverdue } from "../utils/is-overdue";
 import { isPending } from "../utils/is-pending";
 import { TodoItemEditor } from "./todo-item-editor";
+import { TodoTitleText } from "./todo-title-text";
 
 interface TodoItemProps extends TodoHandlers {
   todo: Todo;
@@ -62,7 +63,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
             title={todo.title}
             className={cn("truncate text-sm", isCompleted && "text-muted-foreground line-through")}
           >
-            {todo.title}
+            <TodoTitleText title={todo.title} departmentId={todo.departmentId} />
           </Typography>
           <Typography className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
             {late && (

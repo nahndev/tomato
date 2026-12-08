@@ -7,12 +7,16 @@ import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { PlainTextPlugin } from "@lexical/react/LexicalPlainTextPlugin";
 import { cn, Typography } from "@tomato/ui";
 import { $createParagraphNode, $createTextNode, $getRoot } from "lexical";
+import { TagColorPlugin } from "./tag-color-plugin";
+import { TagTokenNode } from "./tag-token-node";
 import { TimeTokenNode } from "./time-token-node";
-import { TimeTokenPlugin } from "./time-token-plugin";
+import { TitleTokenPlugin } from "./title-token-plugin";
 
 interface TodoTitleEditorProps {
   placeholder: string;
   initialValue?: string;
+  /** Colors of the department tags, by name. */
+  tagColors: ReadonlyMap<string, string>;
   className?: string;
   onChange: (text: string) => void;
   onSubmit: () => void;
@@ -23,6 +27,7 @@ interface TodoTitleEditorProps {
 export function TodoTitleEditor({
   placeholder,
   initialValue = "",
+  tagColors,
   className,
   onChange,
   onSubmit,
@@ -33,7 +38,7 @@ export function TodoTitleEditor({
     <LexicalComposer
       initialConfig={{
         namespace: "todo-title",
-        nodes: [TimeTokenNode],
+        nodes: [TimeTokenNode, TagTokenNode],
         editorState: () => {
           const paragraph = $createParagraphNode();
           if (initialValue) paragraph.append($createTextNode(initialValue));
@@ -64,7 +69,8 @@ export function TodoTitleEditor({
           ErrorBoundary={LexicalErrorBoundary}
         />
         <AutoFocusPlugin defaultSelection="rootEnd" />
-        <TimeTokenPlugin onChange={onChange} onSubmit={onSubmit} onCancel={onCancel} onBlur={onBlur} />
+        <TitleTokenPlugin onChange={onChange} onSubmit={onSubmit} onCancel={onCancel} onBlur={onBlur} />
+        <TagColorPlugin colors={tagColors} />
       </div>
     </LexicalComposer>
   );

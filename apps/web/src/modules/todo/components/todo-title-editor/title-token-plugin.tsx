@@ -10,27 +10,27 @@ import {
   mergeRegister,
 } from "lexical";
 import { useEffect } from "react";
-import { $syncTimeTokens, SYNC_TAG } from "./time-token-sync";
+import { $syncTitleTokens, SYNC_TAG } from "./title-token-sync";
 
-interface TimeTokenPluginProps {
+interface TitleTokenPluginProps {
   onChange: (text: string) => void;
   onSubmit: () => void;
   onCancel?: () => void;
   onBlur?: () => void;
 }
 
-export function TimeTokenPlugin({ onChange, onSubmit, onCancel, onBlur }: TimeTokenPluginProps) {
+export function TitleTokenPlugin({ onChange, onSubmit, onCancel, onBlur }: TitleTokenPluginProps) {
   const [editor] = useLexicalComposerContext();
 
   useEffect(() => {
     const unregister = editor.registerUpdateListener(({ editorState, tags }) => {
       if (!tags.has(SYNC_TAG) && !editor.isComposing()) {
-        editor.update($syncTimeTokens, { tag: SYNC_TAG });
+        editor.update($syncTitleTokens, { tag: SYNC_TAG });
       }
       onChange(editorState.read(() => $getRoot().getTextContent().replace(/\n/g, " ")));
     });
-    // Highlights the time info of an initial value.
-    editor.update($syncTimeTokens, { tag: SYNC_TAG });
+    // Highlights the time info and tags of an initial value.
+    editor.update($syncTitleTokens, { tag: SYNC_TAG });
     return unregister;
   }, [editor, onChange]);
 

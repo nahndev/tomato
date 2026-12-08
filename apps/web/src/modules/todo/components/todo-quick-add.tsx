@@ -4,16 +4,19 @@ import { toast, Typography } from "@tomato/ui";
 import { useRelativeDayTime } from "@tomato/use-relative-time";
 import { PlusIcon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
+import { useTodoTags } from "../hooks/use-todo-tags";
 import { todoTitleSchema } from "../todo.schemas";
 import type { TodoDraft } from "../todo.types";
 import { toTodoDraft } from "../utils/parse-todo-title";
 import { TodoTitleEditor } from "./todo-title-editor/todo-title-editor";
 
 interface TodoQuickAddProps {
+  departmentId: string;
   onAdd: (draft: TodoDraft) => Promise<void>;
 }
 
-export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
+export function TodoQuickAdd({ departmentId, onAdd }: TodoQuickAddProps) {
+  const { colors } = useTodoTags(departmentId);
   const [value, setValue] = useState("");
   const [editorKey, setEditorKey] = useState(0);
   const isSubmittingRef = useRef(false);
@@ -42,6 +45,7 @@ export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
       <TodoTitleEditor
         key={editorKey}
         placeholder="Add a todo, e.g. Send report tomorrow 9:30"
+        tagColors={colors}
         className="h-8 border-transparent bg-transparent px-1 py-1.5 hover:border-transparent focus-visible:border-transparent focus-visible:shadow-none"
         onChange={setValue}
         onSubmit={() => void submit()}

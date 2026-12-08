@@ -10,6 +10,22 @@ export interface Todo {
   updatedAt: string;
 }
 
+export interface TodoTag {
+  id: string;
+  departmentId: string;
+  name: string;
+  color: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTodoTagInput {
+  name: string;
+  color: string;
+}
+
+export type UpdateTodoTagInput = Partial<CreateTodoTagInput>;
+
 export interface TodoRange {
   from: string;
   to: string;

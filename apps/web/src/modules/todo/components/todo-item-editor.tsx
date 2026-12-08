@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useTodoTags } from "../hooks/use-todo-tags";
 import { todoTitleSchema } from "../todo.schemas";
 import type { Todo, TodoDraft } from "../todo.types";
 import { toTodoDraft } from "../utils/parse-todo-title";
@@ -14,6 +15,7 @@ interface TodoItemEditorProps {
 
 export function TodoItemEditor({ todo, onSave, onClose }: TodoItemEditorProps) {
   const [value, setValue] = useState(todo.raw);
+  const { colors } = useTodoTags(todo.departmentId);
   const isClosedRef = useRef(false);
   // Relative words ("tomorrow", "now") keep meaning what they meant when the todo was written.
   const draft = toTodoDraft(value, new Date(todo.createdAt));
@@ -34,6 +36,7 @@ export function TodoItemEditor({ todo, onSave, onClose }: TodoItemEditorProps) {
     <TodoTitleEditor
       placeholder="e.g. Send report tomorrow 9:30"
       initialValue={todo.raw}
+      tagColors={colors}
       className="h-8 py-1.5"
       onChange={setValue}
       onSubmit={save}

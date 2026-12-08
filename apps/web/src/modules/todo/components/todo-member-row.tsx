@@ -6,6 +6,7 @@ import type { Todo } from "../todo.types";
 import { formatTime } from "../utils/format-time";
 import { isOverdue } from "../utils/is-overdue";
 import type { TodoSummary } from "../utils/summarize-todos";
+import { TodoTitleText } from "./todo-title-text";
 import { TodoUserAvatar } from "./todo-user-avatar";
 
 const RADIUS = 9;
@@ -79,7 +80,7 @@ export function TodoMemberRow({ user, summary, now, isCurrentUser, onOpen, onAdd
           <Typography className="flex min-w-0 items-center gap-2 text-xs">
             <FocusBadge todo={focus} now={now} />
             <Typography className="truncate" title={focus.title}>
-              {focus.title}
+              <TodoTitleText title={focus.title} departmentId={focus.departmentId} />
             </Typography>
           </Typography>
         ) : (
