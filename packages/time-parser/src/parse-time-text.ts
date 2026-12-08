@@ -5,6 +5,8 @@ import {
   OFFSET_UNIT_WORDS,
   OffsetUnit,
   TimeWord,
+  WEEKDAY_INDEX,
+  Weekday,
 } from './time-parser.constants';
 import type { ParsedTimeText, TimeToken } from './time-parser.types';
 
@@ -20,7 +22,8 @@ const OFFSET = `(?:\\s*([+-])\\s*(\\d{1,4})\\s*(${Object.keys(OFFSET_UNIT_BY_WOR
 
 const DATE_PATTERN = new RegExp(`${START}${CONNECTOR}(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{4}|\\d{2}))?${END}`, 'iu');
 const TIME_PATTERN = new RegExp(`${START}${CONNECTOR}(\\d{1,2})(?=:|\\s*(?:${MERIDIEM}))(?::(\\d{2}))?(?:\\s*(${MERIDIEM}))?${END}`, 'iu');
-const WORD_PATTERN = new RegExp(`${START}(${Object.values(TimeWord).join('|')})${OFFSET}${END}`, 'iu');
+const WORDS = [...Object.values(TimeWord), ...Object.values(Weekday)];
+const WORD_PATTERN = new RegExp(`${START}${CONNECTOR}(${WORDS.join('|')})${OFFSET}${END}`, 'iu');
 
 function parseDate(match: RegExpExecArray, now: Date) {
   const day = Number(match[1]);
@@ -44,10 +47,15 @@ function parseTime(match: RegExpExecArray) {
 }
 
 function parseWord(match: RegExpExecArray) {
-  const word = match[1].toLowerCase() as TimeWord;
+  const word = match[1].toLowerCase() as TimeWord | Weekday;
   if (!match[2]) return { word, offset: null };
   const amount = Number(match[3]) * (match[2] === '-' ? -1 : 1);
   return { word, offset: { amount, unit: OFFSET_UNIT_BY_WORD[match[4].toLowerCase()] } };
+}
+
+function getDayOffset(word: TimeWord | Weekday, now: Date) {
+  if (word in DAY_OFFSET) return DAY_OFFSET[word as TimeWord];
+  return (WEEKDAY_INDEX[word as Weekday] - now.getDay() + 7) % 7;
 }
 
 function scanTimeText(input: string, now: Date) {
@@ -85,7 +93,7 @@ export function parseTimeText(input: string, now = new Date()): ParsedTimeText {
   if (date) {
     result.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
   } else if (word) {
-    result.setDate(result.getDate() + DAY_OFFSET[word.word]);
+    result.setDate(result.getDate() + getDayOffset(word.word, now));
   }
 
   const { hours, minutes } = time ?? { hours: now.getHours(), minutes: now.getMinutes() };

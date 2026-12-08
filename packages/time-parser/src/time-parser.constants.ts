@@ -14,6 +14,29 @@ export const DAY_OFFSET = {
   [TimeWord.NOW]: 0,
 } as const satisfies Record<TimeWord, number>;
 
+export const Weekday = {
+  SUNDAY: 'sunday',
+  MONDAY: 'monday',
+  TUESDAY: 'tuesday',
+  WEDNESDAY: 'wednesday',
+  THURSDAY: 'thursday',
+  FRIDAY: 'friday',
+  SATURDAY: 'saturday',
+} as const;
+
+export type Weekday = (typeof Weekday)[keyof typeof Weekday];
+
+/** Same order as `Date.getDay()`. */
+export const WEEKDAY_INDEX = {
+  [Weekday.SUNDAY]: 0,
+  [Weekday.MONDAY]: 1,
+  [Weekday.TUESDAY]: 2,
+  [Weekday.WEDNESDAY]: 3,
+  [Weekday.THURSDAY]: 4,
+  [Weekday.FRIDAY]: 5,
+  [Weekday.SATURDAY]: 6,
+} as const satisfies Record<Weekday, number>;
+
 export const Meridiem = {
   AM: 'am',
   PM: 'pm',

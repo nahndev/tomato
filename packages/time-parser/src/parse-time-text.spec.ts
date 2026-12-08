@@ -35,6 +35,20 @@ describe('parseTimeText', () => {
     expect(parseTimeText(input, now)).toMatchObject({ text, date });
   });
 
+  it.each([
+    ['Standup friday', 'Standup', local(12, 4, 8, 15)],
+    ['Standup on Monday', 'Standup', local(12, 7, 8, 15)],
+    ['Retro wednesday 16:00', 'Retro', local(12, 9, 16)],
+    ['Review thursday', 'Review', local(12, 3, 8, 15)],
+    ['Deploy saturday + 2h', 'Deploy', local(12, 5, 10, 15)],
+  ])('detects a weekday in %s as its next day, today included', (input, text, date) => {
+    expect(parseTimeText(input, now)).toMatchObject({ text, date });
+  });
+
+  it('keeps the connector of a relative word in its token', () => {
+    expect(findTimeTokens('Call by tomorrow', now)).toEqual([{ start: 5, end: 16 }]);
+  });
+
   it('combines a date or word with a time', () => {
     expect(parseTimeText('Demo 22/12 14:00', now)).toMatchObject({ text: 'Demo', date: local(12, 22, 14) });
     expect(parseTimeText('Tomorrow review PR 10:00', now)).toMatchObject({ text: 'review PR', date: local(12, 4, 10) });
