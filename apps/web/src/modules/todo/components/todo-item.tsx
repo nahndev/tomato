@@ -9,6 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Spinner,
   Typography,
 } from "@tomato/ui";
 import { useLate, useRelativeDayTime } from "@tomato/use-relative-time";
@@ -17,6 +18,7 @@ import { useState } from "react";
 import type { Todo, TodoHandlers } from "../todo.types";
 import { formatTime } from "../utils/format-time";
 import { isOverdue } from "../utils/is-overdue";
+import { isPending } from "../utils/is-pending";
 import { TodoItemEditor } from "./todo-item-editor";
 
 interface TodoItemProps extends TodoHandlers {
@@ -71,6 +73,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
                 <Typography aria-hidden>·</Typography>
               </>
             )}
+            {isPending(todo, now) && <Spinner aria-label="Pending" className="size-3" />}
             {todo.completedAt ? (
               <Typography>Done at {formatTime(new Date(todo.completedAt))}</Typography>
             ) : (
