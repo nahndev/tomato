@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { formatStartAt } from "./format-start-at";
+
+const now = new Date(2026, 11, 3, 8, 15);
+
+describe("formatStartAt", () => {
+  it("names the nearby days", () => {
+    expect(formatStartAt(new Date(2026, 11, 3, 9, 30), now)).toBe("Today 09:30");
+    expect(formatStartAt(new Date(2026, 11, 4, 14, 0), now)).toBe("Tomorrow 14:00");
+    expect(formatStartAt(new Date(2026, 11, 2, 7, 5), now)).toBe("Yesterday 07:05");
+  });
+
+  it("shows the date otherwise, with the year only when it differs", () => {
+    expect(formatStartAt(new Date(2026, 11, 22, 10, 0), now)).toBe("22/12 10:00");
+    expect(formatStartAt(new Date(2027, 0, 5, 10, 0), now)).toBe("05/01/2027 10:00");
+  });
+});
