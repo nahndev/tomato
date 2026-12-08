@@ -5,8 +5,14 @@ import type { CreateTodoInput, EditTodoInput, Todo, TodoRange } from "../todo.ty
 
 const todosUrl = (departmentId: string) => `/departments/${departmentId}/todos`;
 
-export async function listTodos(departmentId: string, range: TodoRange, signal?: AbortSignal): Promise<Todo[]> {
-  const { data } = await apiClient.get<Todo[]>(todosUrl(departmentId), { params: range, signal });
+/** Todos of `ownerId`, or of every user of the department when left out. */
+export async function listTodos(
+  departmentId: string,
+  range: TodoRange,
+  ownerId?: string,
+  signal?: AbortSignal,
+): Promise<Todo[]> {
+  const { data } = await apiClient.get<Todo[]>(todosUrl(departmentId), { params: { ...range, ownerId }, signal });
   return data;
 }
 
@@ -14,10 +20,11 @@ export async function listTodoHistory(
   departmentId: string,
   before: string,
   page: number,
+  ownerId?: string,
   signal?: AbortSignal,
 ): Promise<PaginatedResponse<Todo>> {
   const { data } = await apiClient.get<PaginatedResponse<Todo>>(`${todosUrl(departmentId)}/history`, {
-    params: { before, page, pageSize: TODO_HISTORY_PAGE_SIZE },
+    params: { before, page, pageSize: TODO_HISTORY_PAGE_SIZE, ownerId },
     signal,
   });
   return data;

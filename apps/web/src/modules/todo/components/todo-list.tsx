@@ -7,8 +7,8 @@ interface TodoListProps {
   title: string;
   todos: Todo[];
   highlights: TodoHighlights;
-  onToggle: (id: string, isCompleted: boolean) => void;
-  onDelete: (id: string) => void;
+  onToggle?: (id: string, isCompleted: boolean) => void;
+  onDelete?: (id: string) => void;
   onEdit?: (id: string, draft: TodoDraft) => void;
 }
 

@@ -1,6 +1,7 @@
 export interface Todo {
   id: string;
   departmentId: string;
+  ownerId: string;
   raw: string;
   title: string;
   startAt: string | null;

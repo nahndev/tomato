@@ -11,8 +11,9 @@ interface TodoItemProps {
   todo: Todo;
   isCurrent: boolean;
   isDelayed: boolean;
-  onToggle: (id: string, isCompleted: boolean) => void;
-  onDelete: (id: string) => void;
+  /** Without the handlers the row is read-only (a todo of another user). */
+  onToggle?: (id: string, isCompleted: boolean) => void;
+  onDelete?: (id: string) => void;
   onEdit?: (id: string, draft: TodoDraft) => void;
 }
 
@@ -38,7 +39,8 @@ export function TodoItem({ todo, isCurrent, isDelayed, onToggle, onDelete, onEdi
       <span className="group/check relative grid size-4 place-content-center">
         <Checkbox
           checked={isCompleted}
-          onCheckedChange={(checked) => onToggle(todo.id, checked === true)}
+          disabled={!onToggle}
+          onCheckedChange={(checked) => onToggle?.(todo.id, checked === true)}
           aria-label={`Complete ${todo.title}`}
           className={cn(isCurrent && "opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100")}
         />
@@ -79,21 +81,25 @@ export function TodoItem({ todo, isCurrent, isDelayed, onToggle, onDelete, onEdi
           >
             {todo.title}
           </Typography>
-          <ConfirmDialog
-            title={`Delete “${todo.title}”?`}
-            description="This action cannot be undone."
-            destructive="Delete"
-            onDestructive={() => onDelete(todo.id)}
-          >
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={`Delete ${todo.title}`}
-              className="text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          {onDelete ? (
+            <ConfirmDialog
+              title={`Delete “${todo.title}”?`}
+              description="This action cannot be undone."
+              destructive="Delete"
+              onDestructive={() => onDelete(todo.id)}
             >
-              <Trash2Icon />
-            </Button>
-          </ConfirmDialog>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Delete ${todo.title}`}
+                className="text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <Trash2Icon />
+              </Button>
+            </ConfirmDialog>
+          ) : (
+            <span />
+          )}
         </>
       )}
     </li>

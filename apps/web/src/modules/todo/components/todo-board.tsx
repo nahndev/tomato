@@ -1,8 +1,9 @@
 "use client";
 
-import { DataState, toast } from "@tomato/ui";
+import { DataState } from "@tomato/ui";
 import type { Todo, TodoDraft } from "../todo.types";
 import type { TodoHighlights } from "../utils/find-todo-highlights";
+import { withErrorToast } from "../utils/with-error-toast";
 import { TodoList } from "./todo-list";
 
 interface TodoBoardProps {
@@ -11,9 +12,10 @@ interface TodoBoardProps {
   hasError: boolean;
   emptyMessage: string;
   highlights: TodoHighlights;
-  onToggle: (id: string, isCompleted: boolean) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
-  onEdit: (id: string, draft: TodoDraft) => Promise<void>;
+  /** Without the handlers the todos are read-only (those of another user). */
+  onToggle?: (id: string, isCompleted: boolean) => Promise<void>;
+  onDelete?: (id: string) => Promise<void>;
+  onEdit?: (id: string, draft: TodoDraft) => Promise<void>;
 }
 
 export function TodoBoard({
@@ -26,29 +28,11 @@ export function TodoBoard({
   onDelete,
   onEdit,
 }: TodoBoardProps) {
-  async function handleEdit(id: string, draft: TodoDraft) {
-    try {
-      await onEdit(id, draft);
-    } catch {
-      toast.error("Could not save the todo");
-    }
-  }
-
-  async function handleToggle(id: string, isCompleted: boolean) {
-    try {
-      await onToggle(id, isCompleted);
-    } catch {
-      toast.error("Could not update the todo");
-    }
-  }
-
-  async function handleDelete(id: string) {
-    try {
-      await onDelete(id);
-    } catch {
-      toast.error("Could not delete the todo");
-    }
-  }
+  const handlers = {
+    onToggle: onToggle && withErrorToast(onToggle, "Could not update the todo"),
+    onDelete: onDelete && withErrorToast(onDelete, "Could not delete the todo"),
+    onEdit: onEdit && withErrorToast(onEdit, "Could not save the todo"),
+  };
 
   return (
     <DataState
@@ -63,17 +47,13 @@ export function TodoBoard({
           title="To do"
           todos={todos.filter((todo) => !todo.completedAt)}
           highlights={highlights}
-          onToggle={handleToggle}
-          onDelete={handleDelete}
-          onEdit={handleEdit}
+          {...handlers}
         />
         <TodoList
           title="Completed"
           todos={todos.filter((todo) => todo.completedAt)}
           highlights={highlights}
-          onToggle={handleToggle}
-          onDelete={handleDelete}
-          onEdit={handleEdit}
+          {...handlers}
         />
       </div>
     </DataState>

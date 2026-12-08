@@ -8,28 +8,30 @@ import { TodoQuickAdd } from "./todo-quick-add";
 
 interface TodoDailyProps {
   departmentId: string;
+  ownerId: string;
   today: Date;
+  /** Whether the todos are the current user's: only then can they be added, changed or deleted. */
+  isOwner: boolean;
 }
 
-export function TodoDaily({ departmentId, today }: TodoDailyProps) {
+export function TodoDaily({ departmentId, ownerId, today, isOwner }: TodoDailyProps) {
   const { todos, isLoading, hasError, add, edit, setCompleted, remove } = useTodos(
     departmentId,
     toRange(today, addDays(today, 1)),
+    ownerId,
   );
   const highlights = useTodoHighlights(todos);
 
   return (
     <div className="flex flex-col gap-6">
-      <TodoQuickAdd onAdd={add} />
+      {isOwner && <TodoQuickAdd onAdd={add} />}
       <TodoBoard
         todos={todos}
         isLoading={isLoading}
         hasError={hasError}
         emptyMessage="No todos yet."
         highlights={highlights}
-        onToggle={setCompleted}
-        onDelete={remove}
-        onEdit={edit}
+        {...(isOwner && { onToggle: setCompleted, onDelete: remove, onEdit: edit })}
       />
     </div>
   );

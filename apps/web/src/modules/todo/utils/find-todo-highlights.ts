@@ -8,6 +8,11 @@ export interface TodoHighlights {
 
 export const NO_HIGHLIGHTS: TodoHighlights = { currentIds: new Set(), delayedIds: new Set() };
 
+// Start times of the open todos: when one passes, the highlights change.
+export function getOpenStartTimes(todos: Todo[]): Date[] {
+  return todos.filter((todo) => !todo.completedAt && todo.startAt).map((todo) => new Date(todo.startAt as string));
+}
+
 // Current = open todo(s) with the earliest start; delayed = started while an earlier one is still open.
 export function findTodoHighlights(todos: Todo[], now = new Date()): TodoHighlights {
   const scheduled = todos.filter((todo) => !todo.completedAt && todo.startAt);

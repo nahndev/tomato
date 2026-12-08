@@ -6,10 +6,11 @@ import { todoKeys } from "../todo.keys";
 import type { TodoRange } from "../todo.types";
 import { useTodoMutations } from "./use-todo-mutations";
 
-export function useTodos(departmentId: string, range: TodoRange) {
+// Todos of `ownerId`, or of every user of the department when left out.
+export function useTodos(departmentId: string, range: TodoRange, ownerId?: string) {
   const { data, isLoading, isError } = useQuery({
-    queryKey: todoKeys.range(departmentId, range),
-    queryFn: ({ signal }) => listTodos(departmentId, range, signal),
+    queryKey: todoKeys.range(departmentId, range, ownerId),
+    queryFn: ({ signal }) => listTodos(departmentId, range, ownerId, signal),
     placeholderData: keepPreviousData,
   });
 
