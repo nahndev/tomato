@@ -7,6 +7,11 @@ export interface TodoRange {
   to?: Date;
 }
 
+export interface TodoFilter {
+  /** Keeps the todos of one user; every user's when left out. */
+  ownerId?: string;
+}
+
 export interface TodoUpdate {
   raw?: string;
   title?: string;
@@ -18,14 +23,15 @@ export interface TodoUpdate {
 export class TodosRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findMany(departmentId: string, { from, to }: TodoRange): Promise<Todo[]> {
+  findMany(departmentId: string, { from, to }: TodoRange, { ownerId }: TodoFilter = {}): Promise<Todo[]> {
     const range = from || to ? { gte: from, lt: to } : null;
     const where: Prisma.TodoWhereInput = range
       ? {
           departmentId,
+          ownerId,
           OR: [{ startAt: range }, { createdAt: range }, { completedAt: range }, { completedAt: null }],
         }
-      : { departmentId };
+      : { departmentId, ownerId };
     return this.prisma.todo.findMany({
       where,
       orderBy: [{ startAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
@@ -37,8 +43,9 @@ export class TodosRepository {
     before: Date,
     skip: number,
     take: number,
+    { ownerId }: TodoFilter = {},
   ): Promise<{ items: Todo[]; total: number }> {
-    const where: Prisma.TodoWhereInput = { departmentId, completedAt: { lt: before } };
+    const where: Prisma.TodoWhereInput = { departmentId, ownerId, completedAt: { lt: before } };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.todo.findMany({ where, orderBy: [{ completedAt: 'desc' }, { id: 'asc' }], skip, take }),
       this.prisma.todo.count({ where }),
@@ -50,7 +57,10 @@ export class TodosRepository {
     return this.prisma.todo.findFirst({ where: { id, departmentId } });
   }
 
-  create(departmentId: string, data: { raw: string; title: string; startAt: Date | null }): Promise<Todo> {
+  create(
+    departmentId: string,
+    data: { ownerId: string; raw: string; title: string; startAt: Date | null },
+  ): Promise<Todo> {
     return this.prisma.todo.create({ data: { ...data, departmentId } });
   }
 

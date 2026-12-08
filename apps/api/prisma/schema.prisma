@@ -135,6 +135,7 @@ model User {
   avatarFileId String?       @map("avatar_file_id") @db.Uuid
   addresses    UserAddress[]
   roles        UserRole[]
+  todos        Todo[]
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
@@ -221,6 +222,9 @@ model Todo {
   id           String     @id @default(uuid(7)) @db.Uuid
   departmentId String     @map("department_id") @db.Uuid
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  /// The user the todo belongs to: only they can change or delete it.
+  ownerId      String     @map("owner_id") @db.Uuid
+  owner        User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   /// The line as typed; `title` and `startAt` are parsed from it by the web.
   raw          String
   title        String
@@ -231,6 +235,7 @@ model Todo {
 
   @@index([departmentId, startAt])
   @@index([departmentId, completedAt])
+  @@index([ownerId])
   @@map("todos")
 }
 

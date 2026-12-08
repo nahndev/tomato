@@ -1,7 +1,14 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ErrorCode } from '@tomato/constants';
 import type { PaginatedResponse } from '../../common';
 import type { Todo } from '../../generated/prisma/client';
+import type { SessionUser } from '../auth/auth.types';
 import { DepartmentsService } from '../departments/departments.service';
 import type { CreateTodoDto } from './dto/create-todo.dto';
 import type { ListTodoHistoryQueryDto } from './dto/list-todo-history-query.dto';
@@ -21,12 +28,12 @@ export class TodosService {
     const to = query.to ? new Date(query.to) : undefined;
     if (from && to && to <= from) throw new BadRequestException({ details: { to: [ErrorCode.VALIDATION_FAILED] } });
     await this.departmentsService.get(departmentId);
-    return this.repository.findMany(departmentId, { from, to });
+    return this.repository.findMany(departmentId, { from, to }, { ownerId: query.ownerId });
   }
 
   async history(
     departmentId: string,
-    { before, page, pageSize }: ListTodoHistoryQueryDto,
+    { before, page, pageSize, ownerId }: ListTodoHistoryQueryDto,
   ): Promise<PaginatedResponse<Todo>> {
     await this.departmentsService.get(departmentId);
     const { items, total } = await this.repository.findCompletedBefore(
@@ -34,13 +41,17 @@ export class TodosService {
       new Date(before),
       (page - 1) * pageSize,
       pageSize,
+      { ownerId },
     );
     return { items, total, page, pageSize };
   }
 
-  async create(departmentId: string, dto: CreateTodoDto): Promise<Todo> {
+  // The todo belongs to the user creating it, who must be a member of the department.
+  async create(departmentId: string, user: SessionUser, dto: CreateTodoDto): Promise<Todo> {
     await this.departmentsService.get(departmentId);
+    if (user.departmentId !== departmentId) throw new ForbiddenException();
     return this.repository.create(departmentId, {
+      ownerId: user.userId,
       raw: dto.raw,
       title: dto.title,
       startAt: dto.startAt ? new Date(dto.startAt) : null,

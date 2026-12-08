@@ -1,25 +1,35 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Todo } from '../../generated/prisma/client';
 import type { DepartmentsService } from '../departments/departments.service';
-import type { TodoRange, TodoUpdate, TodosRepository } from './todos.repository';
+import type { TodoFilter, TodoRange, TodoUpdate, TodosRepository } from './todos.repository';
 import { TodosService } from './todos.service';
 
 const DEPARTMENT_ID = 'b1d2c3e4-0a1b-4c2d-8e3f-1a2b3c4d5e6f';
 const OTHER_DEPARTMENT_ID = 'c2e3d4f5-1b2c-4d3e-9f40-2b3c4d5e6f70';
 const MISSING_ID = 'a4c8e6b0-91d2-4a3f-b5e7-6f0d1c2b3a49';
+const USER = { userId: 'd3f4e5a6-2c3d-4e4f-a051-3c4d5e6f7081', departmentId: DEPARTMENT_ID };
+const OTHER_USER = { userId: 'e4a5f6b7-3d4e-4f50-b162-4d5e6f708192', departmentId: DEPARTMENT_ID };
+
+const ofOwner = (entity: Todo, { ownerId }: TodoFilter) => !ownerId || entity.ownerId === ownerId;
 
 class FakeRepository {
   readonly store = new Map<string, Todo>();
   lastRange: TodoRange | undefined;
 
-  async findMany(departmentId: string, range: TodoRange) {
+  async findMany(departmentId: string, range: TodoRange, filter: TodoFilter = {}) {
     this.lastRange = range;
-    return [...this.store.values()].filter((entity) => entity.departmentId === departmentId);
+    return [...this.store.values()].filter((entity) => entity.departmentId === departmentId && ofOwner(entity, filter));
   }
-  async findCompletedBefore(departmentId: string, before: Date, skip: number, take: number) {
+  async findCompletedBefore(departmentId: string, before: Date, skip: number, take: number, filter: TodoFilter = {}) {
     const completed = [...this.store.values()]
-      .filter((entity) => entity.departmentId === departmentId && entity.completedAt && entity.completedAt < before)
+      .filter(
+        (entity) =>
+          entity.departmentId === departmentId &&
+          ofOwner(entity, filter) &&
+          entity.completedAt &&
+          entity.completedAt < before,
+      )
       .sort((a, b) => (b.completedAt as Date).getTime() - (a.completedAt as Date).getTime());
     return { items: completed.slice(skip, skip + take), total: completed.length };
   }
@@ -27,7 +37,7 @@ class FakeRepository {
     const entity = this.store.get(id);
     return entity?.departmentId === departmentId ? entity : null;
   }
-  async create(departmentId: string, data: { raw: string; title: string; startAt: Date | null }) {
+  async create(departmentId: string, data: { ownerId: string; raw: string; title: string; startAt: Date | null }) {
     const now = new Date();
     const entity: Todo = {
       id: crypto.randomUUID(),
@@ -71,7 +81,7 @@ describe('TodosService', () => {
   });
 
   it('creates and lists todos of a department only', async () => {
-    const created = await service.create(DEPARTMENT_ID, {
+    const created = await service.create(DEPARTMENT_ID, USER, {
       raw: 'Send report today 9:30',
       title: 'Send report',
       startAt: '2026-12-08T09:30:00.000Z',
@@ -81,8 +91,22 @@ describe('TodosService', () => {
     expect(await service.list(OTHER_DEPARTMENT_ID, {})).toHaveLength(0);
   });
 
+  it('gives the todo to its creator and lists one user only on demand', async () => {
+    const mine = await service.create(DEPARTMENT_ID, USER, { raw: 'Mine', title: 'Mine' });
+    await service.create(DEPARTMENT_ID, OTHER_USER, { raw: 'Theirs', title: 'Theirs' });
+    expect(mine.ownerId).toBe(USER.userId);
+    expect(await service.list(DEPARTMENT_ID, {})).toHaveLength(2);
+    expect((await service.list(DEPARTMENT_ID, { ownerId: USER.userId })).map((todo) => todo.title)).toEqual(['Mine']);
+  });
+
+  it('rejects creating a todo in another department than the user', async () => {
+    await expect(
+      service.create(OTHER_DEPARTMENT_ID, USER, { raw: 'Send report', title: 'Send report' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
   it('creates a todo without start time', async () => {
-    expect((await service.create(DEPARTMENT_ID, { raw: 'Write notes', title: 'Write notes' })).startAt).toBeNull();
+    expect((await service.create(DEPARTMENT_ID, USER, { raw: 'Write notes', title: 'Write notes' })).startAt).toBeNull();
   });
 
   it('passes the range to the repository', async () => {
@@ -101,13 +125,13 @@ describe('TodosService', () => {
 
   it('rejects an unknown department', async () => {
     await expect(service.list(MISSING_ID, {})).rejects.toBeInstanceOf(NotFoundException);
-    await expect(service.create(MISSING_ID, { raw: 'Send report', title: 'Send report' })).rejects.toBeInstanceOf(
+    await expect(service.create(MISSING_ID, USER, { raw: 'Send report', title: 'Send report' })).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
 
   it('completes and reopens a todo', async () => {
-    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report', title: 'Send report' });
+    const created = await service.create(DEPARTMENT_ID, USER, { raw: 'Send report', title: 'Send report' });
     expect((await service.update(DEPARTMENT_ID, created.id, { isCompleted: true })).completedAt).toBeInstanceOf(Date);
     expect((await service.update(DEPARTMENT_ID, created.id, { isCompleted: false })).completedAt).toBeNull();
     await expect(service.update(OTHER_DEPARTMENT_ID, created.id, { isCompleted: true })).rejects.toBeInstanceOf(
@@ -116,7 +140,7 @@ describe('TodosService', () => {
   });
 
   it('edits the raw line, title and start of an open todo', async () => {
-    const created = await service.create(DEPARTMENT_ID, {
+    const created = await service.create(DEPARTMENT_ID, USER, {
       raw: 'Send report 9:30',
       title: 'Send report',
       startAt: '2026-12-08T09:30:00.000Z',
@@ -131,12 +155,12 @@ describe('TodosService', () => {
 
   it('keeps the start when it is not sent', async () => {
     const startAt = '2026-12-08T09:30:00.000Z';
-    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report 9:30', title: 'Send report', startAt });
+    const created = await service.create(DEPARTMENT_ID, USER, { raw: 'Send report 9:30', title: 'Send report', startAt });
     expect((await service.update(DEPARTMENT_ID, created.id, { title: 'Send it' })).startAt).toEqual(new Date(startAt));
   });
 
   it('rejects editing a completed todo unless it is reopened', async () => {
-    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report', title: 'Send report' });
+    const created = await service.create(DEPARTMENT_ID, USER, { raw: 'Send report', title: 'Send report' });
     await service.update(DEPARTMENT_ID, created.id, { isCompleted: true });
     await expect(service.update(DEPARTMENT_ID, created.id, { title: 'Send it' })).rejects.toBeInstanceOf(
       ConflictException,
@@ -147,16 +171,19 @@ describe('TodosService', () => {
   });
 
   it('pages the todos completed before a time, latest first', async () => {
-    const complete = async (title: string, completedAt: string) => {
-      const created = await service.create(DEPARTMENT_ID, { raw: title, title });
+    const complete = async (title: string, completedAt: string, user = USER) => {
+      const created = await service.create(DEPARTMENT_ID, user, { raw: title, title });
       repository.store.set(created.id, { ...created, completedAt: new Date(completedAt) });
     };
     await complete('Monday', '2026-12-07T10:00:00.000Z');
     await complete('Sunday', '2026-12-06T10:00:00.000Z');
     await complete('Today', '2026-12-08T10:00:00.000Z');
-    await service.create(DEPARTMENT_ID, { raw: 'Open', title: 'Open' });
+    await service.create(DEPARTMENT_ID, USER, { raw: 'Open', title: 'Open' });
 
-    const query = { before: '2026-12-08T00:00:00.000Z', pageSize: 1 };
+    await complete('Yesterday', '2026-12-07T09:00:00.000Z', OTHER_USER);
+    expect((await service.history(DEPARTMENT_ID, { before: '2026-12-08T00:00:00.000Z', page: 1, pageSize: 20 })).total).toBe(3);
+
+    const query = { before: '2026-12-08T00:00:00.000Z', pageSize: 1, ownerId: USER.userId };
     const first = await service.history(DEPARTMENT_ID, { ...query, page: 1 });
     expect(first).toMatchObject({ total: 2, page: 1, pageSize: 1 });
     expect(first.items.map((todo) => todo.title)).toEqual(['Monday']);
@@ -167,7 +194,7 @@ describe('TodosService', () => {
   });
 
   it('removes a todo', async () => {
-    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report', title: 'Send report' });
+    const created = await service.create(DEPARTMENT_ID, USER, { raw: 'Send report', title: 'Send report' });
     await service.remove(DEPARTMENT_ID, created.id);
     await expect(service.remove(DEPARTMENT_ID, created.id)).rejects.toBeInstanceOf(NotFoundException);
   });

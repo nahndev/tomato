@@ -15,6 +15,8 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiUuidParam } from '../../common';
 import type { PaginatedResponse } from '../../common';
 import type { Todo } from '../../generated/prisma/client';
+import type { SessionUser } from '../auth/auth.types';
+import { CurrentUser } from '../auth/current-user.decorator';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { ListTodoHistoryQueryDto } from './dto/list-todo-history-query.dto';
 import { ListTodosQueryDto } from './dto/list-todos-query.dto';
@@ -29,7 +31,7 @@ export class TodosController {
 
   @Get()
   @ApiOperation({
-    summary: 'List todos of a department',
+    summary: 'List todos of a department, of every user or of `ownerId`',
     description: 'Sorted by start time (none last), then creation time.',
   })
   list(
@@ -40,7 +42,7 @@ export class TodosController {
   }
 
   @Get('history')
-  @ApiOperation({ summary: 'List completed todos of a department, latest completion first' })
+  @ApiOperation({ summary: 'List completed todos of a department (or of `ownerId`), latest completion first' })
   history(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,
     @Query() query: ListTodoHistoryQueryDto,
@@ -49,16 +51,17 @@ export class TodosController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Create a todo in a department' })
+  @ApiOperation({ summary: 'Create a todo of the current user in their department' })
   create(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,
+    @CurrentUser() user: SessionUser,
     @Body() dto: CreateTodoDto,
   ): Promise<Todo> {
-    return this.todosService.create(departmentId, dto);
+    return this.todosService.create(departmentId, user, dto);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Complete or reopen a todo' })
+  @ApiOperation({ summary: 'Edit, complete or reopen a todo' })
   @ApiUuidParam()
   update(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,

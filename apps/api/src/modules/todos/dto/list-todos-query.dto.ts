@@ -1,7 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsOptional } from 'class-validator';
+import { TodoOwnerQueryDto } from './todo-owner-query.dto';
 
-export class ListTodosQueryDto {
+export class ListTodosQueryDto extends TodoOwnerQueryDto {
   @ApiPropertyOptional({
     format: 'date-time',
     description: 'Range start (inclusive) on the start, created or completed time. Open todos are always kept.',
