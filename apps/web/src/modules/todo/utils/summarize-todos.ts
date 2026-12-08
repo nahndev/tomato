@@ -1,6 +1,6 @@
 import type { Todo } from "../todo.types";
 import { addDays, startOfDay } from "./date-range";
-import { isPending } from "./is-pending";
+import { isOverdue } from "./is-overdue";
 
 export interface TodoSummary {
   total: number;
@@ -23,7 +23,7 @@ export function summarizeTodos(todos: Todo[], now = new Date()): TodoSummary {
     total: doneCount + open.length,
     doneCount,
     openCount: open.length,
-    overdueCount: open.filter((todo) => isPending(todo, now)).length,
+    overdueCount: open.filter((todo) => isOverdue(todo, now)).length,
     focus: open[0] ?? null,
   };
 }

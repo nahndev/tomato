@@ -16,7 +16,7 @@ import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import type { Todo, TodoHandlers } from "../todo.types";
 import { formatTime } from "../utils/format-time";
-import { isPending } from "../utils/is-pending";
+import { isOverdue } from "../utils/is-overdue";
 import { TodoItemEditor } from "./todo-item-editor";
 
 interface TodoItemProps extends TodoHandlers {
@@ -28,17 +28,17 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const isCompleted = Boolean(todo.completedAt);
-  const isOverdue = isPending(todo, now);
+  const isLate = isOverdue(todo, now);
   const canEdit = Boolean(onEdit) && !isCompleted;
   const hasActions = canEdit || Boolean(onDelete);
-  const late = useLate(isOverdue ? todo.deadlineAt : null);
+  const late = useLate(isLate ? todo.deadlineAt : null);
   const deadline = useRelativeDayTime(todo.deadlineAt);
 
   return (
     <li
       className={cn(
         "group flex items-center gap-3 rounded-md px-4 py-2.5 motion-base",
-        isOverdue ? "bg-muted" : "hover:bg-hover",
+        isLate ? "bg-muted" : "hover:bg-hover",
       )}
     >
       <Checkbox
@@ -46,7 +46,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
         disabled={!onToggle}
         onCheckedChange={(checked) => onToggle?.(todo.id, checked === true)}
         aria-label={`Complete ${todo.title}`}
-        className={cn("rounded-full", isOverdue && "border-danger")}
+        className={cn("rounded-full", isLate && "border-danger")}
       />
       {isEditing && onEdit ? (
         <div className="flex min-w-0 flex-1">
@@ -88,7 +88,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
               aria-label={`Actions of ${todo.title}`}
               className={cn(
                 "shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
-                isOverdue && "opacity-100",
+                isLate && "opacity-100",
               )}
             >
               <EllipsisIcon />

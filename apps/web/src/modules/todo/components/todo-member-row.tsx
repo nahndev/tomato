@@ -4,7 +4,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { getUserFullName, type User } from "@/modules/user";
 import type { Todo } from "../todo.types";
 import { formatTime } from "../utils/format-time";
-import { isPending } from "../utils/is-pending";
+import { isOverdue } from "../utils/is-overdue";
 import type { TodoSummary } from "../utils/summarize-todos";
 import { TodoUserAvatar } from "./todo-user-avatar";
 
@@ -38,10 +38,10 @@ function ProgressRing({ done, total, className }: ProgressRingProps) {
 }
 
 function FocusBadge({ todo, now }: { todo: Todo; now: Date }) {
-  const isOverdue = isPending(todo, now);
-  const late = useLate(isOverdue ? todo.deadlineAt : null);
+  const isLate = isOverdue(todo, now);
+  const late = useLate(isLate ? todo.deadlineAt : null);
   if (!todo.deadlineAt) return null;
-  return isOverdue ? (
+  return isLate ? (
     <Badge className="danger">{late}</Badge>
   ) : (
     <Badge className="neutral tabular-nums">Due {formatTime(new Date(todo.deadlineAt))}</Badge>
