@@ -52,6 +52,7 @@
 - MUST NOT use a constant for a normal descriptive string (label, description, ...), even when it is repeated
 - MUST NOT use a constant for a value that already shows its content (e.g. `ZERO = 0`)
 - MUST NOT use a constant for route name
+- MUST NOT use a constant for classname
 
 ## String rules
 
