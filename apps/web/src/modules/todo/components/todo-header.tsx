@@ -1,7 +1,6 @@
 "use client";
 
-import { Button, Typography } from "@tomato/ui";
-import { PlusIcon } from "lucide-react";
+import { Typography } from "@tomato/ui";
 import { useEffect } from "react";
 import { TODO_NEW_SHORTCUT } from "../todo.constants";
 
@@ -42,19 +41,6 @@ export function TodoHeader({ now, memberCount, overdueCount, onNewTodo }: TodoHe
           {overdueCount > 0 && ` · ${overdueCount} overdue`}
         </Typography>
       </div>
-      {onNewTodo && (
-        <Button size="sm" onClick={onNewTodo}>
-          <PlusIcon />
-          <Typography>New todo</Typography>
-          <Typography
-            as="kbd"
-            className="rounded bg-primary-foreground/20 px-1 font-sans text-[10px] leading-4 uppercase"
-            aria-label={`Shortcut ${TODO_NEW_SHORTCUT}`}
-          >
-            {TODO_NEW_SHORTCUT}
-          </Typography>
-        </Button>
-      )}
     </header>
   );
 }
