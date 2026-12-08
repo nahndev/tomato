@@ -6,7 +6,7 @@ import { useState, type KeyboardEvent } from "react";
 import { CanvasLayerType } from "../../canvas.constants";
 import type { CanvasTextLayer } from "../../canvas.types";
 import { useCanvas, useCanvasStore, useCanvasValue } from "../state-provider";
-import { TEXT_CLASS_NAME, textStyle } from "./text-layer";
+import { textStyle } from "./text-layer";
 
 /** Edits the text in `editingLayerId`, from the value or the draft; stays mounted while the text moves between them. */
 export function TextEditor() {
@@ -50,7 +50,7 @@ function TextField({ layer }: { layer: CanvasTextLayer }) {
         maxLength={MAP_TEXT_MAX_LENGTH}
         style={textStyle(layer)}
         className={cn(
-          TEXT_CLASS_NAME,
+          "absolute leading-tight font-medium whitespace-pre text-(--text-color) [--text-color:var(--color-foreground)]",
           "pointer-events-auto block min-w-[2ch] resize-none overflow-hidden border-0 bg-transparent p-0 outline-none field-sizing-content placeholder:text-muted-foreground",
         )}
         onPointerDown={(event) => event.stopPropagation()}

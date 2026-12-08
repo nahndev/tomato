@@ -25,9 +25,6 @@ export function textStyle(text: CanvasTextLayer, position: Point = text): CSSPro
   } as CSSProperties;
 }
 
-export const TEXT_CLASS_NAME =
-  "absolute leading-tight font-medium whitespace-pre text-(--text-color) [--text-color:var(--color-foreground)]";
-
 /** Hidden while `TextEditor` edits it. */
 export function TextLayer({ text, isSelectable = false, onChange, className }: TextLayerProps) {
   const frame = useCanvas((state) => state.contentSize);
@@ -54,7 +51,7 @@ export function TextLayer({ text, isSelectable = false, onChange, className }: T
         data-dragging={isDragging || undefined}
         style={{ ...textStyle(text, points[0]), outlineWidth: isSelected ? 2 / scale : undefined }}
         className={cn(
-          TEXT_CLASS_NAME,
+          "absolute leading-tight font-medium whitespace-pre text-(--text-color) [--text-color:var(--color-foreground)]",
           "touch-none data-interactive:pointer-events-auto data-movable:cursor-move data-selected:outline-2 data-selected:outline-primary data-selected:data-locked:outline-muted-foreground",
         )}
         {...bind}
