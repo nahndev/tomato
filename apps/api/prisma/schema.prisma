@@ -225,15 +225,15 @@ model Todo {
   /// The user the todo belongs to: only they can change or delete it.
   ownerId      String     @map("owner_id") @db.Uuid
   owner        User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  /// The line as typed; `title` and `startAt` are parsed from it by the web.
+  /// The line as typed; `title` and `deadlineAt` are parsed from it by the web.
   raw          String
   title        String
-  startAt      DateTime?  @map("start_at")
+  deadlineAt   DateTime?  @map("deadline_at")
   completedAt  DateTime?  @map("completed_at")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  @@index([departmentId, startAt])
+  @@index([departmentId, deadlineAt])
   @@index([departmentId, completedAt])
   @@index([ownerId])
   @@map("todos")

@@ -32,7 +32,7 @@ export class TodosController {
   @Get()
   @ApiOperation({
     summary: 'List todos of a department, of every user or of `ownerId`',
-    description: 'Sorted by start time (none last), then creation time.',
+    description: 'Sorted by deadline (none last), then creation time.',
   })
   list(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,

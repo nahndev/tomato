@@ -54,16 +54,16 @@ export class TodosService {
       ownerId: user.userId,
       raw: dto.raw,
       title: dto.title,
-      startAt: dto.startAt ? new Date(dto.startAt) : null,
+      deadlineAt: dto.deadlineAt ? new Date(dto.deadlineAt) : null,
     });
   }
 
   async update(departmentId: string, id: string, dto: UpdateTodoDto): Promise<Todo> {
     const data: TodoUpdate = { raw: dto.raw, title: dto.title };
-    if (dto.startAt !== undefined) data.startAt = dto.startAt ? new Date(dto.startAt) : null;
+    if (dto.deadlineAt !== undefined) data.deadlineAt = dto.deadlineAt ? new Date(dto.deadlineAt) : null;
     if (dto.isCompleted !== undefined) data.completedAt = dto.isCompleted ? new Date() : null;
 
-    const isEditing = dto.raw !== undefined || dto.title !== undefined || dto.startAt !== undefined;
+    const isEditing = dto.raw !== undefined || dto.title !== undefined || dto.deadlineAt !== undefined;
     if (isEditing) {
       const current = await this.repository.findById(departmentId, id);
       if (!current) throw new NotFoundException();

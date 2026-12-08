@@ -25,5 +25,5 @@ export class CreateTodoDto {
   @ApiPropertyOptional({ format: 'date-time', example: '2026-12-08T09:30:00.000Z' })
   @IsOptional()
   @IsDateString()
-  startAt?: string;
+  deadlineAt?: string;
 }

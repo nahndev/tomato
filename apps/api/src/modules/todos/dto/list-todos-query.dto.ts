@@ -5,7 +5,7 @@ import { TodoOwnerQueryDto } from './todo-owner-query.dto';
 export class ListTodosQueryDto extends TodoOwnerQueryDto {
   @ApiPropertyOptional({
     format: 'date-time',
-    description: 'Range start (inclusive) on the start, created or completed time. Open todos are always kept.',
+    description: 'Range start (inclusive) on the deadline, created or completed time. Open todos are always kept.',
   })
   @IsOptional()
   @IsDateString()

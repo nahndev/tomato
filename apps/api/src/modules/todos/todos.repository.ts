@@ -15,7 +15,7 @@ export interface TodoFilter {
 export interface TodoUpdate {
   raw?: string;
   title?: string;
-  startAt?: Date | null;
+  deadlineAt?: Date | null;
   completedAt?: Date | null;
 }
 
@@ -29,12 +29,12 @@ export class TodosRepository {
       ? {
           departmentId,
           ownerId,
-          OR: [{ startAt: range }, { createdAt: range }, { completedAt: range }, { completedAt: null }],
+          OR: [{ deadlineAt: range }, { createdAt: range }, { completedAt: range }, { completedAt: null }],
         }
       : { departmentId, ownerId };
     return this.prisma.todo.findMany({
       where,
-      orderBy: [{ startAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+      orderBy: [{ deadlineAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
     });
   }
 
@@ -59,7 +59,7 @@ export class TodosRepository {
 
   create(
     departmentId: string,
-    data: { ownerId: string; raw: string; title: string; startAt: Date | null },
+    data: { ownerId: string; raw: string; title: string; deadlineAt: Date | null },
   ): Promise<Todo> {
     return this.prisma.todo.create({ data: { ...data, departmentId } });
   }

@@ -37,7 +37,7 @@ class FakeRepository {
     const entity = this.store.get(id);
     return entity?.departmentId === departmentId ? entity : null;
   }
-  async create(departmentId: string, data: { ownerId: string; raw: string; title: string; startAt: Date | null }) {
+  async create(departmentId: string, data: { ownerId: string; raw: string; title: string; deadlineAt: Date | null }) {
     const now = new Date();
     const entity: Todo = {
       id: crypto.randomUUID(),
@@ -84,9 +84,9 @@ describe('TodosService', () => {
     const created = await service.create(DEPARTMENT_ID, USER, {
       raw: 'Send report today 9:30',
       title: 'Send report',
-      startAt: '2026-12-08T09:30:00.000Z',
+      deadlineAt: '2026-12-08T09:30:00.000Z',
     });
-    expect(created).toMatchObject({ title: 'Send report', startAt: new Date('2026-12-08T09:30:00.000Z') });
+    expect(created).toMatchObject({ title: 'Send report', deadlineAt: new Date('2026-12-08T09:30:00.000Z') });
     expect(await service.list(DEPARTMENT_ID, {})).toHaveLength(1);
     expect(await service.list(OTHER_DEPARTMENT_ID, {})).toHaveLength(0);
   });
@@ -105,8 +105,8 @@ describe('TodosService', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
-  it('creates a todo without start time', async () => {
-    expect((await service.create(DEPARTMENT_ID, USER, { raw: 'Write notes', title: 'Write notes' })).startAt).toBeNull();
+  it('creates a todo without deadline', async () => {
+    expect((await service.create(DEPARTMENT_ID, USER, { raw: 'Write notes', title: 'Write notes' })).deadlineAt).toBeNull();
   });
 
   it('passes the range to the repository', async () => {
@@ -139,24 +139,24 @@ describe('TodosService', () => {
     );
   });
 
-  it('edits the raw line, title and start of an open todo', async () => {
+  it('edits the raw line, title and deadline of an open todo', async () => {
     const created = await service.create(DEPARTMENT_ID, USER, {
       raw: 'Send report 9:30',
       title: 'Send report',
-      startAt: '2026-12-08T09:30:00.000Z',
+      deadlineAt: '2026-12-08T09:30:00.000Z',
     });
     const edited = await service.update(DEPARTMENT_ID, created.id, {
       raw: 'Send invoice',
       title: 'Send invoice',
-      startAt: null,
+      deadlineAt: null,
     });
-    expect(edited).toMatchObject({ raw: 'Send invoice', title: 'Send invoice', startAt: null, completedAt: null });
+    expect(edited).toMatchObject({ raw: 'Send invoice', title: 'Send invoice', deadlineAt: null, completedAt: null });
   });
 
-  it('keeps the start when it is not sent', async () => {
-    const startAt = '2026-12-08T09:30:00.000Z';
-    const created = await service.create(DEPARTMENT_ID, USER, { raw: 'Send report 9:30', title: 'Send report', startAt });
-    expect((await service.update(DEPARTMENT_ID, created.id, { title: 'Send it' })).startAt).toEqual(new Date(startAt));
+  it('keeps the deadline when it is not sent', async () => {
+    const deadlineAt = '2026-12-08T09:30:00.000Z';
+    const created = await service.create(DEPARTMENT_ID, USER, { raw: 'Send report 9:30', title: 'Send report', deadlineAt });
+    expect((await service.update(DEPARTMENT_ID, created.id, { title: 'Send it' })).deadlineAt).toEqual(new Date(deadlineAt));
   });
 
   it('rejects editing a completed todo unless it is reopened', async () => {
