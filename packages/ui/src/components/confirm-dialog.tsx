@@ -21,7 +21,10 @@ interface ConfirmDialogProps {
   onSuccess?: () => void
   onDestructive?: () => void
   onCancel?: () => void
-  children: React.ReactNode
+  /** Controls the dialog when it has no trigger (`children`). */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  children?: React.ReactNode
 }
 
 function ConfirmDialog({
@@ -33,11 +36,13 @@ function ConfirmDialog({
   onSuccess,
   onDestructive,
   onCancel,
+  open,
+  onOpenChange,
   children,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {children && <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
