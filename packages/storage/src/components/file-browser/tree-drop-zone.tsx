@@ -2,10 +2,7 @@ import { CollisionPriority } from "@dnd-kit/abstract";
 import { cn } from "@tomato/ui";
 import type { ReactNode } from "react";
 import { useFileBrowserDrop } from "../../hooks/use-file-browser-drop";
-import {
-  DROP_TARGET_CLASS,
-  ROOT_DROP_TARGET_ID,
-} from "../../storage.constants";
+import { ROOT_DROP_TARGET_ID } from "../../storage.constants";
 
 interface TreeDropZoneProps {
   className?: string;
@@ -20,7 +17,7 @@ export function TreeDropZone({ className, children }: TreeDropZoneProps) {
   });
 
   return (
-    <div ref={ref} className={cn(className, isDropTarget && DROP_TARGET_CLASS)}>
+    <div ref={ref} className={cn(className, isDropTarget && "bg-selected ring-2 ring-focus ring-inset")}>
       {children}
     </div>
   );

@@ -40,9 +40,6 @@ export function File({
       </span>
     </>
   );
-  const contentClassName =
-    "flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-sm text-left";
-
   return (
     <ResourceRow
       id={item.id}
@@ -64,14 +61,14 @@ export function File({
       {isSelectable ? (
         <button
           type="button"
-          className={`${contentClassName} focus-ring`}
+          className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-sm text-left focus-ring"
           onClick={onToggleSelected}
           {...DRAG_ACTIVATOR_PROPS}
         >
           {content}
         </button>
       ) : (
-        <div className={contentClassName}>{content}</div>
+        <div className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-sm text-left">{content}</div>
       )}
       <ResourceActions
         name={item.name}

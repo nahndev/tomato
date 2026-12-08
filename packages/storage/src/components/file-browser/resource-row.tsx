@@ -16,14 +16,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useFileBrowserDrop } from "../../hooks/use-file-browser-drop";
-import {
-  DRAG_ACTIVATOR_PROPS,
-  DROP_TARGET_CLASS,
-} from "../../storage.constants";
-
-// Touch screens have no hover, so these buttons stay visible there.
-const ROW_BUTTON_CLASS =
-  "pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:data-[state=open]:opacity-100";
+import { DRAG_ACTIVATOR_PROPS } from "../../storage.constants";
 
 interface ResourceRowProps {
   id: string;
@@ -66,10 +59,11 @@ export function ResourceRow({
       className={cn(
         "group/row flex min-h-10 items-center gap-2 rounded-md pe-2 text-sm motion-base hover:bg-muted is-selected:bg-selected",
         isOpened && "bg-inset font-medium hover:bg-inset-hover",
-        isDropTarget && DROP_TARGET_CLASS,
+        isDropTarget && "bg-selected ring-2 ring-focus ring-inset",
       )}
     >
       {children}
+      {/* Touch screens have no hover, so the row buttons stay visible there. */}
       <Button
         ref={handleRef}
         type="button"
@@ -77,7 +71,7 @@ export function ResourceRow({
         size="icon-xs"
         aria-label={`Move: ${name}`}
         disabled={isPending}
-        className={cn("cursor-grab touch-none", ROW_BUTTON_CLASS)}
+        className="cursor-grab touch-none pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:data-[state=open]:opacity-100"
         {...DRAG_ACTIVATOR_PROPS}
       >
         <GripVerticalIcon />
@@ -108,7 +102,7 @@ export function ResourceActions({
           size="icon-xs"
           aria-label={`Actions: ${name}`}
           disabled={isPending}
-          className={ROW_BUTTON_CLASS}
+          className="pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:data-[state=open]:opacity-100"
         >
           <EllipsisIcon />
         </Button>
