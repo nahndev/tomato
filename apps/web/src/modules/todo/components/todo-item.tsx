@@ -1,55 +1,55 @@
 "use client";
 
-import { Button, Checkbox, cn, ConfirmDialog, Typography } from "@tomato/ui";
-import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
-import { type MouseEvent, useState } from "react";
-import type { Todo, TodoDraft } from "../todo.types";
-import { formatStartAt } from "../utils/format-start-at";
+import {
+  Button,
+  Checkbox,
+  cn,
+  ConfirmDialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Typography,
+} from "@tomato/ui";
+import { useLate, useRelativeDayTime } from "@tomato/use-relative-time";
+import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useState } from "react";
+import type { Todo, TodoHandlers } from "../todo.types";
+import { formatTime } from "../utils/format-time";
+import { isPending } from "../utils/is-pending";
 import { TodoItemEditor } from "./todo-item-editor";
 
-interface TodoItemProps {
+interface TodoItemProps extends TodoHandlers {
   todo: Todo;
-  isCurrent: boolean;
-  isDelayed: boolean;
-  /** Without the handlers the row is read-only (a todo of another user). */
-  onToggle?: (id: string, isCompleted: boolean) => void;
-  onDelete?: (id: string) => void;
-  onEdit?: (id: string, draft: TodoDraft) => void;
+  now: Date;
 }
 
-export function TodoItem({ todo, isCurrent, isDelayed, onToggle, onDelete, onEdit }: TodoItemProps) {
+export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const isCompleted = Boolean(todo.completedAt);
+  const isOverdue = isPending(todo, now);
   const canEdit = Boolean(onEdit) && !isCompleted;
-
-  function handleDoubleClick(event: MouseEvent) {
-    if (!canEdit || (event.target as HTMLElement).closest("button")) return;
-    setIsEditing(true);
-  }
+  const hasActions = canEdit || Boolean(onDelete);
+  const late = useLate(isOverdue ? todo.startAt : null);
+  const startAt = useRelativeDayTime(todo.startAt);
 
   return (
     <li
-      onDoubleClick={handleDoubleClick}
       className={cn(
-        "group grid grid-cols-[1rem_8rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2",
-        isCurrent && "bg-soft",
-        canEdit && "cursor-text",
+        "group flex items-center gap-3 rounded-md px-3 py-1.5 motion-base",
+        isOverdue ? "bg-muted" : "hover:bg-hover",
       )}
     >
-      <span className="group/check relative grid size-4 place-content-center">
-        <Checkbox
-          checked={isCompleted}
-          disabled={!onToggle}
-          onCheckedChange={(checked) => onToggle?.(todo.id, checked === true)}
-          aria-label={`Complete ${todo.title}`}
-          className={cn(isCurrent && "opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100")}
-        />
-        {isCurrent && (
-          <LoaderCircleIcon className="pointer-events-none absolute inset-0 size-4 text-primary group-hover/check:opacity-0 group-has-focus-visible/check:opacity-0 motion-safe:animate-spin" />
-        )}
-      </span>
+      <Checkbox
+        checked={isCompleted}
+        disabled={!onToggle}
+        onCheckedChange={(checked) => onToggle?.(todo.id, checked === true)}
+        aria-label={`Complete ${todo.title}`}
+        className={cn("rounded-full", isOverdue && "border-danger")}
+      />
       {isEditing && onEdit ? (
-        <div className="col-span-3 flex">
+        <div className="flex min-w-0 flex-1">
           <TodoItemEditor
             todo={todo}
             onSave={(draft) => onEdit(todo.id, draft)}
@@ -57,50 +57,68 @@ export function TodoItem({ todo, isCurrent, isDelayed, onToggle, onDelete, onEdi
           />
         </div>
       ) : (
-        <>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Typography
-            className={cn(
-              "text-sm tabular-nums",
-              isCurrent
-                ? "font-medium text-soft-foreground"
-                : isDelayed
-                  ? "font-medium text-danger"
-                  : "text-muted-foreground",
-              isCompleted && "line-through",
-            )}
-          >
-            {todo.startAt ? formatStartAt(new Date(todo.startAt)) : "—"}
-          </Typography>
-          <Typography
-            className={cn(
-              "truncate text-sm",
-              (isCurrent || isDelayed) && "font-medium",
-              isDelayed && "text-danger",
-              isCompleted && "text-muted-foreground line-through",
-            )}
+            title={todo.title}
+            className={cn("truncate text-sm", isCompleted && "text-muted-foreground line-through")}
           >
             {todo.title}
           </Typography>
-          {onDelete ? (
-            <ConfirmDialog
-              title={`Delete “${todo.title}”?`}
-              description="This action cannot be undone."
-              destructive="Delete"
-              onDestructive={() => onDelete(todo.id)}
+          <Typography className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+            {late && (
+              <>
+                <Typography className="font-medium text-danger">{late}</Typography>
+                <Typography aria-hidden>·</Typography>
+              </>
+            )}
+            {todo.completedAt ? (
+              <Typography>Done at {formatTime(new Date(todo.completedAt))}</Typography>
+            ) : (
+              <Typography>{startAt ?? "No start time"}</Typography>
+            )}
+          </Typography>
+        </div>
+      )}
+      {hasActions && !isEditing && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`Actions of ${todo.title}`}
+              className={cn(
+                "shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
+                isOverdue && "opacity-100",
+              )}
             >
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={`Delete ${todo.title}`}
-                className="text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-              >
+              <EllipsisIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {canEdit && (
+              <DropdownMenuItem onSelect={() => setIsEditing(true)}>
+                <PencilIcon />
+                <Typography>Edit</Typography>
+              </DropdownMenuItem>
+            )}
+            {onDelete && (
+              <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmingDelete(true)}>
                 <Trash2Icon />
-              </Button>
-            </ConfirmDialog>
-          ) : (
-            <span />
-          )}
-        </>
+                <Typography>Delete</Typography>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {onDelete && (
+        <ConfirmDialog
+          open={isConfirmingDelete}
+          onOpenChange={setIsConfirmingDelete}
+          title={`Delete “${todo.title}”?`}
+          description="This action cannot be undone."
+          destructive="Delete"
+          onDestructive={() => onDelete(todo.id)}
+        />
       )}
     </li>
   );

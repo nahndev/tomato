@@ -5,14 +5,8 @@ import type { CreateTodoInput, EditTodoInput, Todo, TodoRange } from "../todo.ty
 
 const todosUrl = (departmentId: string) => `/departments/${departmentId}/todos`;
 
-/** Todos of `ownerId`, or of every user of the department when left out. */
-export async function listTodos(
-  departmentId: string,
-  range: TodoRange,
-  ownerId?: string,
-  signal?: AbortSignal,
-): Promise<Todo[]> {
-  const { data } = await apiClient.get<Todo[]>(todosUrl(departmentId), { params: { ...range, ownerId }, signal });
+export async function listTodos(departmentId: string, range: TodoRange, signal?: AbortSignal): Promise<Todo[]> {
+  const { data } = await apiClient.get<Todo[]>(todosUrl(departmentId), { params: range, signal });
   return data;
 }
 

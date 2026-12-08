@@ -1,23 +1,32 @@
 "use client";
 
 import { DataState, Spinner, Typography } from "@tomato/ui";
+import { useRelativeDay } from "@tomato/use-relative-time";
 import { useEffect } from "react";
 import { useInView } from "react-intersection-observer";
 import { useTodoHistory } from "../hooks/use-todo-history";
-import { NO_HIGHLIGHTS } from "../utils/find-todo-highlights";
+import { startOfDay } from "../utils/date-range";
 import { groupByCompletedDay } from "../utils/group-by-day";
+import type { Todo, TodoHandlers } from "../todo.types";
 import { withErrorToast } from "../utils/with-error-toast";
-import { TodoList } from "./todo-list";
+import { TodoSection } from "./todo-section";
+
+function TodoHistoryDay({ day, ...props }: { day: Date; todos: Todo[]; now: Date } & TodoHandlers) {
+  return <TodoSection title={useRelativeDay(day) ?? ""} {...props} />;
+}
 
 interface TodoHistoryProps {
   departmentId: string;
   ownerId: string;
-  today: Date;
+  /** Todos completed today, latest first, shown before the older ones. */
+  doneToday: Todo[];
+  now: Date;
   /** Whether the todos are the current user's: only then can they be reopened or deleted. */
   isOwner: boolean;
 }
 
-export function TodoHistory({ departmentId, ownerId, today, isOwner }: TodoHistoryProps) {
+export function TodoHistory({ departmentId, ownerId, doneToday, now, isOwner }: TodoHistoryProps) {
+  const today = startOfDay(now);
   const { todos, total, isLoading, hasError, hasNextPage, isFetchingNextPage, fetchNextPage, setCompleted, remove } =
     useTodoHistory(departmentId, today.toISOString(), ownerId);
   const { ref, inView } = useInView();
@@ -34,32 +43,26 @@ export function TodoHistory({ departmentId, ownerId, today, isOwner }: TodoHisto
     : {};
 
   return (
-    <section className="flex flex-col gap-4">
-      <Typography as="h2" className="text-sm font-medium">
-        History ({total})
+    <section className="flex flex-col gap-2">
+      <Typography as="h2" className="px-1 text-sm font-medium">
+        History <Typography className="font-normal text-muted-foreground">· {total + doneToday.length}</Typography>
       </Typography>
-      <DataState
-        isLoading={isLoading}
-        hasError={hasError}
-        isEmpty={todos.length === 0}
-        errorMessage="Could not load the history."
-        emptyMessage="No completed todos before today."
-      >
-        <div className="flex flex-col gap-6">
-          {groupByCompletedDay(todos, today).map(({ label, todos: dayTodos }) => (
-            <TodoList
-              key={label}
-              title={label}
-              todos={dayTodos}
-              highlights={NO_HIGHLIGHTS}
-              {...handlers}
-            />
+      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-4">
+        <DataState
+          isLoading={isLoading}
+          hasError={hasError}
+          isEmpty={todos.length === 0 && doneToday.length === 0}
+          errorMessage="Could not load the history."
+          emptyMessage="No completed todos yet."
+        >
+          {groupByCompletedDay([...doneToday, ...todos]).map(({ day, todos: dayTodos }) => (
+            <TodoHistoryDay key={day.getTime()} day={day} todos={dayTodos} now={now} {...handlers} />
           ))}
-        </div>
-        <div ref={ref} className="flex justify-center py-4 text-muted-foreground">
-          {isFetchingNextPage && <Spinner />}
-        </div>
-      </DataState>
+          <div ref={ref} className="flex min-h-px justify-center text-muted-foreground">
+            {isFetchingNextPage && <Spinner className="my-4" />}
+          </div>
+        </DataState>
+      </div>
     </section>
   );
 }

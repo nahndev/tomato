@@ -1,10 +1,10 @@
 "use client";
 
-import { Button, toast, Typography } from "@tomato/ui";
+import { toast, Typography } from "@tomato/ui";
+import { useRelativeDayTime } from "@tomato/use-relative-time";
 import { PlusIcon } from "lucide-react";
-import { type FormEvent, useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { todoTitleSchema } from "../todo.schemas";
-import { formatStartAt } from "../utils/format-start-at";
 import type { TodoDraft } from "../todo.types";
 import { toTodoDraft } from "../utils/parse-todo-title";
 import { TodoTitleEditor } from "./todo-title-editor/todo-title-editor";
@@ -18,7 +18,7 @@ export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
   const [editorKey, setEditorKey] = useState(0);
   const isSubmittingRef = useRef(false);
   const parsed = toTodoDraft(value);
-  const canSubmit = todoTitleSchema.safeParse(parsed.title).success;
+  const startAt = useRelativeDayTime(parsed.startAt);
 
   const submit = useCallback(async () => {
     const draft = toTodoDraft(value);
@@ -36,30 +36,19 @@ export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
     }
   }, [value, onAdd]);
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    void submit();
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
-        <TodoTitleEditor
-          key={editorKey}
-          placeholder="e.g. Send report tomorrow 9:30, Team meeting 22/12 14:00"
-          onChange={setValue}
-          onSubmit={() => void submit()}
-        />
-        <Button type="submit" disabled={!canSubmit}>
-          <PlusIcon className="size-4" strokeWidth={2} />
-          <Typography>Add todo</Typography>
-        </Button>
-      </div>
-      {parsed.startAt && (
-        <Typography as="p" className="px-1 text-sm text-muted-foreground">
-          Start: {formatStartAt(parsed.startAt)} · Title: {parsed.title}
-        </Typography>
-      )}
-    </form>
+    <div className="flex items-center gap-2 px-4 py-1">
+      <PlusIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <TodoTitleEditor
+        key={editorKey}
+        placeholder="Add a todo, e.g. Send report tomorrow 9:30"
+        className="h-8 border-transparent bg-transparent px-1 py-1.5 hover:border-transparent focus-visible:border-transparent focus-visible:shadow-none"
+        onChange={setValue}
+        onSubmit={() => void submit()}
+      />
+      <Typography className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        {startAt && `${startAt} · `}Enter to save
+      </Typography>
+    </div>
   );
 }

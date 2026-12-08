@@ -1,19 +1,19 @@
 import type { Todo } from "../todo.types";
-import { formatDay } from "./format-start-at";
+import { startOfDay } from "./date-range";
 
 export interface TodoDayGroup {
-  label: string;
+  day: Date;
   todos: Todo[];
 }
 
 // Keeps the input order; `todos` must be sorted by completion time.
-export function groupByCompletedDay(todos: Todo[], now = new Date()): TodoDayGroup[] {
+export function groupByCompletedDay(todos: Todo[]): TodoDayGroup[] {
   const groups: TodoDayGroup[] = [];
   for (const todo of todos) {
-    const label = formatDay(new Date(todo.completedAt ?? todo.createdAt), now);
+    const day = startOfDay(new Date(todo.completedAt ?? todo.createdAt));
     const last = groups.at(-1);
-    if (last?.label === label) last.todos.push(todo);
-    else groups.push({ label, todos: [todo] });
+    if (last?.day.getTime() === day.getTime()) last.todos.push(todo);
+    else groups.push({ day, todos: [todo] });
   }
   return groups;
 }

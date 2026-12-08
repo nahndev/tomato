@@ -32,3 +32,10 @@ export interface EditTodoInput {
   title: string;
   startAt: string | null;
 }
+
+/** Without them, todos are read-only (those of another user). */
+export interface TodoHandlers {
+  onToggle?: (id: string, isCompleted: boolean) => void;
+  onDelete?: (id: string) => void;
+  onEdit?: (id: string, draft: TodoDraft) => void;
+}

@@ -1,66 +1,60 @@
-"use client";
-
-import { DataState } from "@tomato/ui";
+import { DataState, Typography } from "@tomato/ui";
 import type { User } from "@/modules/user";
-import { useNow } from "../hooks/use-now";
-import { useTodos } from "../hooks/use-todos";
-import { addDays, toRange } from "../utils/date-range";
-import { findTodoHighlights, getOpenStartTimes } from "../utils/find-todo-highlights";
-import { groupByOwner } from "../utils/group-by-owner";
-import { TodoUserCard } from "./todo-user-card";
+import { EMPTY_TODO_SUMMARY, type TodoSummary } from "../utils/summarize-todos";
+import { TodoMemberRow } from "./todo-member-row";
 
 interface TodoTeamBoardProps {
-  departmentId: string;
   users: User[];
-  isLoadingUsers: boolean;
-  hasUsersError: boolean;
+  summaries: Map<string, TodoSummary>;
+  now: Date;
+  isLoading: boolean;
+  hasError: boolean;
   currentUserId?: string;
-  today: Date;
   onOpenUser: (userId: string) => void;
+  onAddTodo?: () => void;
 }
 
-// Today's todos of every user of the department, one card per user; only the current user's can be changed.
+// What every user of the department works on now, with their progress of today.
 export function TodoTeamBoard({
-  departmentId,
   users,
-  isLoadingUsers,
-  hasUsersError,
+  summaries,
+  now,
+  isLoading,
+  hasError,
   currentUserId,
-  today,
   onOpenUser,
+  onAddTodo,
 }: TodoTeamBoardProps) {
-  const { todos, isLoading, hasError, edit, setCompleted, remove } = useTodos(
-    departmentId,
-    toRange(today, addDays(today, 1)),
-  );
-  const now = useNow(getOpenStartTimes(todos));
-  const todosByOwner = groupByOwner(todos);
-
   return (
-    <DataState
-      isLoading={isLoading || isLoadingUsers}
-      hasError={hasError || hasUsersError}
-      isEmpty={users.length === 0}
-      errorMessage="Could not load the todos."
-      emptyMessage="No users in this department."
-    >
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] items-start gap-x-6 gap-y-8">
-        {users.map((user) => {
-          const userTodos = todosByOwner.get(user.id) ?? [];
-          const isCurrentUser = user.id === currentUserId;
-          return (
-            <TodoUserCard
-              key={user.id}
-              user={user}
-              todos={userTodos}
-              highlights={findTodoHighlights(userTodos, now)}
-              isCurrentUser={isCurrentUser}
-              onOpen={() => onOpenUser(user.id)}
-              {...(isCurrentUser && { onToggle: setCompleted, onDelete: remove, onEdit: edit })}
-            />
-          );
-        })}
-      </div>
-    </DataState>
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-4">
+      <DataState
+        isLoading={isLoading}
+        hasError={hasError}
+        isEmpty={users.length === 0}
+        errorMessage="Could not load the todos."
+        emptyMessage="No users in this department."
+      >
+        <div className="flex justify-between border-b border-border px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <Typography>Member · Working on now</Typography>
+          <Typography className="hidden sm:inline">Progress today</Typography>
+        </div>
+        <ul className="divide-y divide-border">
+          {users.map((user) => {
+            const isCurrentUser = user.id === currentUserId;
+            return (
+              <TodoMemberRow
+                key={user.id}
+                user={user}
+                summary={summaries.get(user.id) ?? EMPTY_TODO_SUMMARY}
+                now={now}
+                isCurrentUser={isCurrentUser}
+                onOpen={() => onOpenUser(user.id)}
+                onAddTodo={isCurrentUser ? onAddTodo : undefined}
+              />
+            );
+          })}
+        </ul>
+      </DataState>
+    </div>
   );
 }
