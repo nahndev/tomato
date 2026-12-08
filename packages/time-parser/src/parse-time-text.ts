@@ -1,17 +1,26 @@
+import {
+  CONNECTORS,
+  DAY_OFFSET,
+  Meridiem,
+  OFFSET_UNIT_WORDS,
+  OffsetUnit,
+  TimeWord,
+} from './time-parser.constants';
 import type { ParsedTimeText, TimeToken } from './time-parser.types';
 
-const DAY_OFFSET = { today: 0, tomorrow: 1, yesterday: -1 } as const;
-
-type TimeWord = keyof typeof DAY_OFFSET | 'now';
+const OFFSET_UNIT_BY_WORD = Object.fromEntries(
+  Object.values(OffsetUnit).flatMap((unit) => OFFSET_UNIT_WORDS[unit].map((word) => [word, unit] as const)),
+);
 
 const START = '(?<![\\p{L}\\p{N}/:])';
 const END = '(?![\\p{L}\\p{N}/:])';
-const CONNECTOR = '(?:(?:at|on|by)\\s+)?';
-const OFFSET = '(?:\\s*([+-])\\s*(\\d{1,4})\\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w))?';
+const CONNECTOR = `(?:(?:${CONNECTORS.join('|')})\\s+)?`;
+const MERIDIEM = Object.values(Meridiem).join('|');
+const OFFSET = `(?:\\s*([+-])\\s*(\\d{1,4})\\s*(${Object.keys(OFFSET_UNIT_BY_WORD).join('|')}))?`;
 
 const DATE_PATTERN = new RegExp(`${START}${CONNECTOR}(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{4}|\\d{2}))?${END}`, 'iu');
-const TIME_PATTERN = new RegExp(`${START}${CONNECTOR}(\\d{1,2})(?=:|\\s*(?:am|pm))(?::(\\d{2}))?(?:\\s*(am|pm))?${END}`, 'iu');
-const WORD_PATTERN = new RegExp(`${START}(today|tomorrow|yesterday|now)${OFFSET}${END}`, 'iu');
+const TIME_PATTERN = new RegExp(`${START}${CONNECTOR}(\\d{1,2})(?=:|\\s*(?:${MERIDIEM}))(?::(\\d{2}))?(?:\\s*(${MERIDIEM}))?${END}`, 'iu');
+const WORD_PATTERN = new RegExp(`${START}(${Object.values(TimeWord).join('|')})${OFFSET}${END}`, 'iu');
 
 function parseDate(match: RegExpExecArray, now: Date) {
   const day = Number(match[1]);
@@ -28,8 +37,8 @@ function parseTime(match: RegExpExecArray) {
   const meridiem = match[3]?.toLowerCase();
 
   if (meridiem && (hours < 1 || hours > 12)) return null;
-  if (meridiem === 'pm' && hours < 12) hours += 12;
-  if (meridiem === 'am' && hours === 12) hours = 0;
+  if (meridiem === Meridiem.PM && hours < 12) hours += 12;
+  if (meridiem === Meridiem.AM && hours === 12) hours = 0;
 
   return hours < 24 && minutes < 60 ? { hours, minutes } : null;
 }
@@ -38,7 +47,7 @@ function parseWord(match: RegExpExecArray) {
   const word = match[1].toLowerCase() as TimeWord;
   if (!match[2]) return { word, offset: null };
   const amount = Number(match[3]) * (match[2] === '-' ? -1 : 1);
-  return { word, offset: { amount, unit: match[4][0].toLowerCase() } };
+  return { word, offset: { amount, unit: OFFSET_UNIT_BY_WORD[match[4].toLowerCase()] } };
 }
 
 function scanTimeText(input: string, now: Date) {
@@ -75,7 +84,7 @@ export function parseTimeText(input: string, now = new Date()): ParsedTimeText {
   const result = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (date) {
     result.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
-  } else if (word && word.word !== 'now') {
+  } else if (word) {
     result.setDate(result.getDate() + DAY_OFFSET[word.word]);
   }
 
@@ -83,10 +92,10 @@ export function parseTimeText(input: string, now = new Date()): ParsedTimeText {
   result.setHours(hours, minutes);
 
   const offset = word?.offset;
-  if (offset?.unit === 'm') result.setMinutes(result.getMinutes() + offset.amount);
-  if (offset?.unit === 'h') result.setHours(result.getHours() + offset.amount);
-  if (offset?.unit === 'd') result.setDate(result.getDate() + offset.amount);
-  if (offset?.unit === 'w') result.setDate(result.getDate() + offset.amount * 7);
+  if (offset?.unit === OffsetUnit.MINUTE) result.setMinutes(result.getMinutes() + offset.amount);
+  if (offset?.unit === OffsetUnit.HOUR) result.setHours(result.getHours() + offset.amount);
+  if (offset?.unit === OffsetUnit.DAY) result.setDate(result.getDate() + offset.amount);
+  if (offset?.unit === OffsetUnit.WEEK) result.setDate(result.getDate() + offset.amount * 7);
 
   return { text, date: result, tokens };
 }
