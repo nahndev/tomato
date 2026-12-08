@@ -1,6 +1,7 @@
 "use client";
 
 import { PrimaryLogo } from "@/shared/components/primary-logo";
+import { ScrollArea } from "@tomato/ui";
 import type { Theme } from "@tomato/constants";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -25,7 +26,7 @@ export function AppSidebar({
   children,
 }: AppSidebarProps) {
   return (
-    <aside className="flex w-60 shrink-0 flex-col gap-3 px-3 py-3">
+    <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col gap-3 px-3 py-3">
       <Link
         href={homeHref}
         aria-label="Tomato"
@@ -33,11 +34,13 @@ export function AppSidebar({
       >
         <PrimaryLogo />
       </Link>
-      <div className="h-4"></div>
-      <div className="flex flex-col gap-4">
-        <SidebarNav items={items} />
-        {children}
-      </div>
+      <div className="h-4 shrink-0"></div>
+      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+        <div className="flex flex-col gap-4">
+          <SidebarNav items={items} />
+          {children}
+        </div>
+      </ScrollArea>
       <SidebarFooter theme={theme} />
     </aside>
   );
