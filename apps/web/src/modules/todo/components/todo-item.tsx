@@ -5,15 +5,11 @@ import {
   Checkbox,
   cn,
   ConfirmDialog,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   Spinner,
   Typography,
 } from "@tomato/ui";
 import { useLate, useRelativeDayTime } from "@tomato/use-relative-time";
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import type { Todo, TodoHandlers } from "../todo.types";
 import { formatTime } from "../utils/format-time";
@@ -32,7 +28,6 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
   const isCompleted = Boolean(todo.completedAt);
   const isLate = isOverdue(todo, now);
   const canEdit = Boolean(onEdit) && !isCompleted;
-  const hasActions = canEdit || Boolean(onDelete);
   const late = useLate(isLate ? todo.deadlineAt : null);
   const deadline = useRelativeDayTime(todo.deadlineAt);
 
@@ -59,7 +54,10 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
           />
         </div>
       ) : (
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div
+          className="flex min-w-0 flex-1 flex-col gap-0.5"
+          onDoubleClick={canEdit ? () => setIsEditing(true) : undefined}
+        >
           <Typography
             title={todo.title}
             className={cn("truncate text-sm", isCompleted && "text-muted-foreground line-through")}
@@ -82,36 +80,19 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
           </Typography>
         </div>
       )}
-      {hasActions && !isEditing && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={`Actions of ${todo.title}`}
-              className={cn(
-                "shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
-                isLate && "opacity-100",
-              )}
-            >
-              <EllipsisIcon />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {canEdit && (
-              <DropdownMenuItem onSelect={() => setIsEditing(true)}>
-                <PencilIcon />
-                <Typography>Edit</Typography>
-              </DropdownMenuItem>
-            )}
-            {onDelete && (
-              <DropdownMenuItem variant="destructive" onSelect={() => setIsConfirmingDelete(true)}>
-                <Trash2Icon />
-                <Typography>Delete</Typography>
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+      {onDelete && !isEditing && (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={`Delete ${todo.title}`}
+          className={cn(
+            "shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
+            isLate && "opacity-100",
+          )}
+          onClick={() => setIsConfirmingDelete(true)}
+        >
+          <Trash2Icon />
+        </Button>
       )}
       {onDelete && (
         <ConfirmDialog
