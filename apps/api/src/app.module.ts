@@ -18,6 +18,7 @@ import { DocumentsModule } from './modules/documents/documents.module';
 import { MapsModule } from './modules/maps/maps.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { RolesModule } from './modules/roles/roles.module';
+import { TodosModule } from './modules/todos/todos.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -41,6 +42,7 @@ import { UsersModule } from './modules/users/users.module';
     RolesModule,
     PermissionsModule,
     UsersModule,
+    TodosModule,
   ],
 })
 export class AppModule {}

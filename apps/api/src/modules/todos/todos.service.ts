@@ -1,0 +1,44 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { ErrorCode } from '@tomato/constants';
+import type { Todo } from '../../generated/prisma/client';
+import { DepartmentsService } from '../departments/departments.service';
+import type { CreateTodoDto } from './dto/create-todo.dto';
+import type { ListTodosQueryDto } from './dto/list-todos-query.dto';
+import type { UpdateTodoDto } from './dto/update-todo.dto';
+import { TodosRepository } from './todos.repository';
+
+@Injectable()
+export class TodosService {
+  constructor(
+    private readonly repository: TodosRepository,
+    private readonly departmentsService: DepartmentsService,
+  ) {}
+
+  async list(departmentId: string, query: ListTodosQueryDto): Promise<Todo[]> {
+    const from = query.from ? new Date(query.from) : undefined;
+    const to = query.to ? new Date(query.to) : undefined;
+    if (from && to && to <= from) throw new BadRequestException({ details: { to: [ErrorCode.VALIDATION_FAILED] } });
+    await this.departmentsService.get(departmentId);
+    return this.repository.findMany(departmentId, { from, to });
+  }
+
+  async create(departmentId: string, dto: CreateTodoDto): Promise<Todo> {
+    await this.departmentsService.get(departmentId);
+    return this.repository.create(departmentId, {
+      title: dto.title,
+      startAt: dto.startAt ? new Date(dto.startAt) : null,
+    });
+  }
+
+  async update(departmentId: string, id: string, dto: UpdateTodoDto): Promise<Todo> {
+    const entity = await this.repository.update(departmentId, id, {
+      completedAt: dto.isCompleted ? new Date() : null,
+    });
+    if (!entity) throw new NotFoundException();
+    return entity;
+  }
+
+  async remove(departmentId: string, id: string): Promise<void> {
+    if (!(await this.repository.delete(departmentId, id))) throw new NotFoundException();
+  }
+}

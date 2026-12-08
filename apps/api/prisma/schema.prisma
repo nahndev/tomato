@@ -116,6 +116,7 @@ model Department {
   users     User[]
   roles     Role[]
   documents Document[]
+  todos     Todo[]
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @updatedAt @map("updated_at")
 
@@ -214,6 +215,20 @@ model Document {
   @@index([departmentId])
   @@index([ownerId])
   @@map("documents")
+}
+
+model Todo {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  departmentId String     @map("department_id") @db.Uuid
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  title        String
+  startAt      DateTime?  @map("start_at")
+  completedAt  DateTime?  @map("completed_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@index([departmentId, startAt])
+  @@map("todos")
 }
 
 model Map {

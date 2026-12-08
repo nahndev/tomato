@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaErrorCode, PrismaService, isPrismaError } from '../../common';
+import type { Prisma, Todo } from '../../generated/prisma/client';
+
+export interface TodoRange {
+  from?: Date;
+  to?: Date;
+}
+
+@Injectable()
+export class TodosRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findMany(departmentId: string, { from, to }: TodoRange): Promise<Todo[]> {
+    const range = from || to ? { gte: from, lt: to } : null;
+    const where: Prisma.TodoWhereInput = range
+      ? {
+          departmentId,
+          OR: [{ startAt: range }, { createdAt: range }, { completedAt: range }, { completedAt: null }],
+        }
+      : { departmentId };
+    return this.prisma.todo.findMany({
+      where,
+      orderBy: [{ startAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+    });
+  }
+
+  create(departmentId: string, data: { title: string; startAt: Date | null }): Promise<Todo> {
+    return this.prisma.todo.create({ data: { ...data, departmentId } });
+  }
+
+  async update(departmentId: string, id: string, data: { completedAt: Date | null }): Promise<Todo | null> {
+    try {
+      return await this.prisma.todo.update({ where: { id, departmentId }, data });
+    } catch (error) {
+      if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) return null;
+      throw error;
+    }
+  }
+
+  async delete(departmentId: string, id: string): Promise<boolean> {
+    const { count } = await this.prisma.todo.deleteMany({ where: { id, departmentId } });
+    return count > 0;
+  }
+}
