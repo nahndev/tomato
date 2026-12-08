@@ -40,7 +40,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
     <li
       className={cn(
         "group flex items-center gap-3 rounded-md px-4 py-2.5 motion-base",
-        isLate ? "bg-muted" : "hover:bg-hover",
+        isLate ? "bg-muted" : "hover:bg-soft",
       )}
     >
       <Checkbox
