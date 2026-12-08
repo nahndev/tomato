@@ -1,6 +1,7 @@
 "use client";
 
 import { Toaster } from "@tomato/ui";
+import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 import { useSession } from "@/modules/auth";
 import { useAllUsers } from "@/modules/user";
@@ -36,7 +37,10 @@ export function TodoPage({ departmentId }: { departmentId: string }) {
     toRange(today, addDays(today, 1)),
   );
   const now = useNow(getOpenDeadlines(todos));
-  const [selected, setSelected] = useState(TODO_EVERYONE_ITEM);
+  const [selected, setSelected] = useQueryState(
+    "user",
+    parseAsString.withDefault(TODO_EVERYONE_ITEM).withOptions({ history: "push" }),
+  );
   const [quickAddKey, setQuickAddKey] = useState(0);
 
   const todosByOwner = groupByOwner(todos);
