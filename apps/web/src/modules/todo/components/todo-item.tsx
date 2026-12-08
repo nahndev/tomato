@@ -31,8 +31,8 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
   const isOverdue = isPending(todo, now);
   const canEdit = Boolean(onEdit) && !isCompleted;
   const hasActions = canEdit || Boolean(onDelete);
-  const late = useLate(isOverdue ? todo.startAt : null);
-  const startAt = useRelativeDayTime(todo.startAt);
+  const late = useLate(isOverdue ? todo.deadlineAt : null);
+  const deadline = useRelativeDayTime(todo.deadlineAt);
 
   return (
     <li
@@ -74,7 +74,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
             {todo.completedAt ? (
               <Typography>Done at {formatTime(new Date(todo.completedAt))}</Typography>
             ) : (
-              <Typography>{startAt ?? "No start time"}</Typography>
+              <Typography>{deadline ?? "No deadline"}</Typography>
             )}
           </Typography>
         </div>

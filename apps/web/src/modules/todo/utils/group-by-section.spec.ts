@@ -10,12 +10,12 @@ describe("groupBySection", () => {
       makeTodo("late", new Date(2026, 11, 3, 11, 21)),
       makeTodo("later", new Date(2026, 11, 3, 16, 30)),
       makeTodo("thursday", new Date(2026, 11, 5, 9, 0)),
-      makeTodo("no-start", null),
+      makeTodo("no-deadline", null),
       makeTodo("done", null, new Date(2026, 11, 3, 10, 15).toISOString()),
     ];
     expect(groupBySection(todos, now).map(({ section, todos }) => [section, todos.map((todo) => todo.id)])).toEqual([
       ["overdue", ["late"]],
-      ["today", ["later", "no-start"]],
+      ["today", ["later", "no-deadline"]],
       ["upcoming", ["thursday"]],
     ]);
   });

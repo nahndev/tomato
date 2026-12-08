@@ -10,7 +10,7 @@ describe("summarizeTodos", () => {
       makeTodo("late", new Date(2026, 11, 3, 11, 21)),
       makeTodo("later", new Date(2026, 11, 3, 16, 30)),
       makeTodo("thursday", new Date(2026, 11, 5, 9, 0)),
-      makeTodo("no-start", null),
+      makeTodo("no-deadline", null),
       makeTodo("done", null, new Date(2026, 11, 3, 10, 15).toISOString()),
       makeTodo("yesterday", null, new Date(2026, 11, 2, 18, 0).toISOString()),
     ];

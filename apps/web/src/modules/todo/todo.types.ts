@@ -4,7 +4,7 @@ export interface Todo {
   ownerId: string;
   raw: string;
   title: string;
-  startAt: string | null;
+  deadlineAt: string | null;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -18,19 +18,19 @@ export interface TodoRange {
 export interface TodoDraft {
   raw: string;
   title: string;
-  startAt: Date | null;
+  deadlineAt: Date | null;
 }
 
 export interface CreateTodoInput {
   raw: string;
   title: string;
-  startAt?: string;
+  deadlineAt?: string;
 }
 
 export interface EditTodoInput {
   raw: string;
   title: string;
-  startAt: string | null;
+  deadlineAt: string | null;
 }
 
 /** Without them, todos are read-only (those of another user). */

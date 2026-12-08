@@ -2,7 +2,7 @@ import type { TodoDraft } from "../todo.types";
 
 export type ParsedTodoTitle = {
   title: string;
-  startAt: Date | null;
+  deadlineAt: Date | null;
 };
 
 const DAY_OFFSET = { today: 0, tomorrow: 1, yesterday: -1 } as const;
@@ -73,20 +73,20 @@ export function parseTodoTitle(input: string, now = new Date()): ParsedTodoTitle
   const { date, time, word, rest, tokens } = scanTodoTitle(input, now);
   const title = rest.replace(/\s+/g, " ").trim();
   if (tokens.length === 0 || !title) {
-    return { title: input.trim(), startAt: null };
+    return { title: input.trim(), deadlineAt: null };
   }
 
-  const startAt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const deadlineAt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (date) {
-    startAt.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    deadlineAt.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
   } else if (word && word !== "now") {
-    startAt.setDate(startAt.getDate() + DAY_OFFSET[word]);
+    deadlineAt.setDate(deadlineAt.getDate() + DAY_OFFSET[word]);
   }
 
   const { hours, minutes } = time ?? { hours: now.getHours(), minutes: now.getMinutes() };
-  startAt.setHours(hours, minutes);
+  deadlineAt.setHours(hours, minutes);
 
-  return { title, startAt };
+  return { title, deadlineAt };
 }
 
 export function toTodoDraft(input: string, now = new Date()): TodoDraft {

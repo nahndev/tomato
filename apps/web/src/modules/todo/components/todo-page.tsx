@@ -21,9 +21,9 @@ import { TodoTeamBoard } from "./todo-team-board";
 import { TodoUserAvatar } from "./todo-user-avatar";
 import { TodoUserBoard } from "./todo-user-board";
 
-// Start times of the open todos: the sections change from them on.
-function getOpenStartTimes(todos: Todo[]): Date[] {
-  return todos.filter((todo) => !todo.completedAt && todo.startAt).map((todo) => new Date(todo.startAt as string));
+// Deadlines of the open todos: the sections change from them on.
+function getOpenDeadlines(todos: Todo[]): Date[] {
+  return todos.filter((todo) => !todo.completedAt && todo.deadlineAt).map((todo) => new Date(todo.deadlineAt as string));
 }
 
 function CountBadge({ count, isDanger = false }: { count: number; isDanger?: boolean }) {
@@ -45,7 +45,7 @@ export function TodoPage({ departmentId }: { departmentId: string }) {
     departmentId,
     toRange(today, addDays(today, 1)),
   );
-  const now = useNow(getOpenStartTimes(todos));
+  const now = useNow(getOpenDeadlines(todos));
   const [tab, setTab] = useState(TODO_EVERYONE_TAB);
   const [quickAddKey, setQuickAddKey] = useState(0);
 

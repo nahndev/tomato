@@ -39,12 +39,12 @@ function ProgressRing({ done, total, className }: ProgressRingProps) {
 
 function FocusBadge({ todo, now }: { todo: Todo; now: Date }) {
   const isOverdue = isPending(todo, now);
-  const late = useLate(isOverdue ? todo.startAt : null);
-  if (!todo.startAt) return null;
+  const late = useLate(isOverdue ? todo.deadlineAt : null);
+  if (!todo.deadlineAt) return null;
   return isOverdue ? (
     <Badge className="danger">{late}</Badge>
   ) : (
-    <Badge className="neutral tabular-nums">Starts {formatTime(new Date(todo.startAt))}</Badge>
+    <Badge className="neutral tabular-nums">Due {formatTime(new Date(todo.deadlineAt))}</Badge>
   );
 }
 

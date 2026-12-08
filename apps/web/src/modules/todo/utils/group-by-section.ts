@@ -11,7 +11,7 @@ export interface TodoSectionGroup {
 function findSection(todo: Todo, now: Date): TodoSection | null {
   if (todo.completedAt) return null;
   if (isPending(todo, now)) return TodoSection.OVERDUE;
-  if (todo.startAt && new Date(todo.startAt) >= addDays(startOfDay(now), 1)) return TodoSection.UPCOMING;
+  if (todo.deadlineAt && new Date(todo.deadlineAt) >= addDays(startOfDay(now), 1)) return TodoSection.UPCOMING;
   return TodoSection.TODAY;
 }
 

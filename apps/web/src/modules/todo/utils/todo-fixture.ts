@@ -2,7 +2,7 @@ import type { Todo } from "../todo.types";
 
 export function makeTodo(
   id: string,
-  startAt: Date | null,
+  deadlineAt: Date | null,
   completedAt: string | null = null,
   ownerId = "owner",
 ): Todo {
@@ -13,7 +13,7 @@ export function makeTodo(
     ownerId,
     raw: id,
     title: id,
-    startAt: startAt?.toISOString() ?? null,
+    deadlineAt: deadlineAt?.toISOString() ?? null,
     completedAt,
     createdAt,
     updatedAt: createdAt,

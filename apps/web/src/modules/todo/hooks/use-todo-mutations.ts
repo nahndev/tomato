@@ -10,13 +10,13 @@ export function useTodoMutations(departmentId: string) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: todoKeys.all(departmentId) });
 
   const addMutation = useMutation({
-    mutationFn: ({ raw, title, startAt }: TodoDraft) =>
-      createTodo(departmentId, { raw, title, startAt: startAt?.toISOString() }),
+    mutationFn: ({ raw, title, deadlineAt }: TodoDraft) =>
+      createTodo(departmentId, { raw, title, deadlineAt: deadlineAt?.toISOString() }),
     onSuccess: invalidate,
   });
   const editMutation = useMutation({
-    mutationFn: ({ id, draft: { raw, title, startAt } }: { id: string; draft: TodoDraft }) =>
-      editTodo(departmentId, id, { raw, title, startAt: startAt?.toISOString() ?? null }),
+    mutationFn: ({ id, draft: { raw, title, deadlineAt } }: { id: string; draft: TodoDraft }) =>
+      editTodo(departmentId, id, { raw, title, deadlineAt: deadlineAt?.toISOString() ?? null }),
     onSettled: invalidate,
   });
   const completeMutation = useMutation({

@@ -18,7 +18,7 @@ export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
   const [editorKey, setEditorKey] = useState(0);
   const isSubmittingRef = useRef(false);
   const parsed = toTodoDraft(value);
-  const startAt = useRelativeDayTime(parsed.startAt);
+  const deadline = useRelativeDayTime(parsed.deadlineAt);
 
   const submit = useCallback(async () => {
     const draft = toTodoDraft(value);
@@ -47,7 +47,7 @@ export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
         onSubmit={() => void submit()}
       />
       <Typography className="shrink-0 text-xs text-muted-foreground tabular-nums">
-        {startAt && `${startAt} · `}Enter to save
+        {deadline && `${deadline} · `}Enter to save
       </Typography>
     </div>
   );
