@@ -4,7 +4,7 @@ import type { SystemNavGroup } from "./system.constants";
 export function getSidebarItemClass() {
   return cn(
     "variant-ghost flex h-9 w-full items-center gap-3 rounded-md px-2",
-    "not-aria-[current=page]:text-black",
+    "not-aria-[current=page]:text-foreground",
   );
 }
 
