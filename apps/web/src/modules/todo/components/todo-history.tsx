@@ -1,61 +1,71 @@
 "use client";
 
-import { Button, Toaster, Typography } from "@tomato/ui";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useState } from "react";
-import { useNow } from "../hooks/use-now";
-import { useTodos } from "../hooks/use-todos";
-import { addWeeks, formatWeek, startOfWeek, toRange } from "../utils/date-range";
+import { DataState, Spinner, toast, Typography } from "@tomato/ui";
+import { useEffect } from "react";
+import { useInView } from "react-intersection-observer";
+import { useTodoHistory } from "../hooks/use-todo-history";
 import { NO_HIGHLIGHTS } from "../utils/find-todo-highlights";
-import { TodoBoard } from "./todo-board";
+import { groupByCompletedDay } from "../utils/group-by-day";
+import { TodoList } from "./todo-list";
 
-export function TodoHistory({ departmentId }: { departmentId: string }) {
-  const currentWeek = startOfWeek(useNow());
-  const [weekStart, setWeekStart] = useState(currentWeek);
-  const isCurrentWeek = weekStart.getTime() === currentWeek.getTime();
-  const { todos, isLoading, hasError, setCompleted, remove } = useTodos(
-    departmentId,
-    toRange(weekStart, addWeeks(weekStart, 1)),
-  );
+interface TodoHistoryProps {
+  departmentId: string;
+  today: Date;
+}
+
+export function TodoHistory({ departmentId, today }: TodoHistoryProps) {
+  const { todos, total, isLoading, hasError, hasNextPage, isFetchingNextPage, fetchNextPage, setCompleted, remove } =
+    useTodoHistory(departmentId, today.toISOString());
+  const { ref, inView } = useInView();
+
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  async function handleToggle(id: string, isCompleted: boolean) {
+    try {
+      await setCompleted(id, isCompleted);
+    } catch {
+      toast.error("Could not update the todo");
+    }
+  }
+
+  async function handleDelete(id: string) {
+    try {
+      await remove(id);
+    } catch {
+      toast.error("Could not delete the todo");
+    }
+  }
 
   return (
-    <div className="flex w-full max-w-3xl flex-1 flex-col gap-6">
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="icon-sm"
-          onClick={() => setWeekStart((week) => addWeeks(week, -1))}
-          aria-label="Previous week"
-        >
-          <ChevronLeftIcon className="size-4" />
-        </Button>
-        <Typography className="min-w-44 text-center text-sm font-medium tabular-nums">
-          {formatWeek(weekStart)}
-        </Typography>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          onClick={() => setWeekStart((week) => addWeeks(week, 1))}
-          aria-label="Next week"
-        >
-          <ChevronRightIcon className="size-4" />
-        </Button>
-        {!isCurrentWeek && (
-          <Button variant="ghost" size="sm" onClick={() => setWeekStart(currentWeek)}>
-            <Typography>This week</Typography>
-          </Button>
-        )}
-      </div>
-      <TodoBoard
-        todos={todos}
+    <section className="flex flex-col gap-4">
+      <Typography as="h2" className="text-sm font-medium">
+        History ({total})
+      </Typography>
+      <DataState
         isLoading={isLoading}
         hasError={hasError}
-        emptyMessage="No todos this week."
-        highlights={NO_HIGHLIGHTS}
-        onToggle={setCompleted}
-        onDelete={remove}
-      />
-      <Toaster />
-    </div>
+        isEmpty={todos.length === 0}
+        errorMessage="Could not load the history."
+        emptyMessage="No completed todos before today."
+      >
+        <div className="flex flex-col gap-6">
+          {groupByCompletedDay(todos, today).map(({ label, todos: dayTodos }) => (
+            <TodoList
+              key={label}
+              title={label}
+              todos={dayTodos}
+              highlights={NO_HIGHLIGHTS}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+            />
+          ))}
+        </div>
+        <div ref={ref} className="flex justify-center py-4 text-muted-foreground">
+          {isFetchingNextPage && <Spinner />}
+        </div>
+      </DataState>
+    </section>
   );
 }

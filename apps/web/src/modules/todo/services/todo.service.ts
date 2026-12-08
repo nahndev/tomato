@@ -1,10 +1,25 @@
 import { apiClient } from "@/shared/lib/api-client";
+import type { PaginatedResponse } from "@/shared/types/api.types";
+import { TODO_HISTORY_PAGE_SIZE } from "../todo.constants";
 import type { CreateTodoInput, Todo, TodoRange } from "../todo.types";
 
 const todosUrl = (departmentId: string) => `/departments/${departmentId}/todos`;
 
 export async function listTodos(departmentId: string, range: TodoRange, signal?: AbortSignal): Promise<Todo[]> {
   const { data } = await apiClient.get<Todo[]>(todosUrl(departmentId), { params: range, signal });
+  return data;
+}
+
+export async function listTodoHistory(
+  departmentId: string,
+  before: string,
+  page: number,
+  signal?: AbortSignal,
+): Promise<PaginatedResponse<Todo>> {
+  const { data } = await apiClient.get<PaginatedResponse<Todo>>(`${todosUrl(departmentId)}/history`, {
+    params: { before, page, pageSize: TODO_HISTORY_PAGE_SIZE },
+    signal,
+  });
   return data;
 }
 

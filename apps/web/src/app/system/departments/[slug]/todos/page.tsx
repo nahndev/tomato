@@ -1,6 +1,6 @@
-import { TodoHistory } from "@/modules/todo";
+import { TodoPage } from "@/modules/todo";
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return <TodoHistory departmentId={slug} />;
+  return <TodoPage departmentId={slug} />;
 }
