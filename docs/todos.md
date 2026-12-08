@@ -6,7 +6,7 @@ A todo belongs to exactly one department: a title, an optional start time and a 
 
 | Table   | Content                                                                                                                                                      |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `todos` | `department_id` (FK, cascade on delete), `title` (1–500 chars, trimmed), `start_at` (nullable), `completed_at` (nullable, set when completed); indexes on `(department_id, start_at)` and `(department_id, completed_at)` |
+| `todos` | `department_id` (FK, cascade on delete), `raw` (the line as typed, 1–500 chars), `title` (`raw` without its time info, 1–500 chars, trimmed), `start_at` (nullable), `completed_at` (nullable, set when completed); indexes on `(department_id, start_at)` and `(department_id, completed_at)` |
 
 ## API
 
@@ -14,11 +14,11 @@ A todo belongs to exactly one department: a title, an optional start time and a 
 | ------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | GET    | `/departments/:departmentId/todos`     | `Todo[]`; `?from&to` keeps todos started, created or completed in `[from, to)` plus every open todo; sorted by `start_at` (none last), then `created_at` |
 | GET    | `/departments/:departmentId/todos/history` | paginated `Todo[]` completed before `?before` (required), latest completion first |
-| POST   | `/departments/:departmentId/todos`     | `{ title, startAt? }`                                                                                                    |
-| PATCH  | `/departments/:departmentId/todos/:id` | `{ isCompleted }` (sets or clears `completed_at`)                                                                        |
+| POST   | `/departments/:departmentId/todos`     | `{ raw, title, startAt? }`                                                                                                    |
+| PATCH  | `/departments/:departmentId/todos/:id` | `{ isCompleted?, raw?, title?, startAt? }`: `isCompleted` sets or clears `completed_at`; `startAt: null` clears it; editing `raw` / `title` / `startAt` of a todo that stays completed → `409`                                                                        |
 | DELETE | `/departments/:departmentId/todos/:id` | `204`                                                                                                                    |
 
-Validation errors or `to` not after `from` → `400 VALIDATION_FAILED`; unknown department or todo → `404 NOT_FOUND`.
+Validation errors or `to` not after `from` → `400 VALIDATION_FAILED`; unknown department or todo → `404 NOT_FOUND`; editing a completed todo → `409 CONFLICT`.
 
 ## Web
 
@@ -27,6 +27,7 @@ Validation errors or `to` not after `from` → `400 VALIDATION_FAILED`; unknown 
   - History (`TodoHistory`): todos completed before today, grouped by completion day, latest first. Infinite scroll: `useInfiniteQuery` over `/todos/history` (20 per page), the next page is fetched when the end of the list is in view (`react-intersection-observer`).
   - Completing, reopening or deleting a todo refetches both (`useTodoMutations` invalidates every todo query of the department), so a reopened todo moves back to today.
 - Each row is a fixed grid `[checkbox | start | title | delete]`; completed todos are listed in their own section.
+- Double clicking an open todo (not on its buttons) edits it in place (`TodoItemEditor`): the title editor shows `raw` with its time info highlighted. `Enter` or blur saves (re-parsed by `toTodoDraft`, relative to the todo's creation time so `tomorrow` / `now` keep their meaning), `Esc` cancels; an unchanged line is not sent. Completed todos (and the history) are read-only.
 - The title input is a single-line Lexical editor (`components/todo-title-editor/`) that highlights the detected time info (`TimeTokenNode`); `Enter` submits.
 - `utils/parse-todo-title.ts` detects, then removes from the title:
   - a date `dd/mm`, `dd-mm`, `dd/mm/yy(yy)`; a time `12:20`, `3pm`, `9:05am`; an optional connector before them (`at`, `on`, `by`);
