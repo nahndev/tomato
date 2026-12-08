@@ -76,6 +76,12 @@ src/
 - `SubmissionIdempotencyKey` (one dependency of that refer for one target id): `<refer>:<id>`, parts `{ refer, id }`. Parse: split at the last `:`; `<id>` non-empty and `<refer>` a valid `SubmissionRefer`; otherwise `null`. A reader of one refer compares `parse(key)?.refer` with it.
 - Ids inside these keys never contain `:` (they are UUIDs).
 
+### todo: `normalizeTodoTagName`
+
+- A todo tag name is stored lowercase, without its `#` (`TODO_TAG_PREFIX`): one or more letters, digits, `_` or `-` (`[\p{L}\p{N}_-]`, Unicode), at most `TODO_TAG_NAME_MAX_LENGTH` (50) characters.
+- Input: a string, trimmed, with one optional leading `#` (`#Design` → `design`). Anything else (non-string, empty, spaces or other characters inside, too long) → `null`.
+- In a todo title, a tag is `#` + such a name, not preceded by a letter or digit; tags are matched to the department's tags by their normalized name.
+
 ### board: `BoardTableSettings`, `BoardTaskSettings`, `BoardAgendaSettings`
 
 Operations on the Json columns of a board (`table_setting`, `task_setting`, `agenda_setting`). Each setting is keyed by template id; keys of templates the board no longer links must be dropped.
