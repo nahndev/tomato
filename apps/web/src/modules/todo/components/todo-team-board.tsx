@@ -26,7 +26,7 @@ export function TodoTeamBoard({
   onAddTodo,
 }: TodoTeamBoardProps) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-4">
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-6">
       <DataState
         isLoading={isLoading}
         hasError={hasError}
@@ -34,7 +34,7 @@ export function TodoTeamBoard({
         errorMessage="Could not load the todos."
         emptyMessage="No users in this department."
       >
-        <div className="flex justify-between border-b border-border px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <div className="flex justify-between border-b border-border px-5 py-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           <Typography>Member · Working on now</Typography>
           <Typography className="hidden sm:inline">Progress today</Typography>
         </div>

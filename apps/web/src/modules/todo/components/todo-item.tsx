@@ -37,7 +37,7 @@ export function TodoItem({ todo, now, onToggle, onDelete, onEdit }: TodoItemProp
   return (
     <li
       className={cn(
-        "group flex items-center gap-3 rounded-md px-3 py-1.5 motion-base",
+        "group flex items-center gap-3 rounded-md px-4 py-2.5 motion-base",
         isOverdue ? "bg-muted" : "hover:bg-hover",
       )}
     >

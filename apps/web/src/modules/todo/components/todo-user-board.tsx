@@ -26,7 +26,7 @@ export function TodoUserBoard({ todos, now, isLoading, hasError, onAdd, ...handl
   const groups = groupBySection(todos, now);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-4">
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-6">
       <DataState
         isLoading={isLoading}
         hasError={hasError}

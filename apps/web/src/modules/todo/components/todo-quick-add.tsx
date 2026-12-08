@@ -37,7 +37,7 @@ export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
   }, [value, onAdd]);
 
   return (
-    <div className="flex items-center gap-2 px-4 py-1">
+    <div className="flex items-center gap-2 px-6 py-2">
       <PlusIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       <TodoTitleEditor
         key={editorKey}

@@ -43,11 +43,11 @@ export function TodoHistory({ departmentId, ownerId, doneToday, now, isOwner }: 
     : {};
 
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-3">
       <Typography as="h2" className="px-1 text-sm font-medium">
         History <Typography className="font-normal text-muted-foreground">· {total + doneToday.length}</Typography>
       </Typography>
-      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-4">
+      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-card [&>p]:p-6">
         <DataState
           isLoading={isLoading}
           hasError={hasError}
