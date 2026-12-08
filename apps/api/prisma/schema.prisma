@@ -117,6 +117,7 @@ model Department {
   roles     Role[]
   documents Document[]
   todos     Todo[]
+  todoTags  TodoTag[]
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @updatedAt @map("updated_at")
 
@@ -237,6 +238,20 @@ model Todo {
   @@index([departmentId, completedAt])
   @@index([ownerId])
   @@map("todos")
+}
+
+model TodoTag {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  departmentId String     @map("department_id") @db.Uuid
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  /// Lowercase, without `#` (`normalizeTodoTagName`); todo titles refer to it as `#<name>`.
+  name         String
+  color        String     @default("#64748b")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@unique([departmentId, name])
+  @@map("todo_tags")
 }
 
 model Map {
