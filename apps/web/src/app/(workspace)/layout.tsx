@@ -1,5 +1,6 @@
 import { BoardMenu } from "@/modules/board";
 import { DepartmentMenu } from "@/modules/department";
+import { DepartmentFastMenu } from "@/modules/department-workspace";
 import { THEME_COOKIE, resolveTheme } from "@/modules/theme";
 import { AppSidebar } from "@/modules/system";
 import { cookies } from "next/headers";
@@ -11,6 +12,7 @@ export default async function SystemLayout({ children }: { children: ReactNode }
   return (
     <div className="flex min-h-screen">
       <AppSidebar theme={theme}>
+        <DepartmentFastMenu />
         <BoardMenu />
         <DepartmentMenu />
       </AppSidebar>
