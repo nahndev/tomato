@@ -1,6 +1,6 @@
 import type { Template } from "@/shared/types/template.types";
 import { Badge, Button, cn, Typography } from "@tomato/ui";
-import { describeTimeAgo } from "@/shared/lib/describe-time-ago";
+import { useTimeAgo } from "@tomato/use-relative-time";
 import { EllipsisIcon } from "lucide-react";
 import { TemplateLayout } from "../../template.constants";
 import type { TemplateCategory } from "../../template.types";
@@ -41,6 +41,7 @@ export function TemplateListItem({
   onOpen,
 }: TemplateListItemProps) {
   const isGrid = layout === TemplateLayout.GRID;
+  const updatedAgo = useTimeAgo(template.updatedAt);
   const onClick = () =>
     isSelected ? onOpen(template.id) : onSelect(template.id);
 
@@ -98,7 +99,7 @@ export function TemplateListItem({
           dateTime={template.updatedAt}
           className="text-xs text-muted-foreground"
         >
-          {describeTimeAgo(template.updatedAt)}
+          {updatedAgo}
         </time>
       </div>
       {!isGrid && categoryBadge}

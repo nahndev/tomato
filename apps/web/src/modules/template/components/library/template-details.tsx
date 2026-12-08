@@ -1,5 +1,5 @@
 import { Typography } from "@tomato/ui";
-import { describeTimeAgo } from "@/shared/lib/describe-time-ago";
+import { useTimeAgo } from "@tomato/use-relative-time";
 import {
   CalendarIcon,
   PencilIcon,
@@ -19,6 +19,7 @@ interface TemplateDetailsProps {
 
 export function TemplateDetails({ template, category }: TemplateDetailsProps) {
   const templatePath = `/templates/${template.id}`;
+  const updatedAgo = useTimeAgo(template.updatedAt);
 
   return (
     <section className="flex shrink-0 flex-col gap-4 overflow-hidden rounded-lg p-4 bg-card text-foreground shadow-card">
@@ -26,7 +27,7 @@ export function TemplateDetails({ template, category }: TemplateDetailsProps) {
         <div className="flex min-w-0 flex-col gap-1">
           <Typography as="h2" className="truncate font-semibold">{template.name}</Typography>
           <Typography as="p" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            Last updated: {describeTimeAgo(template.updatedAt)}
+            Last updated: {updatedAgo}
             <RefreshCwIcon className="size-3" strokeWidth={1.75} />
           </Typography>
         </div>
