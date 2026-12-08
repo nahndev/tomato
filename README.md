@@ -90,6 +90,7 @@ pnpm test
 - `@tomato/config`: env validation (zod) + `@nestjs/config` module for Nest apps (api, collab, copilot, authorize, storage)
 - `@tomato/events`: in-process domain events for Nest apps: `EventsModule` (global), `EventBusService.emit(new SomethingEvent())`, `@OnDomainEvent(SomethingEvent)`; events extend `DomainEvent` and are routed by class name (unique per app)
 - `@tomato/use-relative-time`: React hooks for date/time text relative to now, each re-rendering when its text changes (`useTimeAgo` → `5 minutes ago`, `useRelativeDay` → `Today` / `22/12`, `useRelativeDayTime` → `Tomorrow 14:00`, `useLate` → `2 min late`); they take a `Date`, an ISO string or nothing (→ `null`)
+- `@tomato/time-parser`: date/time detection in free text, framework-free: `parseTimeText(input, now)` → `{ text, date, tokens }` (`22/12`, `14:00`, `3pm`, `tomorrow`, `Now + 2d`, `Yesterday - 8h`), `findTimeTokens` → the detected ranges
 - `@tomato/ui`: React components
 - `@tomato/store-context`: `createStoreContext(name, { defaults, initState })` → `{ Provider, useSelector, useStoreApi }`, a zustand store per provider instance (its props are the state); `StoreProviderMissingError`, `useShallow`
 - `@tomato/color`: color picker with presets (`ColorPicker`, `ColorProvider`, `useColors`, `useRandomColor`)
