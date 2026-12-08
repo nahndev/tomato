@@ -14,12 +14,13 @@
 
 ## Acceptance Criteria
 
-- [ ] Convert tabs into sidebar of menu
-- [ ] Split into every and group (users) with submenu is all users
+- [x] Convert tabs into sidebar of menu
+- [x] Split into every and group (users) with submenu is all users
 - [ ]
 
 ## Solutions
 
-- [ ]
-- [ ]
-- [ ]
+- [x] `TodoSidebar`: `Everyone` item (member count), then the `Users` group with a submenu of every user (avatar, name, open count, red when overdue); items reuse `getSidebarItemClass` of the app sidebar
+- [x] `TodoPage`: drop `Tabs`; the sidebar sits left of the header and the selected board (above them on a narrow screen), `TODO_EVERYONE_TAB` → `TODO_EVERYONE_ITEM`
+- [x] The user board is keyed by user, so switching user resets its quick add and history like the tabs did
+- [x] `docs/todos.md` describes the sidebar
