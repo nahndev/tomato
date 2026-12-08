@@ -221,6 +221,8 @@ model Todo {
   id           String     @id @default(uuid(7)) @db.Uuid
   departmentId String     @map("department_id") @db.Uuid
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  /// The line as typed; `title` and `startAt` are parsed from it by the web.
+  raw          String
   title        String
   startAt      DateTime?  @map("start_at")
   completedAt  DateTime?  @map("completed_at")

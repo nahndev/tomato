@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ErrorCode } from '@tomato/constants';
 import type { PaginatedResponse } from '../../common';
 import type { Todo } from '../../generated/prisma/client';
@@ -7,7 +7,7 @@ import type { CreateTodoDto } from './dto/create-todo.dto';
 import type { ListTodoHistoryQueryDto } from './dto/list-todo-history-query.dto';
 import type { ListTodosQueryDto } from './dto/list-todos-query.dto';
 import type { UpdateTodoDto } from './dto/update-todo.dto';
-import { TodosRepository } from './todos.repository';
+import { type TodoUpdate, TodosRepository } from './todos.repository';
 
 @Injectable()
 export class TodosService {
@@ -41,15 +41,26 @@ export class TodosService {
   async create(departmentId: string, dto: CreateTodoDto): Promise<Todo> {
     await this.departmentsService.get(departmentId);
     return this.repository.create(departmentId, {
+      raw: dto.raw,
       title: dto.title,
       startAt: dto.startAt ? new Date(dto.startAt) : null,
     });
   }
 
   async update(departmentId: string, id: string, dto: UpdateTodoDto): Promise<Todo> {
-    const entity = await this.repository.update(departmentId, id, {
-      completedAt: dto.isCompleted ? new Date() : null,
-    });
+    const data: TodoUpdate = { raw: dto.raw, title: dto.title };
+    if (dto.startAt !== undefined) data.startAt = dto.startAt ? new Date(dto.startAt) : null;
+    if (dto.isCompleted !== undefined) data.completedAt = dto.isCompleted ? new Date() : null;
+
+    const isEditing = dto.raw !== undefined || dto.title !== undefined || dto.startAt !== undefined;
+    if (isEditing) {
+      const current = await this.repository.findById(departmentId, id);
+      if (!current) throw new NotFoundException();
+      const staysCompleted = current.completedAt !== null && dto.isCompleted !== false;
+      if (staysCompleted) throw new ConflictException();
+    }
+
+    const entity = await this.repository.update(departmentId, id, data);
     if (!entity) throw new NotFoundException();
     return entity;
   }

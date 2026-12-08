@@ -4,7 +4,18 @@ import { Trim } from '../../../common';
 import { TODO_TITLE_MAX_LENGTH } from '../todos.constants';
 
 export class CreateTodoDto {
-  @ApiProperty({ maxLength: TODO_TITLE_MAX_LENGTH, example: 'Send report' })
+  @ApiProperty({
+    maxLength: TODO_TITLE_MAX_LENGTH,
+    example: 'Send report tomorrow 9:30',
+    description: 'The line as typed',
+  })
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(TODO_TITLE_MAX_LENGTH)
+  raw!: string;
+
+  @ApiProperty({ maxLength: TODO_TITLE_MAX_LENGTH, example: 'Send report', description: '`raw` without its time info' })
   @Trim()
   @IsString()
   @IsNotEmpty()

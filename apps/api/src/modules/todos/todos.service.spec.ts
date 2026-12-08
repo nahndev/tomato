@@ -1,8 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Todo } from '../../generated/prisma/client';
 import type { DepartmentsService } from '../departments/departments.service';
-import type { TodoRange, TodosRepository } from './todos.repository';
+import type { TodoRange, TodoUpdate, TodosRepository } from './todos.repository';
 import { TodosService } from './todos.service';
 
 const DEPARTMENT_ID = 'b1d2c3e4-0a1b-4c2d-8e3f-1a2b3c4d5e6f';
@@ -23,7 +23,11 @@ class FakeRepository {
       .sort((a, b) => (b.completedAt as Date).getTime() - (a.completedAt as Date).getTime());
     return { items: completed.slice(skip, skip + take), total: completed.length };
   }
-  async create(departmentId: string, data: { title: string; startAt: Date | null }) {
+  async findById(departmentId: string, id: string) {
+    const entity = this.store.get(id);
+    return entity?.departmentId === departmentId ? entity : null;
+  }
+  async create(departmentId: string, data: { raw: string; title: string; startAt: Date | null }) {
     const now = new Date();
     const entity: Todo = {
       id: crypto.randomUUID(),
@@ -36,10 +40,10 @@ class FakeRepository {
     this.store.set(entity.id, entity);
     return entity;
   }
-  async update(departmentId: string, id: string, data: { completedAt: Date | null }) {
-    const current = this.store.get(id);
-    if (current?.departmentId !== departmentId) return null;
-    const next = { ...current, ...data };
+  async update(departmentId: string, id: string, data: TodoUpdate) {
+    const current = await this.findById(departmentId, id);
+    if (!current) return null;
+    const next = { ...current, ...Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined)) };
     this.store.set(id, next);
     return next;
   }
@@ -68,6 +72,7 @@ describe('TodosService', () => {
 
   it('creates and lists todos of a department only', async () => {
     const created = await service.create(DEPARTMENT_ID, {
+      raw: 'Send report today 9:30',
       title: 'Send report',
       startAt: '2026-12-08T09:30:00.000Z',
     });
@@ -77,7 +82,7 @@ describe('TodosService', () => {
   });
 
   it('creates a todo without start time', async () => {
-    expect((await service.create(DEPARTMENT_ID, { title: 'Write notes' })).startAt).toBeNull();
+    expect((await service.create(DEPARTMENT_ID, { raw: 'Write notes', title: 'Write notes' })).startAt).toBeNull();
   });
 
   it('passes the range to the repository', async () => {
@@ -96,11 +101,13 @@ describe('TodosService', () => {
 
   it('rejects an unknown department', async () => {
     await expect(service.list(MISSING_ID, {})).rejects.toBeInstanceOf(NotFoundException);
-    await expect(service.create(MISSING_ID, { title: 'Send report' })).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.create(MISSING_ID, { raw: 'Send report', title: 'Send report' })).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('completes and reopens a todo', async () => {
-    const created = await service.create(DEPARTMENT_ID, { title: 'Send report' });
+    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report', title: 'Send report' });
     expect((await service.update(DEPARTMENT_ID, created.id, { isCompleted: true })).completedAt).toBeInstanceOf(Date);
     expect((await service.update(DEPARTMENT_ID, created.id, { isCompleted: false })).completedAt).toBeNull();
     await expect(service.update(OTHER_DEPARTMENT_ID, created.id, { isCompleted: true })).rejects.toBeInstanceOf(
@@ -108,15 +115,46 @@ describe('TodosService', () => {
     );
   });
 
+  it('edits the raw line, title and start of an open todo', async () => {
+    const created = await service.create(DEPARTMENT_ID, {
+      raw: 'Send report 9:30',
+      title: 'Send report',
+      startAt: '2026-12-08T09:30:00.000Z',
+    });
+    const edited = await service.update(DEPARTMENT_ID, created.id, {
+      raw: 'Send invoice',
+      title: 'Send invoice',
+      startAt: null,
+    });
+    expect(edited).toMatchObject({ raw: 'Send invoice', title: 'Send invoice', startAt: null, completedAt: null });
+  });
+
+  it('keeps the start when it is not sent', async () => {
+    const startAt = '2026-12-08T09:30:00.000Z';
+    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report 9:30', title: 'Send report', startAt });
+    expect((await service.update(DEPARTMENT_ID, created.id, { title: 'Send it' })).startAt).toEqual(new Date(startAt));
+  });
+
+  it('rejects editing a completed todo unless it is reopened', async () => {
+    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report', title: 'Send report' });
+    await service.update(DEPARTMENT_ID, created.id, { isCompleted: true });
+    await expect(service.update(DEPARTMENT_ID, created.id, { title: 'Send it' })).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    const reopened = await service.update(DEPARTMENT_ID, created.id, { title: 'Send it', isCompleted: false });
+    expect(reopened).toMatchObject({ title: 'Send it', completedAt: null });
+    await expect(service.update(DEPARTMENT_ID, MISSING_ID, { title: 'X' })).rejects.toBeInstanceOf(NotFoundException);
+  });
+
   it('pages the todos completed before a time, latest first', async () => {
     const complete = async (title: string, completedAt: string) => {
-      const created = await service.create(DEPARTMENT_ID, { title });
+      const created = await service.create(DEPARTMENT_ID, { raw: title, title });
       repository.store.set(created.id, { ...created, completedAt: new Date(completedAt) });
     };
     await complete('Monday', '2026-12-07T10:00:00.000Z');
     await complete('Sunday', '2026-12-06T10:00:00.000Z');
     await complete('Today', '2026-12-08T10:00:00.000Z');
-    await service.create(DEPARTMENT_ID, { title: 'Open' });
+    await service.create(DEPARTMENT_ID, { raw: 'Open', title: 'Open' });
 
     const query = { before: '2026-12-08T00:00:00.000Z', pageSize: 1 };
     const first = await service.history(DEPARTMENT_ID, { ...query, page: 1 });
@@ -129,7 +167,7 @@ describe('TodosService', () => {
   });
 
   it('removes a todo', async () => {
-    const created = await service.create(DEPARTMENT_ID, { title: 'Send report' });
+    const created = await service.create(DEPARTMENT_ID, { raw: 'Send report', title: 'Send report' });
     await service.remove(DEPARTMENT_ID, created.id);
     await expect(service.remove(DEPARTMENT_ID, created.id)).rejects.toBeInstanceOf(NotFoundException);
   });

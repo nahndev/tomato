@@ -7,6 +7,13 @@ export interface TodoRange {
   to?: Date;
 }
 
+export interface TodoUpdate {
+  raw?: string;
+  title?: string;
+  startAt?: Date | null;
+  completedAt?: Date | null;
+}
+
 @Injectable()
 export class TodosRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -39,11 +46,15 @@ export class TodosRepository {
     return { items, total };
   }
 
-  create(departmentId: string, data: { title: string; startAt: Date | null }): Promise<Todo> {
+  findById(departmentId: string, id: string): Promise<Todo | null> {
+    return this.prisma.todo.findFirst({ where: { id, departmentId } });
+  }
+
+  create(departmentId: string, data: { raw: string; title: string; startAt: Date | null }): Promise<Todo> {
     return this.prisma.todo.create({ data: { ...data, departmentId } });
   }
 
-  async update(departmentId: string, id: string, data: { completedAt: Date | null }): Promise<Todo | null> {
+  async update(departmentId: string, id: string, data: TodoUpdate): Promise<Todo | null> {
     try {
       return await this.prisma.todo.update({ where: { id, departmentId }, data });
     } catch (error) {
