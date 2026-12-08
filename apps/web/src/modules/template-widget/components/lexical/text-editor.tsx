@@ -20,8 +20,6 @@ import {
 import { Toolbar } from "./toolbar";
 import { useSyncEditorState } from "./use-sync-editor-state";
 
-const EDITABLE_CLASS = "min-h-24 w-full px-3 py-2 text-sm focus-visible:outline-none";
-
 function CommitOnBlur({ onCommit }: { onCommit: (state: RichTextState) => void }) {
   const [editor] = useLexicalComposerContext();
   const onCommitRef = useRef(onCommit);
@@ -61,7 +59,7 @@ export interface TextEditorProps {
 }
 
 export function TextEditor({ id, value, onChange, editable = true, placeholder, className }: TextEditorProps) {
-  const contentClass = className ?? EDITABLE_CLASS;
+  const contentClass = className ?? "min-h-24 w-full px-3 py-2 text-sm focus-visible:outline-none";
 
   return (
     <LexicalComposer

@@ -27,11 +27,10 @@ interface ToolbarHeaderProps {
 function ToolbarHeader({ label, mode, onToggleMode, className, asDialogTitle }: ToolbarHeaderProps) {
   const isPopup = mode === ToolbarMode.POPUP;
   const modeLabel = isPopup ? "Dock to sidebar" : "Open in popup";
-  const titleClass = "text-xs leading-normal font-semibold tracking-wider text-muted-foreground uppercase";
 
   return (
     <div className={cn("flex items-center justify-between bg-muted p-2", className)}>
-      {asDialogTitle ? <DialogTitle className={titleClass}>{label}</DialogTitle> : <Typography as="h6" className={titleClass}>{label}</Typography>}
+      {asDialogTitle ? <DialogTitle className="text-xs leading-normal font-semibold tracking-wider text-muted-foreground uppercase">{label}</DialogTitle> : <Typography as="h6" className="text-xs leading-normal font-semibold tracking-wider text-muted-foreground uppercase">{label}</Typography>}
       <Button type="button" variant="ghost" size="icon-xs" title={modeLabel} aria-label={modeLabel} onClick={onToggleMode}>
         {isPopup ? <PanelRightIcon /> : <AppWindowIcon />}
       </Button>

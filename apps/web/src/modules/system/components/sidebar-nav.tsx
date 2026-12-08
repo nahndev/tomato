@@ -6,8 +6,6 @@ import { usePathname } from "next/navigation";
 import type { SystemNavGroup } from "../system.constants";
 import { getSidebarItemClass } from "../system.utils";
 
-const GROUP_LABEL_CLASS = "truncate px-2 text-xs font-medium text-muted-foreground";
-
 interface SidebarNavProps {
   items: readonly SystemNavGroup[];
   basePath?: string;
@@ -30,12 +28,12 @@ function SidebarNavItems({ items, basePath }: Required<SidebarNavProps>) {
         <Link
           href={`${basePath}${groupPath}`}
           aria-current={pathname === `${basePath}${groupPath}` ? "page" : undefined}
-          className={cn(GROUP_LABEL_CLASS, "hover:text-foreground aria-[current=page]:text-foreground")}
+          className={cn("truncate px-2 text-xs font-medium text-muted-foreground", "hover:text-foreground aria-[current=page]:text-foreground")}
         >
           {groupLabel}
         </Link>
       ) : (
-        <Typography className={GROUP_LABEL_CLASS}>{groupLabel}</Typography>
+        <Typography className="truncate px-2 text-xs font-medium text-muted-foreground">{groupLabel}</Typography>
       )}
       {children.map(({ label, href: path, icon: Icon }) => {
         const href = `${basePath}${path}`;
