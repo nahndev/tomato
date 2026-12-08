@@ -1,7 +1,7 @@
 export const TODO_TITLE_MAX_LENGTH = 500;
 export const TODO_HISTORY_PAGE_SIZE = 20;
-/** Tab value of the board of every user, next to one tab per user id. */
-export const TODO_EVERYONE_TAB = "everyone";
+/** Sidebar item of the board of every user, next to one item per user id. */
+export const TODO_EVERYONE_ITEM = "everyone";
 /** Keyboard shortcut of the "New todo" button. */
 export const TODO_NEW_SHORTCUT = "n";
 
