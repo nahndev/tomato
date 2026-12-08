@@ -15,7 +15,8 @@
     "typecheck": "turbo run typecheck",
     "generate": "pnpm --filter @tomato/api --filter @tomato/storage generate",
     "migrate": "pnpm --filter @tomato/api migrate",
-    "migrate:storage": "pnpm --filter @tomato/storage migrate"
+    "migrate:storage": "pnpm --filter @tomato/storage migrate",
+    "db:seed": "pnpm --filter @tomato/api db:seed"
   },
   "devDependencies": {
     "turbo": "^2.11.9",
