@@ -10,3 +10,4 @@ coverage
 apps/collab/data
 apps/api/data
 apps/storage/data
+.vscode
