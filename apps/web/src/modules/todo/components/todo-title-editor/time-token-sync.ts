@@ -9,7 +9,7 @@ import {
   type ElementNode,
   type PointType,
 } from "lexical";
-import { findTimeTokens } from "../../utils/parse-todo-title";
+import { findTimeTokens } from "@tomato/time-parser";
 import { $createTimeTokenNode, $isTimeTokenNode } from "./time-token-node";
 
 export const SYNC_TAG = "time-token-sync";

@@ -42,6 +42,7 @@
     "@tomato/storage-ui": "workspace:*",
     "@tomato/store-context": "workspace:*",
     "@tomato/tailwind-config": "workspace:*",
+    "@tomato/time-parser": "workspace:*",
     "@tomato/ui": "workspace:*",
     "@tomato/use-relative-time": "workspace:*",
     "axios": "^1.20.0",
