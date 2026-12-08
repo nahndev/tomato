@@ -8,11 +8,9 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
-  Put,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiUuidParam } from '../../common';
-import { ApplyValuesDto } from './dto/apply-values.dto';
 import { CreateSubmissionDto } from './dto/create-submission.dto';
 import { SubmissionsService } from './submissions.service';
 import type { SubmissionDetailEntity, SubmissionEntity } from './submissions.types';
@@ -41,13 +39,5 @@ export class SubmissionsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.submissionsService.remove(id);
-  }
-
-  @Put(':id/values')
-  @ApiOperation({ summary: 'Sync the live values and meta of a submission (called by the collab server)' })
-  @ApiUuidParam()
-  @HttpCode(HttpStatus.NO_CONTENT)
-  applyValues(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ApplyValuesDto): Promise<void> {
-    return this.submissionsService.applyChanges(id, dto.values, dto.meta);
   }
 }

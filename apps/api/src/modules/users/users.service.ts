@@ -35,6 +35,12 @@ export class UsersService {
     return entity;
   }
 
+  async getByEmail(email: string): Promise<UserWithRelations> {
+    const entity = await this.repository.findByEmail(email);
+    if (!entity) throw new NotFoundException();
+    return entity;
+  }
+
   async create(departmentId: string, dto: CreateUserDto): Promise<UserWithRelations> {
     await this.departmentsService.get(departmentId);
     return this.repository.create(departmentId, { name: dto.name, email: dto.email });

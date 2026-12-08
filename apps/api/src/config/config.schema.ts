@@ -7,6 +7,8 @@ export const envSchema = z.object({
   DATABASE_URL: requiredString,
   COLLAB_URL: z.url(),
   STORAGE_URL: z.url(),
+  AUTH_SECRET: z.string().min(32),
+  INTERNAL_API_KEY: z.string().min(16),
 });
 
 export type Env = z.infer<typeof envSchema>;

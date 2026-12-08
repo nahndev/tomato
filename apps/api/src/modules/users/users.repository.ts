@@ -30,6 +30,13 @@ export class UsersRepository {
     return this.prisma.user.findFirst({ where: { id, departmentId }, include: USER_INCLUDE });
   }
 
+  findByEmail(email: string): Promise<UserWithRelations | null> {
+    return this.prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      include: USER_INCLUDE,
+    });
+  }
+
   countRoles(departmentId: string, roleIds: string[]): Promise<number> {
     return this.prisma.role.count({ where: { departmentId, id: { in: roleIds } } });
   }

@@ -3,6 +3,7 @@ import { AppConfigModule } from '@tomato/config';
 import { EventsModule } from '@tomato/events';
 import { PrismaModule } from './common';
 import { envSchema } from './config';
+import { AuthModule } from './modules/auth/auth.module';
 import { BoardAgendaModule } from './modules/boards/board-agenda/board-agenda.module';
 import { BoardTableModule } from './modules/boards/board-table/board-table.module';
 import { BoardTaskModule } from './modules/boards/board-task/board-task.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './modules/users/users.module';
     EventsModule,
     PrismaModule,
     HealthModule,
+    AuthModule,
     TemplateCategoriesModule,
     TemplatesModule,
     TemplateVersionsModule,
