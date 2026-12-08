@@ -13,8 +13,10 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiUuidParam } from '../../common';
+import type { PaginatedResponse } from '../../common';
 import type { Todo } from '../../generated/prisma/client';
 import { CreateTodoDto } from './dto/create-todo.dto';
+import { ListTodoHistoryQueryDto } from './dto/list-todo-history-query.dto';
 import { ListTodosQueryDto } from './dto/list-todos-query.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { TodosService } from './todos.service';
@@ -35,6 +37,15 @@ export class TodosController {
     @Query() query: ListTodosQueryDto,
   ): Promise<Todo[]> {
     return this.todosService.list(departmentId, query);
+  }
+
+  @Get('history')
+  @ApiOperation({ summary: 'List completed todos of a department, latest completion first' })
+  history(
+    @Param('departmentId', ParseUUIDPipe) departmentId: string,
+    @Query() query: ListTodoHistoryQueryDto,
+  ): Promise<PaginatedResponse<Todo>> {
+    return this.todosService.history(departmentId, query);
   }
 
   @Post()

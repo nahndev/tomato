@@ -25,6 +25,20 @@ export class TodosRepository {
     });
   }
 
+  async findCompletedBefore(
+    departmentId: string,
+    before: Date,
+    skip: number,
+    take: number,
+  ): Promise<{ items: Todo[]; total: number }> {
+    const where: Prisma.TodoWhereInput = { departmentId, completedAt: { lt: before } };
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.todo.findMany({ where, orderBy: [{ completedAt: 'desc' }, { id: 'asc' }], skip, take }),
+      this.prisma.todo.count({ where }),
+    ]);
+    return { items, total };
+  }
+
   create(departmentId: string, data: { title: string; startAt: Date | null }): Promise<Todo> {
     return this.prisma.todo.create({ data: { ...data, departmentId } });
   }

@@ -17,6 +17,12 @@ class FakeRepository {
     this.lastRange = range;
     return [...this.store.values()].filter((entity) => entity.departmentId === departmentId);
   }
+  async findCompletedBefore(departmentId: string, before: Date, skip: number, take: number) {
+    const completed = [...this.store.values()]
+      .filter((entity) => entity.departmentId === departmentId && entity.completedAt && entity.completedAt < before)
+      .sort((a, b) => (b.completedAt as Date).getTime() - (a.completedAt as Date).getTime());
+    return { items: completed.slice(skip, skip + take), total: completed.length };
+  }
   async create(departmentId: string, data: { title: string; startAt: Date | null }) {
     const now = new Date();
     const entity: Todo = {
@@ -100,6 +106,26 @@ describe('TodosService', () => {
     await expect(service.update(OTHER_DEPARTMENT_ID, created.id, { isCompleted: true })).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  it('pages the todos completed before a time, latest first', async () => {
+    const complete = async (title: string, completedAt: string) => {
+      const created = await service.create(DEPARTMENT_ID, { title });
+      repository.store.set(created.id, { ...created, completedAt: new Date(completedAt) });
+    };
+    await complete('Monday', '2026-12-07T10:00:00.000Z');
+    await complete('Sunday', '2026-12-06T10:00:00.000Z');
+    await complete('Today', '2026-12-08T10:00:00.000Z');
+    await service.create(DEPARTMENT_ID, { title: 'Open' });
+
+    const query = { before: '2026-12-08T00:00:00.000Z', pageSize: 1 };
+    const first = await service.history(DEPARTMENT_ID, { ...query, page: 1 });
+    expect(first).toMatchObject({ total: 2, page: 1, pageSize: 1 });
+    expect(first.items.map((todo) => todo.title)).toEqual(['Monday']);
+    expect((await service.history(DEPARTMENT_ID, { ...query, page: 2 })).items.map((todo) => todo.title)).toEqual([
+      'Sunday',
+    ]);
+    await expect(service.history(MISSING_ID, { ...query, page: 1 })).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('removes a todo', async () => {

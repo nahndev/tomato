@@ -228,6 +228,7 @@ model Todo {
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
   @@index([departmentId, startAt])
+  @@index([departmentId, completedAt])
   @@map("todos")
 }
 

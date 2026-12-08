@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ErrorCode } from '@tomato/constants';
+import type { PaginatedResponse } from '../../common';
 import type { Todo } from '../../generated/prisma/client';
 import { DepartmentsService } from '../departments/departments.service';
 import type { CreateTodoDto } from './dto/create-todo.dto';
+import type { ListTodoHistoryQueryDto } from './dto/list-todo-history-query.dto';
 import type { ListTodosQueryDto } from './dto/list-todos-query.dto';
 import type { UpdateTodoDto } from './dto/update-todo.dto';
 import { TodosRepository } from './todos.repository';
@@ -20,6 +22,20 @@ export class TodosService {
     if (from && to && to <= from) throw new BadRequestException({ details: { to: [ErrorCode.VALIDATION_FAILED] } });
     await this.departmentsService.get(departmentId);
     return this.repository.findMany(departmentId, { from, to });
+  }
+
+  async history(
+    departmentId: string,
+    { before, page, pageSize }: ListTodoHistoryQueryDto,
+  ): Promise<PaginatedResponse<Todo>> {
+    await this.departmentsService.get(departmentId);
+    const { items, total } = await this.repository.findCompletedBefore(
+      departmentId,
+      new Date(before),
+      (page - 1) * pageSize,
+      pageSize,
+    );
+    return { items, total, page, pageSize };
   }
 
   async create(departmentId: string, dto: CreateTodoDto): Promise<Todo> {
