@@ -1,3 +1,5 @@
+import type { TodoDraft } from "../todo.types";
+
 export type ParsedTodoTitle = {
   title: string;
   startAt: Date | null;
@@ -85,4 +87,8 @@ export function parseTodoTitle(input: string, now = new Date()): ParsedTodoTitle
   startAt.setHours(hours, minutes);
 
   return { title, startAt };
+}
+
+export function toTodoDraft(input: string, now = new Date()): TodoDraft {
+  return { raw: input.replace(/\s+/g, " ").trim(), ...parseTodoTitle(input, now) };
 }

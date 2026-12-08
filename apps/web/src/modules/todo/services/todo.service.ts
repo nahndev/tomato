@@ -1,7 +1,7 @@
 import { apiClient } from "@/shared/lib/api-client";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import { TODO_HISTORY_PAGE_SIZE } from "../todo.constants";
-import type { CreateTodoInput, Todo, TodoRange } from "../todo.types";
+import type { CreateTodoInput, EditTodoInput, Todo, TodoRange } from "../todo.types";
 
 const todosUrl = (departmentId: string) => `/departments/${departmentId}/todos`;
 
@@ -30,6 +30,11 @@ export async function createTodo(departmentId: string, input: CreateTodoInput): 
 
 export async function setTodoCompleted(departmentId: string, id: string, isCompleted: boolean): Promise<Todo> {
   const { data } = await apiClient.patch<Todo>(`${todosUrl(departmentId)}/${id}`, { isCompleted });
+  return data;
+}
+
+export async function editTodo(departmentId: string, id: string, input: EditTodoInput): Promise<Todo> {
+  const { data } = await apiClient.patch<Todo>(`${todosUrl(departmentId)}/${id}`, input);
   return data;
 }
 

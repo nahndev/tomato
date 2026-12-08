@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findTimeTokens, parseTodoTitle } from "./parse-todo-title";
+import { findTimeTokens, parseTodoTitle, toTodoDraft } from "./parse-todo-title";
 
 const now = new Date(2026, 11, 3, 8, 15);
 const local = (month: number, day: number, hours = 0, minutes = 0, year = 2026) =>
@@ -79,5 +79,15 @@ describe("findTimeTokens", () => {
 
   it("keeps an invalid date in the title", () => {
     expect(parseTodoTitle("Ticket 31/02 tomorrow", now)).toEqual({ title: "Ticket 31/02", startAt: local(12, 4, 8, 15) });
+  });
+});
+
+describe("toTodoDraft", () => {
+  it("keeps the typed line next to the parsed title and start", () => {
+    expect(toTodoDraft("  Demo   22/12 14:00 ", now)).toEqual({
+      raw: "Demo 22/12 14:00",
+      title: "Demo",
+      startAt: local(12, 22, 14),
+    });
   });
 });

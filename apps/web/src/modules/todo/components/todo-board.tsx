@@ -1,7 +1,7 @@
 "use client";
 
 import { DataState, toast } from "@tomato/ui";
-import type { Todo } from "../todo.types";
+import type { Todo, TodoDraft } from "../todo.types";
 import type { TodoHighlights } from "../utils/find-todo-highlights";
 import { TodoList } from "./todo-list";
 
@@ -13,9 +13,27 @@ interface TodoBoardProps {
   highlights: TodoHighlights;
   onToggle: (id: string, isCompleted: boolean) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onEdit: (id: string, draft: TodoDraft) => Promise<void>;
 }
 
-export function TodoBoard({ todos, isLoading, hasError, emptyMessage, highlights, onToggle, onDelete }: TodoBoardProps) {
+export function TodoBoard({
+  todos,
+  isLoading,
+  hasError,
+  emptyMessage,
+  highlights,
+  onToggle,
+  onDelete,
+  onEdit,
+}: TodoBoardProps) {
+  async function handleEdit(id: string, draft: TodoDraft) {
+    try {
+      await onEdit(id, draft);
+    } catch {
+      toast.error("Could not save the todo");
+    }
+  }
+
   async function handleToggle(id: string, isCompleted: boolean) {
     try {
       await onToggle(id, isCompleted);
@@ -47,6 +65,7 @@ export function TodoBoard({ todos, isLoading, hasError, emptyMessage, highlights
           highlights={highlights}
           onToggle={handleToggle}
           onDelete={handleDelete}
+          onEdit={handleEdit}
         />
         <TodoList
           title="Completed"
@@ -54,6 +73,7 @@ export function TodoBoard({ todos, isLoading, hasError, emptyMessage, highlights
           highlights={highlights}
           onToggle={handleToggle}
           onDelete={handleDelete}
+          onEdit={handleEdit}
         />
       </div>
     </DataState>

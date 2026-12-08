@@ -1,6 +1,7 @@
 export interface Todo {
   id: string;
   departmentId: string;
+  raw: string;
   title: string;
   startAt: string | null;
   completedAt: string | null;
@@ -13,7 +14,20 @@ export interface TodoRange {
   to: string;
 }
 
+export interface TodoDraft {
+  raw: string;
+  title: string;
+  startAt: Date | null;
+}
+
 export interface CreateTodoInput {
+  raw: string;
   title: string;
   startAt?: string;
+}
+
+export interface EditTodoInput {
+  raw: string;
+  title: string;
+  startAt: string | null;
 }

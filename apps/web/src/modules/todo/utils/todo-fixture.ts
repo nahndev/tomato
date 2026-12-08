@@ -5,6 +5,7 @@ export function makeTodo(id: string, startAt: Date | null, completedAt: string |
   return {
     id,
     departmentId: "department",
+    raw: id,
     title: id,
     startAt: startAt?.toISOString() ?? null,
     completedAt,

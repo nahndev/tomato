@@ -12,7 +12,7 @@ interface TodoDailyProps {
 }
 
 export function TodoDaily({ departmentId, today }: TodoDailyProps) {
-  const { todos, isLoading, hasError, add, setCompleted, remove } = useTodos(
+  const { todos, isLoading, hasError, add, edit, setCompleted, remove } = useTodos(
     departmentId,
     toRange(today, addDays(today, 1)),
   );
@@ -29,6 +29,7 @@ export function TodoDaily({ departmentId, today }: TodoDailyProps) {
         highlights={highlights}
         onToggle={setCompleted}
         onDelete={remove}
+        onEdit={edit}
       />
     </div>
   );

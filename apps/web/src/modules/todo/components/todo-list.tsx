@@ -1,5 +1,5 @@
 import { Typography } from "@tomato/ui";
-import type { Todo } from "../todo.types";
+import type { Todo, TodoDraft } from "../todo.types";
 import type { TodoHighlights } from "../utils/find-todo-highlights";
 import { TodoItem } from "./todo-item";
 
@@ -9,9 +9,10 @@ interface TodoListProps {
   highlights: TodoHighlights;
   onToggle: (id: string, isCompleted: boolean) => void;
   onDelete: (id: string) => void;
+  onEdit?: (id: string, draft: TodoDraft) => void;
 }
 
-export function TodoList({ title, todos, highlights, onToggle, onDelete }: TodoListProps) {
+export function TodoList({ title, todos, highlights, onToggle, onDelete, onEdit }: TodoListProps) {
   if (todos.length === 0) return null;
 
   return (
@@ -28,6 +29,7 @@ export function TodoList({ title, todos, highlights, onToggle, onDelete }: TodoL
             isDelayed={highlights.delayedIds.has(todo.id)}
             onToggle={onToggle}
             onDelete={onDelete}
+            onEdit={onEdit}
           />
         ))}
       </ul>

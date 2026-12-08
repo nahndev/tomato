@@ -5,27 +5,28 @@ import { PlusIcon } from "lucide-react";
 import { type FormEvent, useCallback, useRef, useState } from "react";
 import { todoTitleSchema } from "../todo.schemas";
 import { formatStartAt } from "../utils/format-start-at";
-import { type ParsedTodoTitle, parseTodoTitle } from "../utils/parse-todo-title";
+import type { TodoDraft } from "../todo.types";
+import { toTodoDraft } from "../utils/parse-todo-title";
 import { TodoTitleEditor } from "./todo-title-editor/todo-title-editor";
 
 interface TodoQuickAddProps {
-  onAdd: (todo: ParsedTodoTitle) => Promise<void>;
+  onAdd: (draft: TodoDraft) => Promise<void>;
 }
 
 export function TodoQuickAdd({ onAdd }: TodoQuickAddProps) {
   const [value, setValue] = useState("");
   const [editorKey, setEditorKey] = useState(0);
   const isSubmittingRef = useRef(false);
-  const parsed = parseTodoTitle(value);
+  const parsed = toTodoDraft(value);
   const canSubmit = todoTitleSchema.safeParse(parsed.title).success;
 
   const submit = useCallback(async () => {
-    const todo = parseTodoTitle(value);
-    if (!todoTitleSchema.safeParse(todo.title).success || isSubmittingRef.current) return;
+    const draft = toTodoDraft(value);
+    if (!todoTitleSchema.safeParse(draft.title).success || isSubmittingRef.current) return;
 
     isSubmittingRef.current = true;
     try {
-      await onAdd(todo);
+      await onAdd(draft);
       setValue("");
       setEditorKey((key) => key + 1);
     } catch {
