@@ -16,13 +16,15 @@
 
 ## Acceptance Criteria
 
-- [ ] For todo-item, remove context menu
-- [ ] Add delete icon for delete on todo-item (without context menu)
-- [ ] Support double click to edit (without context menu)
-- [ ] Support weekdays (monday, tuesday, ...)
+- [x] For todo-item, remove context menu
+- [x] Add delete icon for delete on todo-item (without context menu)
+- [x] Support double click to edit (without context menu)
+- [x] Support weekdays (monday, tuesday, ...)
 
 ## Solutions
 
-- [ ]
-- [ ]
-- [ ]
+- [x] `TodoItem`: the `…` `DropdownMenu` is replaced by a ghost `Trash2Icon` button (same visibility: on hover, always on overdue rows and touch screens) that opens the existing `ConfirmDialog`
+- [x] Double clicking the title / deadline of an open todo of the current user opens `TodoItemEditor`; completed and other users' todos ignore it
+- [x] `@tomato/time-parser`: new `Weekday` constant (`monday` … `sunday`, full names only) joins the relative words, with the same offsets (`friday + 2h`); a weekday is its next day from today, today included (`WEEKDAY_INDEX` follows `Date.getDay()`)
+- [x] The relative words take the optional connector of dates and times (`on monday`, `by tomorrow`), kept in their token
+- [x] `docs/todos.md` and the README package list updated
