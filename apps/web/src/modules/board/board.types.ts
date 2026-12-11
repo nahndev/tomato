@@ -1,7 +1,10 @@
 import type { DisplayBucket, DisplayType, ValueType } from "@tomato/constants";
 import type { Template, TemplateVersion } from "@/shared/types/template.types";
 
-export type ColumnSize = { width: number } | { flex: number };
+/** Columns share the board width in proportion to their `width` (px in the editor). */
+export interface ColumnSize {
+  width: number;
+}
 
 export interface BoardColumnItem {
   widgetId: string;

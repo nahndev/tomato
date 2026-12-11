@@ -11,7 +11,7 @@ function column(type: DisplayType, widgetId = "w1"): BoardColumn {
   return {
     id: "c1",
     type,
-    size: { flex: 1 },
+    size: { width: 300 },
     label: "Col",
     items: { [TEMPLATE_ID]: { widgetId, property: ValueType.DEFAULT } },
   };

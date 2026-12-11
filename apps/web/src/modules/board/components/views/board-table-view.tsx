@@ -24,14 +24,14 @@ export function BoardTableView({ board, columns, submissions, onDelete }: BoardT
   }
 
   return (
-    <div role="table" aria-label="Submissions" className="flex flex-col overflow-x-auto rounded-lg bg-card shadow-card">
-      <div role="row" className="flex items-center gap-4 border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground">
+    <div role="table" aria-label="Submissions" className="flex flex-col overflow-x-auto rounded-lg border border-border bg-card">
+      <div role="row" className="flex items-center gap-4 border-b border-border bg-muted px-4 py-3 text-sm font-medium text-foreground">
         <div role="columnheader" className="min-w-0 truncate" style={getColumnSizeStyle(DEFAULT_COLUMN_SIZE)}>
           <Typography>Title</Typography>
         </div>
         {columns.map((column) => (
           <div key={column.id} role="columnheader" className="min-w-0 truncate" style={getColumnSizeStyle(column.size)}>
-            {column.label}
+            <Typography>{column.label}</Typography>
           </div>
         ))}
         <div className="w-8 shrink-0" />

@@ -1,5 +1,6 @@
+import type { CSSProperties } from "react";
 import type { ColumnSize } from "../board.types";
 
-export function getColumnSizeStyle(size: ColumnSize): { flex: string } | { width: number; flexShrink: number } {
-  return "flex" in size ? { flex: `${size.flex} 1 0%` } : { width: size.width, flexShrink: 0 };
+export function getColumnSizeStyle({ width }: ColumnSize): CSSProperties {
+  return { flex: `${width} 1 0%` };
 }
