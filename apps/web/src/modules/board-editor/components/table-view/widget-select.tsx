@@ -37,7 +37,7 @@ export function WidgetSelect({ template, allowedDisplayTypes, value, onChange }:
   const options = groups.flatMap((group) => group.options);
   const selectedKey = value ? formatOptionKey(value.widgetId, value.property) : UNSELECTED;
   const selected = options.find((option) => option.key === selectedKey);
-  const placeholder = !snapshot ? "Not published" : options.length > 0 ? "Select widget" : "No matching widget";
+  const placeholder = !snapshot ? "Not published" : options.length > 0 ? "Choose widget" : "No matching widget";
 
   return (
     <Select
@@ -45,7 +45,7 @@ export function WidgetSelect({ template, allowedDisplayTypes, value, onChange }:
       onValueChange={(key) => onChange(key === UNSELECTED ? null : parseOptionKey(key))}
       disabled={options.length === 0 && !value}
     >
-      <SelectTrigger aria-label={`Widget for ${template.template.name}`}>
+      <SelectTrigger aria-label={`Widget for ${template.template.name}`} className="w-full bg-card">
         <SelectValue>{selected ? getOptionLabel(selected) : placeholder}</SelectValue>
       </SelectTrigger>
       <SelectContent>

@@ -1,7 +1,8 @@
 import { DisplayType, ValueType } from "@tomato/constants";
 import { describe, expect, it } from "vitest";
 import type { ColumnDraft } from "../board-editor.types";
-import { createColumn, decodeColumnSize, encodeColumnSize, prepareColumns, setColumnItem } from "./column";
+import { COLUMN_MIN_WIDTH } from "../board-editor.constants";
+import { createColumn, moveColumn, prepareColumns, resizeColumnPair, setColumnItem } from "./column";
 
 const TEMPLATE_A = "template-a";
 const TEMPLATE_B = "template-b";
@@ -44,9 +45,34 @@ describe("prepareColumns", () => {
   });
 });
 
-describe("column size", () => {
-  it("round-trips through the select encoding", () => {
-    expect(decodeColumnSize(encodeColumnSize({ flex: 2 }))).toEqual({ flex: 2 });
-    expect(decodeColumnSize(encodeColumnSize({ width: 300 }))).toEqual({ width: 300 });
+describe("resizeColumnPair", () => {
+  it("moves width between a column and the next one, keeping the total", () => {
+    expect(resizeColumnPair([300, 400, 500], 0, 50)).toEqual([350, 350, 500]);
+    expect(resizeColumnPair([300, 400, 500], 1, -100)).toEqual([300, 300, 600]);
+  });
+
+  it("keeps both columns at least at the min width", () => {
+    expect(resizeColumnPair([300, 400], 0, 1000)).toEqual([700 - COLUMN_MIN_WIDTH, COLUMN_MIN_WIDTH]);
+    expect(resizeColumnPair([300, 400], 0, -1000)).toEqual([COLUMN_MIN_WIDTH, 700 - COLUMN_MIN_WIDTH]);
+  });
+
+  it("rounds measured widths and leaves the last column alone", () => {
+    expect(resizeColumnPair([300.4, 399.6], 0, 0)).toEqual([300, 400]);
+    expect(resizeColumnPair([300, 400], 1, 50)).toEqual([300, 400]);
+  });
+});
+
+describe("moveColumn", () => {
+  const [a, b, c] = [ready({ label: "A" }), ready({ label: "B" }), ready({ label: "C" })];
+
+  it("moves a column to the target index", () => {
+    expect(moveColumn([a, b, c], a.id, 2).map((column) => column.label)).toEqual(["B", "C", "A"]);
+    expect(moveColumn([a, b, c], c.id, 0).map((column) => column.label)).toEqual(["C", "A", "B"]);
+  });
+
+  it("keeps the same list when nothing moves", () => {
+    const columns = [a, b, c];
+    expect(moveColumn(columns, b.id, 1)).toBe(columns);
+    expect(moveColumn(columns, "missing", 0)).toBe(columns);
   });
 });

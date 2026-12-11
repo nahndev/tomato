@@ -1,5 +1,6 @@
-import { DEFAULT_COLUMN_SIZE, type BoardColumn, type BoardColumnItem, type ColumnSize } from "@/modules/board";
+import { DEFAULT_COLUMN_SIZE, type BoardColumn, type BoardColumnItem } from "@/modules/board";
 import { generateId } from "@tomato/protocol";
+import { COLUMN_MIN_WIDTH } from "../board-editor.constants";
 import type { ColumnDraft } from "../board-editor.types";
 
 export function createColumn(): ColumnDraft {
@@ -31,11 +32,25 @@ export function prepareColumns(columns: ColumnDraft[], templateIds: string[]): B
   return used.every(isColumnReady) ? used : null;
 }
 
-export function encodeColumnSize(size: ColumnSize): string {
-  return "flex" in size ? `flex:${size.flex}` : `width:${size.width}`;
+/**
+ * Moves `delta` px from the column after `index` to the column at `index` (negative: the other way), so the total
+ * width stays the same; both keep at least `COLUMN_MIN_WIDTH`. Widths come back in whole px.
+ */
+export function resizeColumnPair(widths: number[], index: number, delta: number): number[] {
+  const next = widths.map(Math.round);
+  const pair = next[index] + next[index + 1];
+  if (Number.isNaN(pair) || pair < COLUMN_MIN_WIDTH * 2) return next;
+  const left = Math.round(Math.min(pair - COLUMN_MIN_WIDTH, Math.max(COLUMN_MIN_WIDTH, widths[index] + delta)));
+  next[index] = left;
+  next[index + 1] = pair - left;
+  return next;
 }
 
-export function decodeColumnSize(encoded: string): ColumnSize {
-  const [kind, raw] = encoded.split(":");
-  return kind === "flex" ? { flex: Number(raw) } : { width: Number(raw) };
+export function moveColumn(columns: ColumnDraft[], id: string, targetIndex: number): ColumnDraft[] {
+  const sourceIndex = columns.findIndex((column) => column.id === id);
+  if (sourceIndex === -1 || sourceIndex === targetIndex) return columns;
+  const next = [...columns];
+  const [moved] = next.splice(sourceIndex, 1);
+  next.splice(targetIndex, 0, moved);
+  return next;
 }

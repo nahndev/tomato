@@ -1,5 +1,5 @@
 import type { SystemNavGroup } from "@/modules/system";
-import { DisplayType, ValueType, WidgetType } from "@tomato/constants";
+import { ValueType, WidgetType } from "@tomato/constants";
 import { BookIcon, CalendarDaysIcon, TableIcon } from "lucide-react";
 
 export const BOARD_SETTING_SECTIONS: readonly SystemNavGroup[] = [
@@ -16,18 +16,9 @@ export const BOARD_SETTING_SECTIONS: readonly SystemNavGroup[] = [
   },
 ];
 
-export const COLUMN_WIDTH_STEPS = [
-  100, 200, 300, 400, 500, 600, 800, 1000, 1200,
-];
-export const COLUMN_FLEX_STEPS = [1, 2, 3, 4, 5];
-
-export const DISPLAY_TYPE_LABELS: Record<DisplayType, string> = {
-  [DisplayType.TEXT]: "Text",
-  [DisplayType.DATE]: "Date",
-  [DisplayType.TIME]: "Time",
-  [DisplayType.DATETIME]: "Date & time",
-  [DisplayType.NUMBER]: "Number",
-};
+export const COLUMN_MIN_WIDTH = 160;
+export const COLUMN_RESIZE_KEY_STEP = 20;
+export const AUTO_SAVE_DELAY_MS = 600;
 
 export const VALUE_TYPE_LABELS: Record<ValueType, string> = {
   [ValueType.DEFAULT]: "Default",
