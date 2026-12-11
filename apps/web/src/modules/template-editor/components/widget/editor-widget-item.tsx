@@ -2,6 +2,7 @@
 
 import type { Widget } from "@/shared/types/template.types";
 import { WidgetView } from "@/modules/template-widget";
+import { useItemState } from "@tomato/grid";
 import { Button, cn, Typography } from "@tomato/ui";
 import { Trash2Icon } from "lucide-react";
 import type { PropsWithChildren } from "react";
@@ -23,6 +24,7 @@ function WidgetSelectionFrame({ widget, children }: PropsWithChildren<EditorWidg
   const toggle = useToggleWidget();
   const isSelectionVisible = mode === TemplateMode.EDIT && isSelected;
   const isContainer = isContainerWidget(widget.type);
+  const isDragging = useItemState((state) => state.isDragging);
 
   return (
     <div className="p-2">
@@ -36,7 +38,13 @@ function WidgetSelectionFrame({ widget, children }: PropsWithChildren<EditorWidg
           toggle(widget.id);
         }}
       >
-        <div inert={!isContainer} className="min-w-0 flex-1 rounded-md bg-card">
+        <div
+          inert={!isContainer}
+          className={cn(
+            "min-w-0 flex-1 rounded-md bg-card motion-base",
+            isDragging && "shadow-xl ring-1 ring-primary/40",
+          )}
+        >
           {children}
         </div>
         {isSelectionVisible && (

@@ -24,7 +24,7 @@ function OptionRow({ option, index, onChangeText, onRemove }: OptionRowProps) {
   return (
     <div
       ref={ref}
-      className={cn("flex items-center gap-1 rounded-md border border-input bg-background p-1", isDragging && "opacity-50")}
+      className={cn("flex items-center gap-1 rounded-md border border-input bg-background p-1", isDragging && "relative z-10 shadow-lg ring-1 ring-primary/40")}
     >
       <button
         ref={handleRef}

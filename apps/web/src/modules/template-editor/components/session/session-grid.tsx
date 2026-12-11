@@ -47,6 +47,11 @@ export function SessionGrid({ isNested, columnWidth, isDisabled }: SessionGridPr
       accept={isNested ? accept : undefined}
       isDisabled={isDisabled || mode === TemplateMode.VIEW}
       options={{ isGridVisible: mode === TemplateMode.EDIT, columnWidth }}
+      placeholder={
+        <div className="h-full p-2">
+          <div className="h-full rounded-md border-2 border-dashed border-primary/50 bg-primary/5" />
+        </div>
+      }
     >
       {(id: string) => (widgets[id] ? <EditorWidgetItem key={id} widget={widgets[id]} /> : null)}
     </ContainerLayout>

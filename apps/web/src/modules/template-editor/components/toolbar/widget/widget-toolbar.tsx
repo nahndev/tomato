@@ -1,7 +1,7 @@
 "use client";
 
 import { useDragDropMonitor, useDraggable } from "@dnd-kit/react";
-import { ScrollArea, Typography } from "@tomato/ui";
+import { ScrollArea, Typography, cn } from "@tomato/ui";
 import { generateId } from "@tomato/protocol";
 import { useMemo, useState } from "react";
 import {
@@ -24,7 +24,7 @@ function WidgetCreationButton({ definition }: WidgetCreationButtonProps) {
   const select = useSelectWidget();
   const [id, setId] = useState(() => generateId());
   const { addWidget } = useWidgetActions();
-  const { ref: draggableRef } = useDraggable({ id });
+  const { ref: draggableRef, isDragging } = useDraggable({ id });
 
   function handleAddWidget() {
     addWidget(id, definition.type, selected);
@@ -45,7 +45,10 @@ function WidgetCreationButton({ definition }: WidgetCreationButtonProps) {
       ref={draggableRef}
       type="button"
       onClick={handleAddWidget}
-      className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm motion-base hover:bg-muted focus-ring"
+      className={cn(
+        "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left text-sm motion-base hover:bg-muted focus-ring",
+        isDragging && "bg-card shadow-lg ring-1 ring-border",
+      )}
     >
       <div className="flex size-7 shrink-0 items-center justify-center rounded bg-primary/10">
         <EditorIcon icon={definition.icon} className="size-3.5 text-primary" />
