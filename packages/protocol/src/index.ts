@@ -1,6 +1,5 @@
 export * from './board/board-agenda-setting';
 export * from './board/board-table-setting';
-export * from './board/board-task-setting';
 export * from './collab/submission-document-name';
 export * from './collab/template-document-name';
 export * from './color/hex-color';

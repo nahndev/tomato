@@ -40,7 +40,7 @@ src/
   - Consumers never `split` / `join` a key themselves.
 - `normalize<Name>(value: unknown)`: returns the canonical form, or `null` when invalid.
 - `generate<Name>()`: creates a new value.
-- `<Owner><Column>s` (file `<owner>-<column>.ts`): a **stateless** class of static methods over one stored value, named after its meaning (the column), never after its storage (`Json...`). The plural keeps it apart from the record type each app declares (`BoardTaskSetting` in an app, `BoardTaskSettings` here), like `Arrays` / `Collections` in Java. No constructor, no instance, no fields: every method takes the value as its first argument (`setting` for the whole column, `entry` for one of its entries). Queries are `<thing>Of(value, key)`; transforms return a new value (`pick(setting, ...)`), never mutate the input.
+- `<Owner><Column>s` (file `<owner>-<column>.ts`): a **stateless** class of static methods over one stored value, named after its meaning (the column), never after its storage (`Json...`). The plural keeps it apart from the record type each app declares (`BoardAgendaSetting` in an app, `BoardAgendaSettings` here), like `Arrays` / `Collections` in Java. No constructor, no instance, no fields: every method takes the value as its first argument (`setting` for the whole column, `entry` for one of its entries). Queries are `<thing>Of(value, key)`; transforms return a new value (`pick(setting, ...)`), never mutate the input.
 - Every addition updates the **Spec** below.
 
 ## Spec
@@ -82,25 +82,12 @@ src/
 - Input: a string, trimmed, with one optional leading `#` (`#Design` → `design`). Anything else (non-string, empty, spaces or other characters inside, too long) → `null`.
 - In a todo title, a tag is `#` + such a name, not preceded by a letter or digit; tags are matched to the department's tags by their normalized name.
 
-### board: `BoardTableSettings`, `BoardTaskSettings`, `BoardAgendaSettings`
+### board: `BoardTableSettings`, `BoardAgendaSettings`
 
-Operations on the Json columns of a board (`table_setting`, `task_setting`, `agenda_setting`). Each setting is keyed by template id; keys of templates the board no longer links must be dropped.
+Operations on the Json columns of a board (`table_setting`, `agenda_setting`). Each setting is keyed by template id; keys of templates the board no longer links must be dropped.
 
 - `BoardTableSettings` (`table_setting`): `setting` is a list of columns, each with `items: { <templateId>: ... }`.
   - `referencesOnly(setting, templateIds)`: `true` when every item key of every column is in `templateIds` (an empty setting → `true`).
   - `pick(setting, templateIds)`: keeps every column, removes the items of other templates.
-- `BoardTaskSettings` (`task_setting`): `setting` is `{ <templateId>: entry }`, an `entry` is `{ conditions: [...], typeWidget, titleWidget, statusWidget, assigneeWidget }`.
-  - `conditionsOf(setting, templateId)`: that template's `conditions`, or `[]`.
-  - `pick(setting, templateIds)`: keeps only the entries of `templateIds`.
-  - `widgetOf(entry, field)`: on one entry (or absent): the widget id stored at the fixed key of `field`, or `null` when not set. The keys are fixed, never derived from the field name:
-
-    | `TaskField` | Key |
-    | --- | --- |
-    | `type` | `typeWidget` |
-    | `title` | `titleWidget` |
-    | `status` | `statusWidget` |
-    | `assignee` | `assigneeWidget` |
-
-  - `valuesOf(entry, changes)`: on one entry (or absent): turns task changes `{ <TaskField>?: value }` into the submission document values `{ <widgetId>: value }`, using `widgetOf` for each field; a field without a widget, or with an absent (`undefined`) value, is skipped.
 - `BoardAgendaSettings` (`agenda_setting`): `setting` is `{ <templateId>: ... }`.
   - `pick(setting, templateIds)`: keeps only the entries of `templateIds`.
