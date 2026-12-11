@@ -4,7 +4,7 @@ import type { BoardTemplate } from "@/modules/board";
 import { Typography } from "@tomato/ui";
 import { AGENDA_FIELDS } from "../../board-editor.constants";
 import type { AgendaSettingDraft } from "../../board-editor.types";
-import { TaskWidgetSelect } from "../task-view/task-widget-select";
+import { AgendaWidgetSelect } from "./agenda-widget-select";
 
 interface TemplateAgendaSettingCardProps {
   template: BoardTemplate;
@@ -21,7 +21,7 @@ export function TemplateAgendaSettingCard({ template, setting, onChange }: Templ
       {AGENDA_FIELDS.map((field) => (
         <div key={field.key} className="flex flex-col gap-1">
           <Typography className="text-xs text-muted-foreground">{field.label}</Typography>
-          <TaskWidgetSelect
+          <AgendaWidgetSelect
             snapshot={snapshot}
             widgetTypes={field.widgetTypes}
             value={setting[field.key]}

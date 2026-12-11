@@ -1,4 +1,4 @@
-import type { DisplayBucket, DisplayType, TaskConditionOperation, ValueType } from "@tomato/constants";
+import type { DisplayBucket, DisplayType, ValueType } from "@tomato/constants";
 import type { Template, TemplateVersion } from "@/shared/types/template.types";
 
 export type ColumnSize = { width: number } | { flex: number };
@@ -28,22 +28,6 @@ export interface BoardTemplate {
   template: Template & { versions: TemplateVersion[] };
 }
 
-export interface BoardTaskCondition {
-  widget: string;
-  operation: TaskConditionOperation;
-  value: string;
-}
-
-export interface BoardTaskSetting {
-  typeWidget: string | null;
-  titleWidget: string | null;
-  statusWidget: string | null;
-  assigneeWidget: string | null;
-  conditions: BoardTaskCondition[];
-}
-
-export type BoardTaskSettingInput = BoardTaskSetting & { templateId: string };
-
 export interface BoardAgendaSetting {
   titleWidget: string | null;
   startWidget: string;
@@ -62,7 +46,6 @@ export interface Board {
   name: string;
   templates: BoardTemplate[];
   tableSetting: BoardColumn[];
-  taskSetting: Record<string, BoardTaskSetting>;
   agendaSetting: Record<string, BoardAgendaSetting>;
   createdAt: string;
   updatedAt: string;
@@ -88,10 +71,3 @@ export interface Submission {
 }
 
 export type SubmissionValues = Pick<Submission, "id" | "templateVersion" | "data" | "dataDisplays" | "title" | "updatedAt">;
-
-export interface TaskChanges {
-  type?: string;
-  title?: string;
-  status?: string;
-  assignee?: string[];
-}

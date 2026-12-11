@@ -3,7 +3,7 @@ import { getSafeNextPath } from "./auth.utils";
 
 describe("getSafeNextPath", () => {
   it("keeps a local path", () => {
-    expect(getSafeNextPath("/system/boards?view=task", "/system")).toBe("/system/boards?view=task");
+    expect(getSafeNextPath("/system/boards?view=agenda", "/system")).toBe("/system/boards?view=agenda");
   });
 
   it("falls back for a missing or external target", () => {

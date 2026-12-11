@@ -1,6 +1,6 @@
 import { BoardView } from "@tomato/constants";
 import { Button } from "@tomato/ui";
-import { CalendarDaysIcon, ListTodoIcon, TableIcon } from "lucide-react";
+import { CalendarDaysIcon, TableIcon } from "lucide-react";
 
 interface BoardViewToggleProps {
   value: BoardView;
@@ -20,17 +20,6 @@ export function BoardViewToggle({ value, views, onChange }: BoardViewToggleProps
           onClick={() => onChange(BoardView.TABLE)}
         >
           <TableIcon />
-        </Button>
-      )}
-      {views.includes(BoardView.TASK) && (
-        <Button
-          variant={value === BoardView.TASK ? "secondary" : "ghost"}
-          size="icon-sm"
-          aria-label="Task view"
-          aria-pressed={value === BoardView.TASK}
-          onClick={() => onChange(BoardView.TASK)}
-        >
-          <ListTodoIcon />
         </Button>
       )}
       {views.includes(BoardView.AGENDA) && (

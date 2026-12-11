@@ -16,7 +16,7 @@ import type { TemplateSnapshot } from "@/shared/types/template.types";
 import { UNSELECTED } from "../../board-editor.constants";
 import { groupBySession } from "../../utils/widget-options";
 
-interface TaskWidgetSelectProps {
+interface AgendaWidgetSelectProps {
   snapshot: TemplateSnapshot | undefined;
   widgetTypes: readonly WidgetType[];
   value: string | null;
@@ -24,7 +24,7 @@ interface TaskWidgetSelectProps {
   label: string;
 }
 
-export function TaskWidgetSelect({ snapshot, widgetTypes, value, onChange, label }: TaskWidgetSelectProps) {
+export function AgendaWidgetSelect({ snapshot, widgetTypes, value, onChange, label }: AgendaWidgetSelectProps) {
   const groups = useMemo(
     () => (snapshot ? groupBySession(snapshot, (widget) => (widgetTypes.includes(widget.type) ? [widget] : [])) : []),
     [snapshot, widgetTypes],

@@ -1,6 +1,6 @@
 import { BoardView } from "@tomato/constants";
 import type { PaginatedResponse } from "@/shared/types/api.types";
-import type { Board, BoardAgendaSettingInput, BoardColumn, BoardSummary, BoardTaskSettingInput } from "../board.types";
+import type { Board, BoardAgendaSettingInput, BoardColumn, BoardSummary } from "../board.types";
 import { apiClient } from "@/shared/lib/api-client";
 import { BOARD_LIST_PAGE_SIZE } from "../board.constants";
 import type { CreateBoardInput, UpdateBoardInput } from "../board.schemas";
@@ -35,11 +35,6 @@ export async function updateBoard(id: string, input: UpdateBoardInput): Promise<
 
 export async function saveBoardTable(id: string, setting: BoardColumn[]): Promise<Board> {
   const { data } = await apiClient.put<Board>(getBoardViewUrl(id, BoardView.TABLE), { setting });
-  return data;
-}
-
-export async function saveBoardTask(id: string, setting: BoardTaskSettingInput[]): Promise<Board> {
-  const { data } = await apiClient.put<Board>(getBoardViewUrl(id, BoardView.TASK), { setting });
   return data;
 }
 

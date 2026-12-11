@@ -26,7 +26,6 @@ export function BoardSubmissionPage({ boardId, view }: BoardSubmissionPageProps)
 
   const isViewEnabled = {
     [BoardView.TABLE]: board.tableSetting.length > 0,
-    [BoardView.TASK]: true,
     [BoardView.AGENDA]: Object.keys(board.agendaSetting).length > 0,
   };
   const views = Object.values(BoardView).filter((entry) => isViewEnabled[entry]);
