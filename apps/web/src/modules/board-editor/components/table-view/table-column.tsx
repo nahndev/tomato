@@ -20,6 +20,8 @@ interface TableColumnProps {
   onResizeStart: () => void;
   onResize: (delta: number) => void;
   onInsertAfter: () => void;
+  /** Only on the first column: the table edge before it. */
+  onInsertBefore?: () => void;
   isAutoFocus: boolean;
 }
 
@@ -28,6 +30,27 @@ function getSelectedEntries(column: ColumnDraft, templates: BoardTemplate[], exc
     const widget = templates.find((template) => template.templateId === templateId)?.template.versions[0]?.snapshot.widgets[item.widgetId];
     return widget && templateId !== exceptTemplateId ? [{ widgetType: widget.type, property: item.property }] : [];
   });
+}
+
+/** The line shown on hover and the insert button above the table; the parent is the `group/divider`. */
+function DividerContent({ onInsert }: { onInsert: () => void }) {
+  return (
+    <>
+      <div className="w-0.5 bg-transparent motion-base group-hover/divider:bg-primary group-focus-visible/divider:bg-primary group-active/divider:bg-primary" />
+      {/* Bridges the gap above the table, so the pointer can reach the button without losing the hover. */}
+      <div className="absolute bottom-full flex h-7 w-6 cursor-default justify-center">
+        <button
+          type="button"
+          aria-label="Insert a column here"
+          className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-md motion-base group-focus-within/divider:opacity-100 group-hover/divider:opacity-100 hover:scale-110 focus-visible:opacity-100"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={onInsert}
+        >
+          <PlusIcon className="size-3.5" />
+        </button>
+      </div>
+    </>
+  );
 }
 
 interface ResizeHandleProps {
@@ -70,23 +93,25 @@ function ResizeHandle({ label, onResizeStart, onResize, onInsert }: ResizeHandle
       aria-orientation="vertical"
       aria-label={`Resize ${label}`}
       tabIndex={0}
-      className="group/resize absolute inset-y-0 -right-1.5 z-20 flex w-3 cursor-col-resize touch-none justify-center outline-none"
+      className="group/divider absolute inset-y-0 -right-1.5 z-20 flex w-3 cursor-col-resize touch-none justify-center outline-none"
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
     >
-      <div className="w-0.5 bg-transparent motion-base group-hover/resize:bg-primary group-focus-visible/resize:bg-primary group-active/resize:bg-primary" />
-      {/* Bridges the gap above the table, so the pointer can reach the button without losing the hover. */}
-      <div className="absolute bottom-full flex h-7 w-6 cursor-default justify-center">
-        <button
-          type="button"
-          aria-label="Insert a column here"
-          className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-md motion-base group-focus-within/resize:opacity-100 group-hover/resize:opacity-100 hover:scale-110 focus-visible:opacity-100"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={onInsert}
-        >
-          <PlusIcon className="size-3.5" />
-        </button>
-      </div>
+      <DividerContent onInsert={onInsert} />
+    </div>
+  );
+}
+
+/** A table edge before the first / after the last column: no resize, only the insert button. */
+function EdgeInsert({ side, onInsert }: { side: "left" | "right"; onInsert: () => void }) {
+  return (
+    <div
+      className={cn(
+        "group/divider absolute inset-y-0 z-20 flex w-3 justify-center",
+        side === "left" ? "-left-1.5" : "-right-1.5",
+      )}
+    >
+      <DividerContent onInsert={onInsert} />
     </div>
   );
 }
@@ -100,6 +125,7 @@ export function TableColumn({
   onResizeStart,
   onResize,
   onInsertAfter,
+  onInsertBefore,
   isAutoFocus,
 }: TableColumnProps) {
   const { ref: gripRef, isDragging } = useDraggable({ id: column.id });
@@ -123,13 +149,16 @@ export function TableColumn({
         isDragging && "rounded-md bg-primary/5 outline-2 -outline-offset-2 outline-primary outline-dashed",
       )}
     >
-      {isResizable && (
+      {onInsertBefore && <EdgeInsert side="left" onInsert={onInsertBefore} />}
+      {isResizable ? (
         <ResizeHandle
           label={column.label || "column"}
           onResizeStart={onResizeStart}
           onResize={onResize}
           onInsert={onInsertAfter}
         />
+      ) : (
+        <EdgeInsert side="right" onInsert={onInsertAfter} />
       )}
       <div className="flex h-16 shrink-0 items-center gap-1 pr-2 pl-0.5">
         <button

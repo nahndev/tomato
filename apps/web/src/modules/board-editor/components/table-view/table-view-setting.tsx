@@ -299,6 +299,7 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
                     onResizeStart={handleResizeStart}
                     onResize={(delta) => handleResize(index, delta)}
                     onInsertAfter={() => insertColumn(index + 1)}
+                    onInsertBefore={index === 0 ? () => insertColumn(0) : undefined}
                     isAutoFocus={column.id === addedId}
                   />
                 ))}
