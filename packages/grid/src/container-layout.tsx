@@ -18,6 +18,7 @@ import {
   GridDndType,
   type ContainerOptions,
   type GridLayoutRect,
+  type LayoutRect,
   type MovingLayout,
 } from "./grid.types";
 import {
@@ -25,10 +26,20 @@ import {
   LayoutIdx,
   getColumn,
   getMaxHeight,
+  getSpan,
   setMaxHeight,
 } from "./grid.utils";
 import { ItemLayout } from "./item-layout";
 import { ResizableBox } from "./resizable-box";
+
+/** Places each item, in order, right below the items already placed in its columns. */
+function stack(items: LayoutRect[], columnWidth: number) {
+  let maxHeights = new Array<number>(GRID_COLUMNS).fill(0);
+  for (const item of items) {
+    item.top = getMaxHeight(maxHeights, item, columnWidth);
+    maxHeights = setMaxHeight(maxHeights, item, columnWidth);
+  }
+}
 
 function isInsideSource(source: object, element: Element | null): boolean {
   const sourceElement = "element" in source ? source.element : undefined;
@@ -47,6 +58,8 @@ export interface ContainerLayoutProps {
   isNested?: boolean;
   isDisabled?: boolean;
   options?: ContainerOptions;
+  /** Drawn where the dragged item will land. */
+  placeholder?: ReactNode;
 }
 
 export function ContainerLayout({
@@ -59,6 +72,7 @@ export function ContainerLayout({
   isNested,
   isDisabled,
   options,
+  placeholder,
 }: ContainerLayoutProps) {
   const [heightMap, { set: setHeight }] = useMap<string, number>();
   const elementRef = useRef<HTMLDivElement | null>(null);
@@ -89,7 +103,7 @@ export function ContainerLayout({
     [columnWidth, isGridVisible, isDisabled, isNested],
   );
 
-  const computedLayouts = useMemo(() => {
+  const { computedLayouts, ghost, dropIndex } = useMemo(() => {
     const absoluteLayouts = Object.entries(layouts)
       .map(([widgetId, gridLayout]) =>
         AbsoluteLayoutUtils.fromGridLayout(
@@ -100,31 +114,26 @@ export function ContainerLayout({
         ),
       )
       .sort((a, b) => (a.idx > b.idx ? 1 : -1));
-
-    let maxHeights = new Array<number>(GRID_COLUMNS).fill(0);
-    let isMovingRendered = false;
-    for (const item of absoluteLayouts) {
-      const top = getMaxHeight(maxHeights, item, columnWidth);
-      if (
-        !isMovingRendered &&
-        moving &&
-        AbsoluteLayoutUtils.isColliding({ ...item, top }, moving)
-      ) {
-        isMovingRendered = true;
-        const ghost = {
-          ...moving,
-          top: getMaxHeight(maxHeights, moving, columnWidth),
-        };
-        maxHeights = setMaxHeight(maxHeights, ghost, columnWidth);
-      }
-      if (hidden && hidden === item.id) {
-        continue;
-      }
-      item.top = getMaxHeight(maxHeights, item, columnWidth);
-      maxHeights = setMaxHeight(maxHeights, item, columnWidth);
+    // The hidden (dragged) item keeps its element mounted but takes no space
+    const others = absoluteLayouts.filter((layout) => layout.id !== hidden);
+    if (!moving) {
+      stack(others, columnWidth);
+      return { computedLayouts: absoluteLayouts, ghost: null, dropIndex: -1 };
     }
-    return absoluteLayouts;
-  }, [layouts, heightMap, moving, version, columnWidth]);
+
+    // Same rule as the drop: before the first item (at rest) that starts below the moving item
+    stack(others, columnWidth);
+    const nextIndex = others.findIndex((layout) => layout.top > moving.top);
+    const dropIndex = nextIndex > -1 ? nextIndex : others.length;
+    const ghost: LayoutRect = {
+      left: getColumn(moving, columnWidth) * columnWidth,
+      top: 0,
+      width: getSpan(moving, columnWidth) * columnWidth,
+      height: moving.height,
+    };
+    stack([...others.slice(0, dropIndex), ghost, ...others.slice(dropIndex)], columnWidth);
+    return { computedLayouts: absoluteLayouts, ghost, dropIndex };
+  }, [layouts, heightMap, moving, hidden, version, columnWidth]);
 
   const containerHeight = useMemo(() => {
     const maxBottom = computedLayouts.reduce(
@@ -137,8 +146,10 @@ export function ContainerLayout({
         ? maxBottom + moving.height
         : 0;
 
-    return Math.max(maxBottom, movingBottom, CONTAINER_MIN_HEIGHT);
-  }, [computedLayouts, moving]);
+    const ghostBottom = ghost ? ghost.top + ghost.height : 0;
+
+    return Math.max(maxBottom, movingBottom, ghostBottom, CONTAINER_MIN_HEIGHT);
+  }, [computedLayouts, moving, ghost]);
   const [containerHeightDebounced] = useDebounceValue(containerHeight, 20);
   // Height at drag start: the container must not shrink while an item is dragged
   const [lockedHeight, setLockedHeight] = useState<number | null>(null);
@@ -167,20 +178,13 @@ export function ContainerLayout({
     },
     onDragEnd({ operation: { source } }) {
       if (isDropTarget && moving && source && onMoving) {
-        const others = computedLayouts.filter(
-          (layout) => layout.id !== source.id,
-        );
-        const sorted = others.map((layout) => layout.idx);
-        const nextIndex = others.findIndex(
-          (layout) => layout.top > moving.top,
-        );
+        const sorted = computedLayouts
+          .filter((layout) => layout.id !== source.id)
+          .map((layout) => layout.idx);
         onMoving(
           source.id as string,
           getColumn(moving, columnWidth),
-          LayoutIdx.after(
-            sorted,
-            nextIndex > -1 ? nextIndex - 1 : sorted.length - 1,
-          ),
+          LayoutIdx.after(sorted, dropIndex - 1),
         );
       }
       setMoving(null);
@@ -204,6 +208,19 @@ export function ContainerLayout({
         }}
       >
         <ContainerGrid />
+        {ghost && placeholder && (
+          <div
+            className="pointer-events-none absolute"
+            style={{
+              left: ghost.left,
+              top: ghost.top,
+              width: ghost.width,
+              height: ghost.height,
+            }}
+          >
+            {placeholder}
+          </div>
+        )}
         {computedLayouts.map((layout) => (
           <div
             className={clsx(
