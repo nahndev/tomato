@@ -31,7 +31,7 @@
   - MUST NOT import apps, Prisma, NestJS, React or any runtime-specific API; only plain values in, plain values out.
   - MUST keep every rule implementable in another language: update the **Spec** in `packages/protocol/README.md` with each change.
   - MUST make each key (a string other apps build or read) a stateless class named after it (`SubmissionRefer`, file `submission-refer.ts`) with `static format(parts)` and `static parse(value)` (`<Key>Parts | null`, round-trips `format`); consumers MUST NOT `split` / `join` a key themselves.
-  - MUST name the other functions `normalize<Name>` / `generate<Name>`, and classes over a stored value `<Owner><Column>s` (`BoardTaskSettings` for `task_setting`: named after the meaning, never `Json...`; plural to stay apart from the app's record type); one folder per domain.
+  - MUST name the other functions `normalize<Name>` / `generate<Name>`, and classes over a stored value `<Owner><Column>s` (`BoardAgendaSettings` for `agenda_setting`: named after the meaning, never `Json...`; plural to stay apart from the app's record type); one folder per domain.
   - MUST keep `src/index.ts` as the only `index.ts`, re-exporting every file directly (`export * from './<domain>/<name>';`, sorted); domain folders have no `index.ts`.
   - MUST keep every class stateless: static methods only (no constructor, instance or fields), the stored value passed as the first argument, a new value returned instead of mutating it.
 - There is no shared types package: every app declares the types it uses (envelopes, request/response, Json column shapes) in its own code, even when another app declares the same shape. Keep both sides in sync by hand when a contract changes.
