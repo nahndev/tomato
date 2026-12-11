@@ -15,7 +15,7 @@ export class BoardColumnDto {
   @IsIn(Object.values(DisplayType))
   type!: DisplayType;
 
-  @ApiProperty({ type: 'object', additionalProperties: { type: 'integer' }, example: { flex: 1 } })
+  @ApiProperty({ type: 'object', properties: { width: { type: 'integer' } }, example: { width: 300 } })
   @IsColumnSize()
   size!: ColumnSize;
 

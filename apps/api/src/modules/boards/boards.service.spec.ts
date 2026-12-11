@@ -13,7 +13,7 @@ const MISSING_ID = 'a4c8e6b0-91d2-4a3f-b5e7-6f0d1c2b3a49';
 const column = (versionIds: string[]): BoardColumn => ({
   id: crypto.randomUUID(),
   type: DisplayType.TEXT,
-  size: { flex: 1 },
+  size: { width: 300 },
   label: 'Name',
   items: Object.fromEntries(versionIds.map((id) => [id, { widgetId: 'w1', property: ValueType.DEFAULT }])),
 });

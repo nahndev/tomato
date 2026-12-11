@@ -17,7 +17,7 @@ const PAGINATION: PaginationQueryDto = { page: 1, pageSize: 20 };
 const column = (templateIds: string[]): BoardColumn => ({
   id: crypto.randomUUID(),
   type: DisplayType.TEXT,
-  size: { flex: 1 },
+  size: { width: 300 },
   label: 'Name',
   items: Object.fromEntries(templateIds.map((id) => [id, { widgetId: 'w1', property: ValueType.DEFAULT }])),
 });

@@ -2,7 +2,10 @@ import type { DisplayType, ValueType } from '@tomato/constants';
 import type { Board, BoardTemplate, Template } from '../../generated/prisma/client';
 import type { TemplateVersionEntity } from '../template-versions/template-versions.types';
 
-export type ColumnSize = { width: number } | { flex: number };
+/** Columns share the board width in proportion to their `width` (px in the editor). */
+export interface ColumnSize {
+  width: number;
+}
 
 export interface BoardColumnItem {
   widgetId: string;

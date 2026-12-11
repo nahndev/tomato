@@ -7,15 +7,13 @@ const VALUE_TYPES: readonly string[] = Object.values(ValueType);
 
 function isColumnSize(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const entries = Object.entries(value);
-  if (entries.length !== 1) return false;
-  const [[key, size]] = entries;
+  const { width, ...rest } = value;
   return (
-    (key === 'width' || key === 'flex') &&
-    typeof size === 'number' &&
-    Number.isInteger(size) &&
-    size >= 1 &&
-    size <= BOARD_COLUMN_MAX_SIZE
+    Object.keys(rest).length === 0 &&
+    typeof width === 'number' &&
+    Number.isInteger(width) &&
+    width >= 1 &&
+    width <= BOARD_COLUMN_MAX_SIZE
   );
 }
 

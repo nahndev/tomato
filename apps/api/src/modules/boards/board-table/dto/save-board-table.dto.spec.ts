@@ -9,7 +9,7 @@ const COLUMN_ID = '7d1e9a52-0c3b-4f48-8a6e-2b5c9d4e1f70';
 const column = (overrides: object = {}) => ({
   id: COLUMN_ID,
   type: 'text',
-  size: { flex: 1 },
+  size: { width: 300 },
   label: 'Name',
   items: { [TEMPLATE_ID]: { widgetId: 'w1', property: 'default' } },
   ...overrides,
@@ -27,8 +27,9 @@ describe('SaveBoardTableDto', () => {
   });
 
   it.each([
-    ['both size kinds', { size: { flex: 1, width: 100 } }],
-    ['a non-positive size', { size: { width: 0 } }],
+    ['the former flex size', { size: { flex: 1 } }],
+    ['a non-positive width', { size: { width: 0 } }],
+    ['an extra size field', { size: { width: 100, flex: 1 } }],
     ['an unknown display type', { type: 'chart' }],
     ['a blank label', { label: ' ' }],
     ['a non-uuid item key', { items: { abc: { widgetId: 'w1', property: 'default' } } }],
