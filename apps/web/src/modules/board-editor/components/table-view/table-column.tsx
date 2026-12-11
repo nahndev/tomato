@@ -1,7 +1,6 @@
 "use client";
 
-import { pointerIntersection } from "@dnd-kit/collision";
-import { useSortable } from "@dnd-kit/react/sortable";
+import { useDraggable } from "@dnd-kit/react";
 import { getColumnSizeStyle, type BoardColumnItem, type BoardTemplate } from "@/modules/board";
 import { Button, cn, Input } from "@tomato/ui";
 import { GripVerticalIcon, XIcon } from "lucide-react";
@@ -14,7 +13,6 @@ import { WidgetSelect } from "./widget-select";
 
 interface TableColumnProps {
   column: ColumnDraft;
-  index: number;
   templates: BoardTemplate[];
   isResizable: boolean;
   onChange: (column: ColumnDraft) => void;
@@ -80,7 +78,6 @@ function ResizeHandle({ label, onResizeStart, onResize }: ResizeHandleProps) {
 
 export function TableColumn({
   column,
-  index,
   templates,
   isResizable,
   onChange,
@@ -88,8 +85,7 @@ export function TableColumn({
   onResizeStart,
   onResize,
 }: TableColumnProps) {
-  // The drag card is much smaller than a column, so the column under the pointer is the target.
-  const { ref, handleRef, isDragging } = useSortable({ id: column.id, index, collisionDetector: pointerIntersection });
+  const { ref: gripRef, isDragging } = useDraggable({ id: column.id });
   const isLabelMissing = Object.keys(column.items).length > 0 && column.label.trim().length === 0;
 
   function handleItemChange(templateId: string, item: BoardColumnItem | null) {
@@ -101,20 +97,19 @@ export function TableColumn({
 
   return (
     <div
-      ref={ref}
       role="group"
       aria-label={column.label || "Column"}
       data-table-column
       style={getColumnSizeStyle(column.size)}
       className={cn(
         "relative flex min-w-0 flex-col",
-        isDragging && "rounded-md bg-primary/5 outline-2 -outline-offset-2 outline-primary/50 outline-dashed *:invisible",
+        isDragging && "rounded-md bg-primary/5 outline-2 -outline-offset-2 outline-primary outline-dashed",
       )}
     >
       {isResizable && <ResizeHandle label={column.label || "column"} onResizeStart={onResizeStart} onResize={onResize} />}
       <div className="flex h-16 shrink-0 items-center gap-1 pr-2 pl-0.5">
         <button
-          ref={handleRef}
+          ref={gripRef}
           type="button"
           className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground hover:text-foreground active:cursor-grabbing"
           aria-label="Drag to reorder"

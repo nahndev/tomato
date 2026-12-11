@@ -1,7 +1,6 @@
 "use client";
 
-import { DragDropProvider, DragOverlay, type DragEndEvent } from "@dnd-kit/react";
-import { isSortable } from "@dnd-kit/react/sortable";
+import { DragDropProvider, DragOverlay, type DragEndEvent, type DragMoveEvent } from "@dnd-kit/react";
 import type { Board, BoardColumn, BoardTemplate } from "@/modules/board";
 import {
   Button,
@@ -13,6 +12,7 @@ import {
   Typography,
 } from "@tomato/ui";
 import {
+  ArrowDownIcon,
   CheckIcon,
   CircleAlertIcon,
   EllipsisIcon,
@@ -26,13 +26,19 @@ import Link from "next/link";
 import { Fragment, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { AUTO_SAVE_DELAY_MS } from "../../board-editor.constants";
 import type { ColumnDraft } from "../../board-editor.types";
-import { createColumn, moveColumn, prepareColumns, resizeColumnPair, setColumnItem } from "../../utils/column";
+import { createColumn, getDropSlot, moveColumn, prepareColumns, resizeColumnPair, setColumnItem } from "../../utils/column";
 import { ViewSettingSection } from "../view-setting-section";
 import { TableColumn } from "./table-column";
 
 interface TableViewSettingProps {
   board: Board;
   onSave: (setting: BoardColumn[]) => Promise<Board>;
+}
+
+interface DropTarget {
+  slot: number;
+  /** px from the left of the table */
+  left: number;
 }
 
 interface TemplateRowsProps {
@@ -110,10 +116,22 @@ function ColumnDragPreview({ column }: { column: ColumnDraft | undefined }) {
   );
 }
 
+/** The line spans the table; the arrow sits above it, outside the table. */
+function DropIndicator({ left }: { left: number }) {
+  return (
+    <div className="pointer-events-none absolute inset-y-0 z-30 flex w-0 flex-col items-center" style={{ left }}>
+      <div className="absolute -top-6 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+        <ArrowDownIcon className="size-3.5" />
+      </div>
+      <div className="w-0.5 flex-1 bg-primary" />
+    </div>
+  );
+}
+
 function SaveStatus({ isInvalid, isFailed, isPending }: { isInvalid: boolean; isFailed: boolean; isPending: boolean }) {
   if (isInvalid) {
     return (
-      <Typography as="p" className="flex items-center gap-1.5 text-sm text-danger">
+      <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-danger">
         <CircleAlertIcon className="size-4" />
         Every column with a widget needs a label
       </Typography>
@@ -121,7 +139,7 @@ function SaveStatus({ isInvalid, isFailed, isPending }: { isInvalid: boolean; is
   }
   if (isFailed) {
     return (
-      <Typography as="p" className="flex items-center gap-1.5 text-sm text-danger">
+      <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-danger">
         <CircleAlertIcon className="size-4" />
         Could not save
       </Typography>
@@ -129,14 +147,14 @@ function SaveStatus({ isInvalid, isFailed, isPending }: { isInvalid: boolean; is
   }
   if (isPending) {
     return (
-      <Typography as="p" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground">
         <Spinner className="size-4" />
         Saving…
       </Typography>
     );
   }
   return (
-    <Typography as="p" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+    <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground">
       <CheckIcon className="size-4 text-success" />
       Saved automatically
     </Typography>
@@ -149,7 +167,9 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
   const [columns, setColumns] = useState<ColumnDraft[]>(initialColumns);
   const [savedKey, setSavedKey] = useState(() => JSON.stringify(board.tableSetting));
   const [failedKey, setFailedKey] = useState<string | null>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
+  const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const resizeBase = useRef<number[]>([]);
 
   const templateIds = useMemo(() => templates.map((template) => template.templateId), [templates]);
@@ -199,12 +219,32 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
     setColumns((current) => current.map((column) => setColumnItem(column, templateId, null)));
   }
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { source } = event.operation;
-    if (event.canceled || !source || !isSortable(source) || typeof source.id !== "string") return;
-    const { id, index } = source;
-    setColumns((current) => moveColumn(current, id, index));
+  function getDropTarget({ source, position }: DragMoveEvent["operation"]): DropTarget | null {
+    const row = rowRef.current?.getBoundingClientRect();
+    const sourceIndex = columns.findIndex((column) => column.id === source?.id);
+    const { x, y } = position.current;
+    if (!row || sourceIndex === -1 || x < row.left || x > row.right || y < row.top || y > row.bottom) return null;
+
+    const rects = Array.from(rowRef.current?.querySelectorAll("[data-table-column]") ?? [], (element) => element.getBoundingClientRect());
+    const slot = getDropSlot(rects.map((rect) => rect.left + rect.width / 2), x, sourceIndex);
+    if (slot === null) return null;
+    const table = tableRef.current?.getBoundingClientRect() ?? row;
+    return { slot, left: (slot === 0 ? rects[0].left : rects[slot - 1].right) - table.left };
   }
+
+  function handleDragMove(event: DragMoveEvent) {
+    const next = getDropTarget(event.operation);
+    setDropTarget((current) => (current?.slot === next?.slot ? current : next));
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const target = event.canceled ? null : getDropTarget(event.operation);
+    const id = event.operation.source?.id;
+    setDropTarget(null);
+    if (!target || typeof id !== "string") return;
+    setColumns((current) => moveColumn(current, id, target.slot));
+  }
+
 
   return (
     <ViewSettingSection
@@ -239,29 +279,31 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
           </Button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
-          <div ref={rowRef} className="relative flex">
-            <TableBackground templates={templates} />
-            <TemplateRows templates={templates} columns={columns} onClear={handleClear} />
-            <DragDropProvider onDragEnd={handleDragEnd}>
-              {columns.map((column, index) => (
-                <TableColumn
-                  key={column.id}
-                  column={column}
-                  index={index}
-                  templates={templates}
-                  isResizable={index < columns.length - 1}
-                  onChange={updateColumn}
-                  onRemove={(id) => setColumns((current) => current.filter((entry) => entry.id !== id))}
-                  onResizeStart={handleResizeStart}
-                  onResize={(delta) => handleResize(index, delta)}
-                />
-              ))}
-              <DragOverlay dropAnimation={null}>
-                {(source) => <ColumnDragPreview column={columns.find((column) => column.id === source.id)} />}
-              </DragOverlay>
-            </DragDropProvider>
+        <div ref={tableRef} className="relative mt-3">
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <div ref={rowRef} className="relative flex">
+              <TableBackground templates={templates} />
+              <TemplateRows templates={templates} columns={columns} onClear={handleClear} />
+              <DragDropProvider onDragMove={handleDragMove} onDragEnd={handleDragEnd}>
+                {columns.map((column, index) => (
+                  <TableColumn
+                    key={column.id}
+                    column={column}
+                    templates={templates}
+                    isResizable={index < columns.length - 1}
+                    onChange={updateColumn}
+                    onRemove={(id) => setColumns((current) => current.filter((entry) => entry.id !== id))}
+                    onResizeStart={handleResizeStart}
+                    onResize={(delta) => handleResize(index, delta)}
+                  />
+                ))}
+                <DragOverlay dropAnimation={null}>
+                  {(source) => <ColumnDragPreview column={columns.find((column) => column.id === source.id)} />}
+                </DragOverlay>
+              </DragDropProvider>
+            </div>
           </div>
+          {dropTarget && <DropIndicator left={dropTarget.left} />}
         </div>
       )}
     </ViewSettingSection>
