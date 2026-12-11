@@ -35,7 +35,6 @@ function makeBoard(): BoardEntity {
       (templateId) => ({ boardId: BOARD_ID, templateId }) as BoardEntity['templates'][number],
     ),
     tableSetting: [],
-    taskSetting: {},
     agendaSetting: {},
   };
 }
@@ -112,7 +111,7 @@ describe('BoardAgendaService', () => {
     await service.getViewSubmissions(BOARD_ID, QUERY);
 
     expect(submissions.filters).toEqual([
-      { templateId: TEMPLATE_A, conditions: [], range: { startWidget: 'w-start', endWidget: 'w-end', from: FROM, to: TO } },
+      { templateId: TEMPLATE_A, range: { startWidget: 'w-start', endWidget: 'w-end', from: FROM, to: TO } },
     ]);
     expect(submissions.pagination).toEqual({ page: 1, pageSize: 20 });
   });

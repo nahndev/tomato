@@ -6,7 +6,6 @@ import { envSchema } from './config';
 import { AuthModule } from './modules/auth/auth.module';
 import { BoardAgendaModule } from './modules/boards/board-agenda/board-agenda.module';
 import { BoardTableModule } from './modules/boards/board-table/board-table.module';
-import { BoardTaskModule } from './modules/boards/board-task/board-task.module';
 import { BoardsModule } from './modules/boards/boards.module';
 import { HealthModule } from './modules/health/health.module';
 import { SubmissionDependenciesModule } from './modules/submission-dependencies/submission-dependencies.module';
@@ -34,7 +33,6 @@ import { UsersModule } from './modules/users/users.module';
     TemplateVersionsModule,
     BoardsModule,
     BoardTableModule,
-    BoardTaskModule,
     BoardAgendaModule,
     SubmissionsModule,
     SubmissionDependenciesModule,

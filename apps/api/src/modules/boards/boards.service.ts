@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ErrorCode } from '@tomato/constants';
-import { BoardAgendaSettings, BoardTableSettings, BoardTaskSettings } from '@tomato/protocol';
+import { BoardAgendaSettings, BoardTableSettings } from '@tomato/protocol';
 import type { PaginatedResponse } from '../../common';
 import type { PaginationQueryDto } from '../../common';
 import type { CreateBoardDto } from './dto/create-board.dto';
@@ -39,7 +39,6 @@ export class BoardsService {
       name: dto.name,
       templateIds: dto.templateIds,
       tableSetting: templateIds && BoardTableSettings.pick(current.tableSetting, templateIds),
-      taskSetting: templateIds && BoardTaskSettings.pick(current.taskSetting, templateIds),
       agendaSetting: templateIds && BoardAgendaSettings.pick(current.agendaSetting, templateIds),
     });
     if (!entity) throw new NotFoundException();

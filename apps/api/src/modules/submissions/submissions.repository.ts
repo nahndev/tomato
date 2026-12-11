@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DisplayBucket, TaskConditionOperation, ValueType } from '@tomato/constants';
+import { DisplayBucket, ValueType } from '@tomato/constants';
 import { PrismaService } from '../../common';
 import type { Prisma } from '../../generated/prisma/client';
 import {
@@ -13,7 +13,6 @@ import type {
   LatestVersionTemplate,
   SubmissionDisplayDoc,
   SubmissionClocksEntity,
-  SubmissionCondition,
   SubmissionEntity,
   SubmissionDetailEntity,
   SubmissionFilter,
@@ -21,13 +20,6 @@ import type {
   SubmissionValuesUpdate,
   UpdatedSubmissionEntity,
 } from './submissions.types';
-
-function toConditionWhere({ widget, operation, value }: SubmissionCondition): Prisma.SubmissionWhereInput {
-  const where = {
-    dataDisplays: { path: [widget, ValueType.DEFAULT, DisplayBucket.ENTITY], array_contains: [value] },
-  } satisfies Prisma.SubmissionWhereInput;
-  return operation === TaskConditionOperation.IS_NOT ? { NOT: where } : where;
-}
 
 function toDateWhere(widget: string, filter: { lt: number } | { gte: number }): Prisma.SubmissionWhereInput {
   return { dataDisplays: { path: [widget, ValueType.DEFAULT, DisplayBucket.DATE], ...filter } };
@@ -50,9 +42,9 @@ export class SubmissionsRepository {
     take: number,
   ): Promise<{ items: SubmissionEntity[]; total: number }> {
     const where = {
-      OR: filters.map(({ templateId, conditions, range }) => ({
+      OR: filters.map(({ templateId, range }) => ({
         templateVersion: { templateId },
-        AND: [...conditions.map(toConditionWhere), ...(range ? toRangeWhere(range) : [])],
+        AND: range ? toRangeWhere(range) : [],
       })),
     } satisfies Prisma.SubmissionWhereInput;
     const [items, total] = await this.prisma.$transaction([

@@ -31,7 +31,7 @@ export class BoardTableService {
     const { templates, tableSetting } = await this.boardsService.get(boardId);
     if (tableSetting.length === 0) throw new NotFoundException();
     return this.submissionsService.list(
-      templates.map(({ templateId }) => ({ templateId, conditions: [] })),
+      templates.map(({ templateId }) => ({ templateId })),
       pagination,
     );
   }

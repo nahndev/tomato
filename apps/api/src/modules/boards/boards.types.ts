@@ -1,4 +1,4 @@
-import type { DisplayType, TaskConditionOperation, ValueType } from '@tomato/constants';
+import type { DisplayType, ValueType } from '@tomato/constants';
 import type { Board, BoardTemplate, Template } from '../../generated/prisma/client';
 import type { TemplateVersionEntity } from '../template-versions/template-versions.types';
 
@@ -18,20 +18,6 @@ export interface BoardColumn {
   items: Record<string, BoardColumnItem>;
 }
 
-export interface BoardTaskCondition {
-  widget: string;
-  operation: TaskConditionOperation;
-  value: string;
-}
-
-export interface BoardTaskSetting {
-  typeWidget: string | null;
-  titleWidget: string | null;
-  statusWidget: string | null;
-  assigneeWidget: string | null;
-  conditions: BoardTaskCondition[];
-}
-
 export interface BoardAgendaSetting {
   titleWidget: string | null;
   startWidget: string;
@@ -41,10 +27,9 @@ export interface BoardAgendaSetting {
 /** `versions` holds only the newest published version, empty until the template is published. */
 export type BoardTemplateEntity = BoardTemplate & { template: Template & { versions: TemplateVersionEntity[] } };
 
-export type BoardEntity = Omit<Board, 'tableSetting' | 'taskSetting' | 'agendaSetting'> & {
+export type BoardEntity = Omit<Board, 'tableSetting' | 'agendaSetting'> & {
   templates: BoardTemplateEntity[];
   tableSetting: BoardColumn[];
-  taskSetting: Record<string, BoardTaskSetting>;
   agendaSetting: Record<string, BoardAgendaSetting>;
 };
 
@@ -54,6 +39,5 @@ export interface BoardWriteData {
   name?: string;
   templateIds?: string[];
   tableSetting?: BoardColumn[];
-  taskSetting?: Record<string, BoardTaskSetting>;
   agendaSetting?: Record<string, BoardAgendaSetting>;
 }

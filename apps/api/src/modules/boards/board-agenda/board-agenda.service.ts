@@ -39,7 +39,7 @@ export class BoardAgendaService {
       const setting = agendaSetting[templateId];
       if (!setting) return [];
       const { startWidget, endWidget } = setting;
-      return [{ templateId, conditions: [], range: { startWidget, endWidget, from, to } }];
+      return [{ templateId, range: { startWidget, endWidget, from, to } }];
     });
     return this.submissionsService.list(filters, pagination);
   }

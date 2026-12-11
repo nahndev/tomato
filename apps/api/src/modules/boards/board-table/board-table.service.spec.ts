@@ -31,7 +31,6 @@ function makeBoard(): BoardEntity {
     updatedAt: now,
     templates: [{ boardId: BOARD_ID, templateId: TEMPLATE_A } as BoardEntity['templates'][number]],
     tableSetting: [],
-    taskSetting: {},
     agendaSetting: {},
   };
 }
@@ -89,12 +88,12 @@ describe('BoardTableService', () => {
     );
   });
 
-  it('lists the submissions of every linked template without conditions', async () => {
+  it('lists the submissions of every linked template', async () => {
     await service.save(BOARD_ID, { setting: [column([TEMPLATE_A])] });
 
     await service.getViewSubmissions(BOARD_ID, PAGINATION);
 
-    expect(submissions.filters).toEqual([{ templateId: TEMPLATE_A, conditions: [] }]);
+    expect(submissions.filters).toEqual([{ templateId: TEMPLATE_A }]);
   });
 
   it('throws NotFound when listing the submissions of a board with an empty table setting', async () => {

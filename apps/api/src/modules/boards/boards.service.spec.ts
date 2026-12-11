@@ -28,7 +28,6 @@ function makeEntity(
   name: string,
   templateIds: string[],
   tableSetting: BoardEntity['tableSetting'],
-  taskSetting: BoardEntity['taskSetting'],
   agendaSetting: BoardEntity['agendaSetting'] = {},
 ): BoardEntity {
   const now = new Date();
@@ -38,7 +37,6 @@ function makeEntity(
     createdAt: now,
     updatedAt: now,
     tableSetting,
-    taskSetting,
     agendaSetting,
     templates: templateIds.map((templateId) => ({
       boardId: id,
@@ -59,14 +57,6 @@ function makeEntity(
   };
 }
 
-const taskSetting = () => ({
-  typeWidget: null,
-  titleWidget: null,
-  statusWidget: 'w-status',
-  assigneeWidget: null,
-  conditions: [],
-});
-
 class FakeBoardsRepository {
   readonly store = new Map<string, BoardEntity>();
   readonly knownTemplates = new Set([TEMPLATE_A, TEMPLATE_B]);
@@ -82,7 +72,7 @@ class FakeBoardsRepository {
   }
   async create(data: { name: string; templateIds: string[] }) {
     const id = crypto.randomUUID();
-    const entity = makeEntity(id, data.name, data.templateIds, [], {});
+    const entity = makeEntity(id, data.name, data.templateIds, []);
     this.store.set(id, entity);
     return entity;
   }
@@ -94,7 +84,6 @@ class FakeBoardsRepository {
       data.name ?? current.name,
       data.templateIds ?? current.templates.map((link) => link.templateId),
       data.tableSetting ?? current.tableSetting,
-      data.taskSetting ?? current.taskSetting,
       data.agendaSetting ?? current.agendaSetting,
     );
     this.store.set(id, next);
@@ -121,7 +110,6 @@ describe('BoardsService', () => {
     expect(board.templates[0].template.name).toBe('Intake');
     expect(board.templates[0].template.versions[0]?.version).toBe('1.0.0');
     expect(board.tableSetting).toEqual([]);
-    expect(board.taskSetting).toEqual({});
     expect(board.agendaSetting).toEqual({});
   });
 
@@ -144,15 +132,6 @@ describe('BoardsService', () => {
     const updated = await service.update(created.id, { templateIds: [TEMPLATE_A] });
 
     expect(Object.keys(updated.tableSetting[0].items)).toEqual([TEMPLATE_A]);
-  });
-
-  it('prunes task settings when a template is unlinked', async () => {
-    const created = await service.create({ name: 'Leads', templateIds: [TEMPLATE_A, TEMPLATE_B] });
-    await repository.update(created.id, { taskSetting: { [TEMPLATE_A]: taskSetting(), [TEMPLATE_B]: taskSetting() } });
-
-    const updated = await service.update(created.id, { templateIds: [TEMPLATE_A] });
-
-    expect(Object.keys(updated.taskSetting)).toEqual([TEMPLATE_A]);
   });
 
   it('prunes agenda settings when a template is unlinked', async () => {
