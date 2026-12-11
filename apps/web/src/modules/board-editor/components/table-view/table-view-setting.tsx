@@ -23,7 +23,7 @@ import {
   RotateCcwIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { Fragment, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AUTO_SAVE_DELAY_MS } from "../../board-editor.constants";
 import type { ColumnDraft } from "../../board-editor.types";
 import { createColumn, getDropSlot, moveColumn, prepareColumns, resizeColumnPair, setColumnItem } from "../../utils/column";
@@ -171,6 +171,8 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const isTablePointer = useRef(false);
   const resizeBase = useRef<number[]>([]);
 
   const templateIds = useMemo(() => templates.map((template) => template.templateId), [templates]);
@@ -195,6 +197,27 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
     const timer = window.setTimeout(() => void save(preparedKey), AUTO_SAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [preparedKey, savedKey, failedKey]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    // Pointer events from portals (widget select) reach the table through the React tree, not the DOM.
+    const handlePointerDown = () => {
+      if (!isTablePointer.current) setSelectedId(null);
+      isTablePointer.current = false;
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [selectedId]);
+
+  function handleTableKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape" || !event.currentTarget.contains(event.target as Node)) return;
+    setSelectedId(null);
+  }
+
+  function removeColumn(id: string) {
+    setSelectedId(null);
+    setColumns((current) => current.filter((column) => column.id !== id));
+  }
 
   function updateColumn(next: ColumnDraft) {
     setColumns((current) => current.map((column) => (column.id === next.id ? next : column)));
@@ -248,7 +271,6 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
     setColumns((current) => moveColumn(current, id, target.slot));
   }
 
-
   return (
     <ViewSettingSection
       title="Table view"
@@ -282,7 +304,12 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
           </Button>
         </div>
       ) : (
-        <div ref={tableRef} className="relative mt-3">
+        <div
+          ref={tableRef}
+          className="relative mt-8"
+          onPointerDownCapture={() => (isTablePointer.current = true)}
+          onKeyDown={handleTableKeyDown}
+        >
           <div className="rounded-lg border border-border bg-card">
             <div ref={rowRef} className="relative flex">
               <TableBackground templates={templates} />
@@ -294,8 +321,10 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
                     column={column}
                     templates={templates}
                     isResizable={index < columns.length - 1}
+                    isSelected={column.id === selectedId}
+                    onSelect={() => setSelectedId(column.id)}
                     onChange={updateColumn}
-                    onRemove={(id) => setColumns((current) => current.filter((entry) => entry.id !== id))}
+                    onRemove={() => removeColumn(column.id)}
                     onResizeStart={handleResizeStart}
                     onResize={(delta) => handleResize(index, delta)}
                     onInsertAfter={() => insertColumn(index + 1)}

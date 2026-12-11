@@ -2,8 +2,8 @@
 
 import { useDraggable } from "@dnd-kit/react";
 import { getColumnSizeStyle, type BoardColumnItem, type BoardTemplate } from "@/modules/board";
-import { Button, cn, Input } from "@tomato/ui";
-import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
+import { Button, cn, Input, Typography } from "@tomato/ui";
+import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Fragment, type KeyboardEvent, type PointerEvent } from "react";
 import { COLUMN_RESIZE_KEY_STEP } from "../../board-editor.constants";
 import type { ColumnDraft } from "../../board-editor.types";
@@ -15,8 +15,10 @@ interface TableColumnProps {
   column: ColumnDraft;
   templates: BoardTemplate[];
   isResizable: boolean;
+  isSelected: boolean;
+  onSelect: () => void;
   onChange: (column: ColumnDraft) => void;
-  onRemove: (id: string) => void;
+  onRemove: () => void;
   onResizeStart: () => void;
   onResize: (delta: number) => void;
   onInsertAfter: () => void;
@@ -63,6 +65,7 @@ interface ResizeHandleProps {
 function ResizeHandle({ label, onResizeStart, onResize, onInsert }: ResizeHandleProps) {
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     event.preventDefault();
+    event.stopPropagation();
     const handle = event.currentTarget;
     const startX = event.clientX;
     handle.setPointerCapture(event.pointerId);
@@ -116,10 +119,28 @@ function EdgeInsert({ side, onInsert }: { side: "left" | "right"; onInsert: () =
   );
 }
 
+function ColumnToolbar({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <div
+      role="toolbar"
+      aria-label={`${label} actions`}
+      className="absolute bottom-full left-1/2 z-30 mb-2 flex h-9 max-w-full -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-card py-1 pr-1 pl-3 shadow-md"
+    >
+      <Typography className="truncate text-sm font-medium">{label}</Typography>
+      <div className="mx-1 h-5 w-px shrink-0 bg-border" />
+      <Button variant="ghost" size="icon-sm" aria-label="Remove column" className="shrink-0 text-danger hover:text-danger" onClick={onRemove}>
+        <Trash2Icon />
+      </Button>
+    </div>
+  );
+}
+
 export function TableColumn({
   column,
   templates,
   isResizable,
+  isSelected,
+  onSelect,
   onChange,
   onRemove,
   onResizeStart,
@@ -144,11 +165,16 @@ export function TableColumn({
       aria-label={column.label || "Column"}
       data-table-column
       style={getColumnSizeStyle(column.size)}
+      aria-current={isSelected || undefined}
       className={cn(
         "relative flex min-w-0 flex-col",
+        isSelected && "rounded-md outline-2 -outline-offset-2 outline-primary",
         isDragging && "rounded-md bg-primary/5 outline-2 -outline-offset-2 outline-primary outline-dashed",
       )}
+      onPointerDown={onSelect}
+      onFocus={onSelect}
     >
+      {isSelected && !isDragging && <ColumnToolbar label={column.label.trim() || "Untitled column"} onRemove={onRemove} />}
       {onInsertBefore && <EdgeInsert side="left" onInsert={onInsertBefore} />}
       {isResizable ? (
         <ResizeHandle
@@ -178,9 +204,6 @@ export function TableColumn({
           autoFocus={isAutoFocus}
           className="min-w-0 flex-1 bg-card font-medium"
         />
-        <Button variant="ghost" size="icon-sm" aria-label="Remove column" onClick={() => onRemove(column.id)}>
-          <XIcon />
-        </Button>
       </div>
       {templates.map((template) => (
         <Fragment key={template.templateId}>
