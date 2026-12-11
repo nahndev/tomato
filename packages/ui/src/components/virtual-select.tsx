@@ -251,7 +251,6 @@ const VirtualSelectTrigger = forwardRef<
       {...props}
     >
       {children}
-      <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
     </button>
   );
 });
@@ -290,6 +289,7 @@ function VirtualSelect({
           <Typography className="line-clamp-1">
             {selected ? (renderOption ? renderOption(selected) : selected.label) : placeholder}
           </Typography>
+          <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
         </VirtualSelectTrigger>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-48 p-1">
