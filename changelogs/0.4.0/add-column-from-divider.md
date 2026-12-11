@@ -12,6 +12,7 @@
 ## Acceptance Criteria
 
 - [x] Hovering the divider between two columns (or focusing its resize handle) shows a `+` button just above the table, on that divider
+- [x] The same `+` on the table edges, before the first and after the last column (hover only, no resize there)
 - [x] Clicking it inserts an empty column right there (between those two columns) and focuses its label
 - [x] The button disappears when the pointer leaves the divider and the button; it does not start a resize, and resizing / dragging still work as before
 - [x] `Add column` keeps adding at the end, and also focuses the new label
@@ -22,3 +23,4 @@
 - [x] The `+` lives in `ResizeHandle` (`group/resize`), absolutely above the table (`bottom-full`, a `h-7` hover bridge so moving from the divider to the button keeps it visible), `opacity-0` until `group-hover` / `group-focus-within`; its `pointerdown` stops propagation so it never starts a resize
 - [x] The table box stops clipping (`overflow-hidden` moves to `TableBackground`, `rounded-[inherit]`), so the button is not cut off; the space above the table (`mt-3`, already used by the drop arrow) holds it
 - [x] `TableViewSetting.insertColumn(index)` inserts `createColumn()` at `index` (the divider after column `i` → `i + 1`, `Add column` → the end); the id of the column just added is kept to `autoFocus` its label input
+- [x] Edges: `EdgeInsert` (left on the first column, right on the last) shares `DividerContent` (hover line + `+`) with `ResizeHandle`; both are a `group/divider`
