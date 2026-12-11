@@ -3,7 +3,7 @@
 import { useDraggable } from "@dnd-kit/react";
 import { getColumnSizeStyle, type BoardColumnItem, type BoardTemplate } from "@/modules/board";
 import { Button, cn, Input } from "@tomato/ui";
-import { GripVerticalIcon, XIcon } from "lucide-react";
+import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
 import { Fragment, type KeyboardEvent, type PointerEvent } from "react";
 import { COLUMN_RESIZE_KEY_STEP } from "../../board-editor.constants";
 import type { ColumnDraft } from "../../board-editor.types";
@@ -19,6 +19,8 @@ interface TableColumnProps {
   onRemove: (id: string) => void;
   onResizeStart: () => void;
   onResize: (delta: number) => void;
+  onInsertAfter: () => void;
+  isAutoFocus: boolean;
 }
 
 function getSelectedEntries(column: ColumnDraft, templates: BoardTemplate[], exceptTemplateId?: string) {
@@ -32,9 +34,10 @@ interface ResizeHandleProps {
   label: string;
   onResizeStart: () => void;
   onResize: (delta: number) => void;
+  onInsert: () => void;
 }
 
-function ResizeHandle({ label, onResizeStart, onResize }: ResizeHandleProps) {
+function ResizeHandle({ label, onResizeStart, onResize, onInsert }: ResizeHandleProps) {
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     event.preventDefault();
     const handle = event.currentTarget;
@@ -72,6 +75,18 @@ function ResizeHandle({ label, onResizeStart, onResize }: ResizeHandleProps) {
       onKeyDown={handleKeyDown}
     >
       <div className="w-0.5 bg-transparent motion-base group-hover/resize:bg-primary group-focus-visible/resize:bg-primary group-active/resize:bg-primary" />
+      {/* Bridges the gap above the table, so the pointer can reach the button without losing the hover. */}
+      <div className="absolute bottom-full flex h-7 w-6 cursor-default justify-center">
+        <button
+          type="button"
+          aria-label="Insert a column here"
+          className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-md motion-base group-focus-within/resize:opacity-100 group-hover/resize:opacity-100 hover:scale-110 focus-visible:opacity-100"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={onInsert}
+        >
+          <PlusIcon className="size-3.5" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -84,6 +99,8 @@ export function TableColumn({
   onRemove,
   onResizeStart,
   onResize,
+  onInsertAfter,
+  isAutoFocus,
 }: TableColumnProps) {
   const { ref: gripRef, isDragging } = useDraggable({ id: column.id });
   const isLabelMissing = Object.keys(column.items).length > 0 && column.label.trim().length === 0;
@@ -106,7 +123,14 @@ export function TableColumn({
         isDragging && "rounded-md bg-primary/5 outline-2 -outline-offset-2 outline-primary outline-dashed",
       )}
     >
-      {isResizable && <ResizeHandle label={column.label || "column"} onResizeStart={onResizeStart} onResize={onResize} />}
+      {isResizable && (
+        <ResizeHandle
+          label={column.label || "column"}
+          onResizeStart={onResizeStart}
+          onResize={onResize}
+          onInsert={onInsertAfter}
+        />
+      )}
       <div className="flex h-16 shrink-0 items-center gap-1 pr-2 pl-0.5">
         <button
           ref={gripRef}
@@ -122,6 +146,7 @@ export function TableColumn({
           placeholder="Label"
           aria-label="Column label"
           aria-invalid={isLabelMissing}
+          autoFocus={isAutoFocus}
           className="min-w-0 flex-1 bg-card font-medium"
         />
         <Button variant="ghost" size="icon-sm" aria-label="Remove column" onClick={() => onRemove(column.id)}>

@@ -50,7 +50,7 @@ interface TemplateRowsProps {
 /** Row backgrounds and lines, drawn under the columns so they stay in place while a column moves; heights follow `TableColumn`. */
 function TableBackground({ templates }: { templates: BoardTemplate[] }) {
   return (
-    <div className="absolute inset-0 flex flex-col">
+    <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[inherit]">
       <div className="h-16 shrink-0 border-b border-input/60 bg-muted" />
       {templates.map(({ templateId }) => (
         <Fragment key={templateId}>
@@ -170,6 +170,7 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
   const tableRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
   const resizeBase = useRef<number[]>([]);
 
   const templateIds = useMemo(() => templates.map((template) => template.templateId), [templates]);
@@ -199,8 +200,10 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
     setColumns((current) => current.map((column) => (column.id === next.id ? next : column)));
   }
 
-  function handleAdd() {
-    setColumns((current) => [...current, createColumn()]);
+  function insertColumn(index: number) {
+    const column = createColumn();
+    setAddedId(column.id);
+    setColumns((current) => [...current.slice(0, index), column, ...current.slice(index)]);
   }
 
   function handleResizeStart() {
@@ -261,7 +264,7 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
             <RotateCcwIcon />
             <Typography>Revert</Typography>
           </Button>
-          <Button variant="outline" onClick={handleAdd} disabled={templates.length === 0}>
+          <Button variant="outline" onClick={() => insertColumn(columns.length)} disabled={templates.length === 0}>
             <PlusIcon />
             <Typography>Add column</Typography>
           </Button>
@@ -273,14 +276,14 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
       ) : columns.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-12 text-center">
           <Typography as="p" className="text-sm text-muted-foreground">No columns yet. Add one to show a widget on the board.</Typography>
-          <Button variant="outline" onClick={handleAdd}>
+          <Button variant="outline" onClick={() => insertColumn(columns.length)}>
             <PlusIcon />
             <Typography>Add column</Typography>
           </Button>
         </div>
       ) : (
         <div ref={tableRef} className="relative mt-3">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="rounded-lg border border-border bg-card">
             <div ref={rowRef} className="relative flex">
               <TableBackground templates={templates} />
               <TemplateRows templates={templates} columns={columns} onClear={handleClear} />
@@ -295,6 +298,8 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
                     onRemove={(id) => setColumns((current) => current.filter((entry) => entry.id !== id))}
                     onResizeStart={handleResizeStart}
                     onResize={(delta) => handleResize(index, delta)}
+                    onInsertAfter={() => insertColumn(index + 1)}
+                    isAutoFocus={column.id === addedId}
                   />
                 ))}
                 <DragOverlay dropAnimation={null}>
