@@ -2,8 +2,8 @@
 
 import { useDraggable } from "@dnd-kit/react";
 import { getColumnSizeStyle, type BoardColumnItem, type BoardTemplate } from "@/modules/board";
-import { Button, cn, Input, Typography } from "@tomato/ui";
-import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { cn, Input } from "@tomato/ui";
+import { GripHorizontalIcon, PlusIcon } from "lucide-react";
 import { Fragment, type KeyboardEvent, type PointerEvent } from "react";
 import { COLUMN_RESIZE_KEY_STEP } from "../../board-editor.constants";
 import type { ColumnDraft } from "../../board-editor.types";
@@ -16,9 +16,8 @@ interface TableColumnProps {
   templates: BoardTemplate[];
   isResizable: boolean;
   isSelected: boolean;
-  onSelect: () => void;
+  onSelectChange: (isSelected: boolean) => void;
   onChange: (column: ColumnDraft) => void;
-  onRemove: () => void;
   onResizeStart: () => void;
   onResize: (delta: number) => void;
   onInsertAfter: () => void;
@@ -119,30 +118,13 @@ function EdgeInsert({ side, onInsert }: { side: "left" | "right"; onInsert: () =
   );
 }
 
-function ColumnToolbar({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return (
-    <div
-      role="toolbar"
-      aria-label={`${label} actions`}
-      className="absolute bottom-full left-1/2 z-30 mb-2 flex h-9 max-w-full -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-card py-1 pr-1 pl-3 shadow-md"
-    >
-      <Typography className="truncate text-sm font-medium">{label}</Typography>
-      <div className="mx-1 h-5 w-px shrink-0 bg-border" />
-      <Button variant="ghost" size="icon-sm" aria-label="Remove column" className="shrink-0 text-danger hover:text-danger" onClick={onRemove}>
-        <Trash2Icon />
-      </Button>
-    </div>
-  );
-}
-
 export function TableColumn({
   column,
   templates,
   isResizable,
   isSelected,
-  onSelect,
+  onSelectChange,
   onChange,
-  onRemove,
   onResizeStart,
   onResize,
   onInsertAfter,
@@ -151,6 +133,13 @@ export function TableColumn({
 }: TableColumnProps) {
   const { ref: gripRef, isDragging } = useDraggable({ id: column.id });
   const isLabelMissing = Object.keys(column.items).length > 0 && column.label.trim().length === 0;
+
+  /** A click on the column itself toggles it; controls (and the widget select's portal) only select it. */
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    const isControl = !event.currentTarget.contains(target) || target.closest("input, button, [role='combobox']") !== null;
+    onSelectChange(isControl || !isSelected);
+  }
 
   function handleItemChange(templateId: string, item: BoardColumnItem | null) {
     const next = setColumnItem(column, templateId, item);
@@ -166,15 +155,13 @@ export function TableColumn({
       data-table-column
       style={getColumnSizeStyle(column.size)}
       aria-current={isSelected || undefined}
-      className={cn(
-        "relative flex min-w-0 flex-col",
-        isSelected && "rounded-md outline-2 -outline-offset-2 outline-primary",
-        isDragging && "rounded-md bg-primary/5 outline-2 -outline-offset-2 outline-primary outline-dashed",
-      )}
-      onPointerDown={onSelect}
-      onFocus={onSelect}
+      className="relative flex min-w-0 flex-col"
+      onPointerDown={handlePointerDown}
+      onFocus={() => onSelectChange(true)}
     >
-      {isSelected && !isDragging && <ColumnToolbar label={column.label.trim() || "Untitled column"} onRemove={onRemove} />}
+      {isDragging && (
+        <div className="pointer-events-none absolute inset-0 z-30 rounded-md bg-background/50 backdrop-blur-[0.5px]" />
+      )}
       {onInsertBefore && <EdgeInsert side="left" onInsert={onInsertBefore} />}
       {isResizable ? (
         <ResizeHandle
@@ -186,15 +173,19 @@ export function TableColumn({
       ) : (
         <EdgeInsert side="right" onInsert={onInsertAfter} />
       )}
-      <div className="flex h-16 shrink-0 items-center gap-1 pr-2 pl-0.5">
+      {/* Inset, so the frame never meets the table border. */}
+      {isSelected && <div className="pointer-events-none absolute inset-1 z-20 rounded-md border-2 border-primary" />}
+      {isSelected && (
         <button
           ref={gripRef}
           type="button"
-          className="flex h-8 w-5 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground hover:text-foreground active:cursor-grabbing"
+          className="absolute top-[5px] left-1/2 z-30 flex h-4 w-8 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm outline-none focus-ring active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
-          <GripVerticalIcon className="size-4" />
+          <GripHorizontalIcon className="size-3.5" />
         </button>
+      )}
+      <div className="flex h-16 shrink-0 items-center px-2">
         <Input
           value={column.label}
           onChange={(event) => onChange({ ...column, label: event.target.value })}
@@ -202,7 +193,7 @@ export function TableColumn({
           aria-label="Column label"
           aria-invalid={isLabelMissing}
           autoFocus={isAutoFocus}
-          className="min-w-0 flex-1 bg-card font-medium"
+          className="h-8 min-w-0 flex-1 bg-card text-xs font-medium"
         />
       </div>
       {templates.map((template) => (

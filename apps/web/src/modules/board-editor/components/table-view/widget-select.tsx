@@ -45,7 +45,7 @@ export function WidgetSelect({ template, allowedDisplayTypes, value, onChange }:
       onValueChange={(key) => onChange(key === UNSELECTED ? null : parseOptionKey(key))}
       disabled={options.length === 0 && !value}
     >
-      <SelectTrigger aria-label={`Widget for ${template.template.name}`} className="w-full bg-card">
+      <SelectTrigger size="sm" aria-label={`Widget for ${template.template.name}`} className="w-full bg-card text-xs">
         <SelectValue>{selected ? getOptionLabel(selected) : placeholder}</SelectValue>
       </SelectTrigger>
       <SelectContent>
