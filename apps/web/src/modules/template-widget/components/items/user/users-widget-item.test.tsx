@@ -47,17 +47,18 @@ describe("UsersWidgetItem", () => {
   it("shows the selected users, and a short id for an unknown one", () => {
     render(<UsersWidgetItem widget={WIDGET} value={["user-0000aaaa", "user-9999zzzz"]} />);
 
-    expect(screen.getByText("Ada")).toBeInTheDocument();
-    expect(screen.getByText("User 9999zzzz")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Approvers" })).toHaveTextContent("Ada, User 9999zzzz2");
   });
 
-  it("adds a picked user to the list of ids", async () => {
+  it("adds the picked users to the list of ids on apply", async () => {
     const onChange = vi.fn();
     render(<UsersWidgetItem widget={WIDGET} value={["user-0000aaaa"]} onChange={onChange} />);
 
     await userEvent.click(screen.getByRole("combobox", { name: "Approvers" }));
-    expect(screen.queryByRole("option", { name: /Ada/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Ada/ })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(screen.getByRole("option", { name: /Bob/ }));
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Apply 2" }));
 
     expect(onChange).toHaveBeenCalledWith(["user-0000aaaa", "user-0000bbbb"]);
   });
@@ -66,9 +67,22 @@ describe("UsersWidgetItem", () => {
     const onChange = vi.fn();
     render(<UsersWidgetItem widget={WIDGET} value={["user-0000aaaa", "user-0000bbbb"]} onChange={onChange} />);
 
-    await userEvent.click(screen.getAllByRole("button", { name: "Remove user" })[0]);
+    await userEvent.click(screen.getByRole("combobox", { name: "Approvers" }));
+    await userEvent.click(screen.getByRole("option", { name: /Ada/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply 1" }));
 
     expect(onChange).toHaveBeenCalledWith(["user-0000bbbb"]);
+  });
+
+  it("clears every user", async () => {
+    const onChange = vi.fn();
+    render(<UsersWidgetItem widget={WIDGET} value={["user-0000aaaa", "user-0000bbbb"]} onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Approvers" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(onChange).toHaveBeenCalledWith([]);
   });
 
   it("turns a legacy single id into a list", async () => {
@@ -77,6 +91,7 @@ describe("UsersWidgetItem", () => {
 
     await userEvent.click(screen.getByRole("combobox", { name: "Approvers" }));
     await userEvent.click(screen.getByRole("option", { name: /Bob/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply 2" }));
 
     expect(onChange).toHaveBeenCalledWith(["user-0000aaaa", "user-0000bbbb"]);
   });
