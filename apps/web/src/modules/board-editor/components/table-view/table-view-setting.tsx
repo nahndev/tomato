@@ -4,10 +4,10 @@ import type { Board, BoardColumn } from "@/modules/board";
 import { Button, Spinner, Typography, type DataTableGroup } from "@tomato/ui";
 import { DataTableEditor, DataTableEditorProvider } from "@tomato/ui/client";
 import { CheckIcon, CircleAlertIcon, PlusIcon } from "lucide-react";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
-import { AUTO_SAVE_DELAY_MS } from "../../board-editor.constants";
-import type { ColumnDraft, TemplateRow } from "../../board-editor.types";
-import { createColumn, prepareColumns, setColumnItem } from "../../utils/column";
+import { useMemo } from "react";
+import type { TemplateRow } from "../../board-editor.types";
+import { useTableViewAutoSave } from "../../hooks/use-table-view-auto-save";
+import { useTableViewColumns } from "../../hooks/use-table-view-columns";
 import { ViewSettingSection } from "../view-setting-section";
 import { ColumnLabelHeader } from "./column-label-header";
 import { TableViewToolbar } from "./table-view-toolbar";
@@ -54,13 +54,10 @@ function SaveStatus({ isInvalid, isFailed, isPending }: { isInvalid: boolean; is
 
 export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
   const { templates } = board;
-  const [initialColumns] = useState<ColumnDraft[]>(board.tableSetting);
-  const [columns, setColumns] = useState<ColumnDraft[]>(initialColumns);
-  const [savedKey, setSavedKey] = useState(() => JSON.stringify(board.tableSetting));
-  const [failedKey, setFailedKey] = useState<string | null>(null);
-  const [addedId, setAddedId] = useState<string | null>(null);
+  const { columns, addedId, isReverted, setColumns, revert, insertColumn, updateColumn, removeColumn, clearTemplate } =
+    useTableViewColumns(board);
+  const { isInvalid, isFailed, isPending } = useTableViewAutoSave(board, columns, onSave);
 
-  const templateIds = useMemo(() => templates.map((template) => template.templateId), [templates]);
   const groups = useMemo<DataTableGroup<TemplateRow>[]>(
     () =>
       templates.map((template) => ({
@@ -70,65 +67,16 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
       })),
     [templates],
   );
-  const preparedKey = useMemo(() => {
-    const prepared = prepareColumns(columns, templateIds);
-    return prepared && JSON.stringify(prepared);
-  }, [columns, templateIds]);
-  const isReverted = JSON.stringify(columns) === JSON.stringify(initialColumns);
-
-  const save = useEffectEvent(async (key: string) => {
-    try {
-      await onSave(JSON.parse(key) as BoardColumn[]);
-      setSavedKey(key);
-      setFailedKey(null);
-    } catch {
-      setFailedKey(key);
-    }
-  });
-
-  useEffect(() => {
-    if (!preparedKey || preparedKey === savedKey || preparedKey === failedKey) return;
-    const timer = window.setTimeout(() => void save(preparedKey), AUTO_SAVE_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [preparedKey, savedKey, failedKey]);
-
-  function updateColumn(next: ColumnDraft) {
-    setColumns((current) => current.map((column) => (column.id === next.id ? next : column)));
-  }
-
-  function insertColumn(slot: number) {
-    const column = createColumn();
-    setAddedId(column.id);
-    setColumns((current) => [...current.slice(0, slot), column, ...current.slice(slot)]);
-  }
-
-  function removeColumn(id: string) {
-    setColumns((current) => current.filter((column) => column.id !== id));
-  }
-
-  function handleClear(templateId: string) {
-    setColumns((current) => current.map((column) => setColumnItem(column, templateId, null)));
-  }
 
   return (
     <ViewSettingSection
       title="Table view"
       description="Choose a widget for each template in every column. Drag a column edge to resize it; the board keeps the same proportions."
-      actions={
-        <SaveStatus
-          isInvalid={preparedKey === null}
-          isFailed={preparedKey !== null && preparedKey === failedKey}
-          isPending={preparedKey !== null && preparedKey !== savedKey}
-        />
-      }
+      actions={<SaveStatus isInvalid={isInvalid} isFailed={isFailed} isPending={isPending} />}
     >
       <DataTableEditorProvider onRemove={removeColumn}>
         {templates.length > 0 && (
-          <TableViewToolbar
-            isReverted={isReverted}
-            onRevert={() => setColumns(initialColumns)}
-            onAdd={() => insertColumn(columns.length)}
-          />
+          <TableViewToolbar isReverted={isReverted} onRevert={revert} onAdd={() => insertColumn(columns.length)} />
         )}
         {templates.length === 0 ? (
           <Typography as="p" className="text-sm text-muted-foreground">Link a template first.</Typography>
@@ -147,7 +95,7 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
             renderHeader={(column) => (
               <ColumnLabelHeader column={column} isAutoFocus={column.id === addedId} onChange={updateColumn} />
             )}
-            renderGroup={(group) => <TemplateGroupTitle group={group} columns={columns} onClear={handleClear} />}
+            renderGroup={(group) => <TemplateGroupTitle group={group} columns={columns} onClear={clearTemplate} />}
             renderCell={(column, row) => (
               <TemplateWidgetCell column={column} template={row.template} templates={templates} onChange={updateColumn} />
             )}
