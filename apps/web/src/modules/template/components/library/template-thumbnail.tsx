@@ -13,7 +13,7 @@ export function TemplateThumbnail({ url }: TemplateThumbnailProps) {
       imageClassName="object-top"
       fallback={
         <FileTextIcon
-          className="absolute inset-0 m-auto size-10 text-muted-foreground in-data-[selected=true]:text-primary"
+          className="absolute inset-0 m-auto size-10 text-muted-foreground"
           strokeWidth={1.25}
         />
       }

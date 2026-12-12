@@ -1,7 +1,8 @@
-export const TemplateLayout = {
-  GRID: "grid",
-  LIST: "list",
-} as const;
-export type TemplateLayout = (typeof TemplateLayout)[keyof typeof TemplateLayout];
+export const RECENT_TEMPLATE_COUNT = 4;
 
-export const ALL_CATEGORY_ID = "all";
+export const TemplateColumn = {
+  NAME: "name",
+  CATEGORY: "category",
+  UPDATED: "updated",
+} as const;
+export type TemplateColumn = (typeof TemplateColumn)[keyof typeof TemplateColumn];

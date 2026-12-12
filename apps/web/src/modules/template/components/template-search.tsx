@@ -18,7 +18,7 @@ export function TemplateSearch({ value, onChange }: TemplateSearchProps) {
   });
 
   return (
-    <div className="relative w-full max-w-xs">
+    <div className="relative w-full">
       <SearchIcon
         className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         strokeWidth={1.75}

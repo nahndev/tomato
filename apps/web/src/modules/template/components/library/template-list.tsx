@@ -1,54 +1,63 @@
-import { TemplateLayout } from "../../template.constants";
-import { TemplateListItem } from "./template-list-item";
-import { TemplateListToolbar } from "./template-list-toolbar";
 import type { Template } from "@/shared/types/template.types";
+import { DataTable, Typography, type DataTableColumn } from "@tomato/ui";
+import { useTimeAgo } from "@tomato/use-relative-time";
+import Link from "next/link";
+import { TemplateColumn } from "../../template.constants";
 import type { TemplateCategory } from "../../template.types";
+import { TemplateCategoryBadge } from "./template-category-badge";
+import { TemplateMenu } from "./template-menu";
 
 interface TemplateListProps {
   templates: Template[];
   categories: TemplateCategory[];
-  layout: TemplateLayout;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  onOpen: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export function TemplateList({
-  templates,
-  categories,
-  layout,
-  selectedId,
-  onSelect,
-  onOpen,
-  onDelete,
-}: TemplateListProps) {
+interface TemplateListCellProps {
+  column: DataTableColumn;
+  template: Template;
+  category?: TemplateCategory;
+}
+
+const COLUMNS: DataTableColumn[] = [
+  { id: TemplateColumn.NAME, label: "Name", size: { width: 3 } },
+  { id: TemplateColumn.CATEGORY, label: "Category", size: { width: 1 } },
+  { id: TemplateColumn.UPDATED, label: "Updated", size: { width: 1 } },
+];
+
+function TemplateUpdatedAgo({ template }: { template: Template }) {
+  const updatedAgo = useTimeAgo(template.updatedAt);
+
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <TemplateListToolbar
-        selected={templates.find((template) => template.id === selectedId)}
-        onDelete={onDelete}
-      />
-      <div
-        role="listbox"
-        className={
-          layout === TemplateLayout.GRID
-            ? "grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4"
-            : "flex flex-col gap-2"
-        }
-      >
-        {templates.map((template) => (
-          <TemplateListItem
-            key={template.id}
-            template={template}
-            category={categories.find((c) => c.id === template.categoryId)}
-            layout={layout}
-            isSelected={template.id === selectedId}
-            onSelect={onSelect}
-            onOpen={onOpen}
-          />
-        ))}
-      </div>
-    </section>
+    <time dateTime={template.updatedAt} className="text-muted-foreground">
+      {updatedAgo}
+    </time>
+  );
+}
+
+function TemplateListCell({ column, template, category }: TemplateListCellProps) {
+  if (column.id === TemplateColumn.CATEGORY) return category && <TemplateCategoryBadge category={category} />;
+  if (column.id === TemplateColumn.UPDATED) return <TemplateUpdatedAgo template={template} />;
+  return <Typography className="truncate font-medium">{template.name}</Typography>;
+}
+
+export function TemplateList({ templates, categories, onDelete }: TemplateListProps) {
+  return (
+    <DataTable
+      columns={COLUMNS}
+      items={templates}
+      renderHeader={(column) => <Typography>{column.label}</Typography>}
+      renderCell={(column, template) => (
+        <TemplateListCell
+          column={column}
+          template={template}
+          category={categories.find((category) => category.id === template.categoryId)}
+        />
+      )}
+      renderRowLink={(template) => (
+        <Link href={`/templates/${template.id}`} aria-label={template.name} className="absolute inset-0 outline-none focus-ring" />
+      )}
+      renderRowActions={(template) => <TemplateMenu template={template} onDelete={onDelete} />}
+    />
   );
 }

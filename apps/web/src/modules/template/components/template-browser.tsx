@@ -1,61 +1,43 @@
 "use client";
 
+import { DataState, Typography } from "@tomato/ui";
 import { useState } from "react";
 import { useTemplateCategories } from "../hooks/use-template-categories";
 import { useTemplates } from "../hooks/use-templates";
-import { ALL_CATEGORY_ID, TemplateLayout } from "../template.constants";
-import { TemplateCategories } from "./categories/template-categories";
-import { TemplateLibrary } from "./library/template-library";
+import { RECENT_TEMPLATE_COUNT } from "../template.constants";
 import { CreateTemplateDialog } from "./create-template-dialog";
+import { TemplateList } from "./library/template-list";
+import { TemplateRecent } from "./library/template-recent";
 import { TemplateSearch } from "./template-search";
-import { TemplateLayoutToggle } from "./template-layout-toggle";
 
 export function TemplateBrowser() {
-  const { templates, add, remove } = useTemplates();
-  const [query, setQuery] = useState("");
-  const [categoryId, setCategoryId] = useState(ALL_CATEGORY_ID);
+  const { templates, isLoading, hasError, add, remove } = useTemplates();
   const { categories } = useTemplateCategories();
-  const [layout, setLayout] = useState<TemplateLayout>(TemplateLayout.GRID);
+  const [query, setQuery] = useState("");
 
-  const matchedTemplates = templates.filter((template) =>
-    template.name.toLowerCase().includes(query.toLowerCase()),
-  );
-  const visibleTemplates =
-    categoryId === ALL_CATEGORY_ID
-      ? matchedTemplates
-      : matchedTemplates.filter(
-          (template) => template.categoryId === categoryId,
-        );
-  const counts: Record<string, number> = {};
-  for (const template of matchedTemplates) {
-    counts[template.categoryId] = (counts[template.categoryId] ?? 0) + 1;
-  }
+  const recentTemplates = [...templates]
+    .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
+    .slice(0, RECENT_TEMPLATE_COUNT);
+  const visibleTemplates = templates.filter((template) => template.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="flex w-full flex-1 flex-col gap-8">
+      <header className="flex items-center justify-between gap-4">
+        <Typography as="h1" className="text-xl font-semibold">Templates</Typography>
         <TemplateSearch value={query} onChange={setQuery} />
-        <div className="flex items-center gap-3">
-          <TemplateLayoutToggle value={layout} onChange={setLayout} />
-          <CreateTemplateDialog onCreate={add} />
-        </div>
-      </div>
-      <div className="flex flex-row items-start gap-8">
-        <TemplateCategories
-          categories={categories}
-          counts={counts}
-          selectedId={categoryId}
-          onSelect={setCategoryId}
-        />
-        <div className="min-w-0 flex-1">
-          <TemplateLibrary
-            templates={visibleTemplates}
-            categories={categories}
-            layout={layout}
-            onDelete={remove}
-          />
-        </div>
-      </div>
+        <CreateTemplateDialog onCreate={add} />
+      </header>
+      {recentTemplates.length > 0 && <TemplateRecent templates={recentTemplates} />}
+      <DataState
+        isLoading={isLoading}
+        hasError={hasError}
+        isEmpty={visibleTemplates.length === 0}
+        errorMessage="Could not load the templates."
+        emptyMessage={templates.length === 0 ? "No templates yet." : "No template matches."}
+        loadingClassName="flex-1 py-0"
+      >
+        <TemplateList templates={visibleTemplates} categories={categories} onDelete={remove} />
+      </DataState>
     </div>
   );
 }
