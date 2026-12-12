@@ -26,3 +26,5 @@ export * from './components/breadcrumb';
 export * from './components/progress';
 export * from './components/skeleton';
 export * from './components/typography';
+export * from './components/data-table/data-table';
+export * from './components/data-table/data-table.types';

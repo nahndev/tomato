@@ -1,0 +1,42 @@
+import type { ReactNode } from "react";
+import type { DataTableColumn, DataTableRow } from "./data-table.types";
+import { getColumnSizeStyle } from "./data-table.utils";
+
+export interface DataTableProps<TColumn extends DataTableColumn, TRow extends DataTableRow> {
+  columns: TColumn[];
+  items: TRow[];
+  renderHeader: (column: TColumn) => ReactNode;
+  renderCell: (column: TColumn, item: TRow) => ReactNode;
+}
+
+export function DataTable<TColumn extends DataTableColumn, TRow extends DataTableRow>({
+  columns,
+  items,
+  renderHeader,
+  renderCell,
+}: DataTableProps<TColumn, TRow>) {
+  return (
+    <div role="table" className="flex flex-col overflow-x-auto rounded-lg border border-border bg-card">
+      <div role="row" className="flex items-center gap-4 border-b border-border bg-muted px-4 py-3 text-sm font-medium text-foreground">
+        {columns.map((column) => (
+          <div key={column.id} role="columnheader" className="min-w-0" style={getColumnSizeStyle(column.size)}>
+            {renderHeader(column)}
+          </div>
+        ))}
+      </div>
+      {items.map((item) => (
+        <div
+          key={item.id}
+          role="row"
+          className="group relative flex items-center gap-4 border-b border-border px-4 py-2 text-sm last:border-b-0 hover:bg-muted"
+        >
+          {columns.map((column) => (
+            <div key={column.id} role="cell" className="min-w-0" style={getColumnSizeStyle(column.size)}>
+              {renderCell(column, item)}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
