@@ -1,3 +1,4 @@
+import { PageSidebar } from "@/modules/system";
 import { Button, Typography } from "@tomato/ui";
 import type { PermissionGroup, PermissionItem, PermissionResourceRef } from "../permissions.types";
 import { isSameResource, toResourceKey } from "../permissions.utils";
@@ -29,22 +30,21 @@ export function PermissionSidebar({
   };
 
   return (
-    <nav
-      aria-label="Resources"
-      className="w-64 shrink-0 self-start rounded-lg bg-card p-2 shadow-card"
-    >
-      <ul className="flex flex-col gap-1">
-        {groups.map((group) => (
-          <li key={toResourceKey(group.resource)}>
-            {renderItem(group, "font-medium")}
-            <ul className="ml-4 mt-1 flex flex-col gap-1">
-              {group.items.map((item) => (
-                <li key={toResourceKey(item.resource)}>{renderItem(item)}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <PageSidebar>
+      <nav aria-label="Resources">
+        <ul className="flex flex-col gap-1">
+          {groups.map((group) => (
+            <li key={toResourceKey(group.resource)}>
+              {renderItem(group, "font-medium")}
+              <ul className="ml-4 mt-1 flex flex-col gap-1">
+                {group.items.map((item) => (
+                  <li key={toResourceKey(item.resource)}>{renderItem(item)}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </PageSidebar>
   );
 }

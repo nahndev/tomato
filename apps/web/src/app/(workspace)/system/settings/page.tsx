@@ -1,4 +1,5 @@
-import { Typography } from "@tomato/ui";
+import { PageLayout } from "@/modules/system";
+
 export default function SettingsPage() {
-  return <Typography as="p" className="text-foreground">Settings</Typography>;
+  return <PageLayout title="Settings" description="System settings" />;
 }

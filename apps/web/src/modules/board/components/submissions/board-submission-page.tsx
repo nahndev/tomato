@@ -1,7 +1,8 @@
 "use client";
 
+import { PageLayout } from "@/modules/system";
 import { BoardView } from "@tomato/constants";
-import { Spinner, Toaster, Typography } from "@tomato/ui";
+import { Spinner } from "@tomato/ui";
 import { notFound } from "next/navigation";
 import { useBoard } from "../../hooks/use-board";
 import { BoardSubmissions } from "./board-submissions";
@@ -31,12 +32,8 @@ export function BoardSubmissionPage({ boardId, view }: BoardSubmissionPageProps)
   const views = Object.values(BoardView).filter((entry) => isViewEnabled[entry]);
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-6">
-      <header className="flex items-center justify-between gap-3">
-        <Typography as="h1" className="truncate text-xl font-medium">{board.name}</Typography>
-      </header>
+    <PageLayout title={board.name} description="Submissions of this board">
       <BoardSubmissions board={board} views={views} view={views.find((entry) => entry === view) ?? views[0]} />
-      <Toaster />
-    </div>
+    </PageLayout>
   );
 }

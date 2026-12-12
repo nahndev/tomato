@@ -1,9 +1,8 @@
 "use client";
 
-import { DataState, Input, toast, Toaster } from "@tomato/ui";
-import { SearchIcon } from "lucide-react";
+import { PageActionPortal, useSearchValue } from "@/modules/system";
+import { DataState, toast } from "@tomato/ui";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import type { CreateBoardInput } from "../../board.schemas";
 import { useBoards } from "../../hooks/use-boards";
 import { BoardCard } from "./board-card";
@@ -12,7 +11,7 @@ import { BoardCreateForm } from "./board-create-form";
 export function BoardList() {
   const router = useRouter();
   const { boards, isLoading, hasError, add, remove } = useBoards();
-  const [query, setQuery] = useState("");
+  const query = useSearchValue();
 
   const visibleBoards = boards.filter((board) => board.name.toLowerCase().includes(query.toLowerCase()));
 
@@ -31,23 +30,9 @@ export function BoardList() {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="relative w-full max-w-xs">
-          <SearchIcon
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            strokeWidth={1.75}
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search..."
-            aria-label="Search boards"
-            className="border-transparent bg-card pl-10 shadow-card"
-          />
-        </div>
+      <PageActionPortal>
         <BoardCreateForm onCreate={handleCreate} />
-      </div>
+      </PageActionPortal>
 
       <DataState
         isLoading={isLoading}
@@ -63,7 +48,6 @@ export function BoardList() {
           ))}
         </div>
       </DataState>
-      <Toaster />
     </div>
   );
 }

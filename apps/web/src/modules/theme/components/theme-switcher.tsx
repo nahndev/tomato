@@ -15,11 +15,12 @@ import { useTheme } from "../hooks/use-theme";
 import { THEME_LABELS } from "../theme.constants";
 
 interface ThemeSwitcherProps {
-  initialTheme: Theme;
+  initialTheme?: Theme;
+  isIconOnly?: boolean;
   className?: string;
 }
 
-export function ThemeSwitcher({ initialTheme, className }: ThemeSwitcherProps) {
+export function ThemeSwitcher({ initialTheme, isIconOnly, className }: ThemeSwitcherProps) {
   const { theme, setTheme } = useTheme(initialTheme);
 
   return (
@@ -35,7 +36,7 @@ export function ThemeSwitcher({ initialTheme, className }: ThemeSwitcherProps) {
           )}
         >
           <PaletteIcon className="size-5 shrink-0" strokeWidth={1.75} />
-          <Typography className="truncate text-sm">Theme</Typography>
+          <Typography className={cn("truncate text-sm", isIconOnly && "sr-only")}>Theme</Typography>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="end">

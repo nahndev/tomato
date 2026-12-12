@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, DataState, Input, toast, Toaster, Typography } from "@tomato/ui";
-import { PlusIcon, SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { PageActionPortal, useSearchValue } from "@/modules/system";
+import { Button, DataState, toast, Typography } from "@tomato/ui";
+import { PlusIcon } from "lucide-react";
 import { useUsers } from "@/modules/user";
 import { useDocuments } from "../hooks/use-documents";
 import { DocumentFormDialog } from "./document-form-dialog";
@@ -12,7 +12,7 @@ export function DocumentList({ departmentId }: { departmentId: string }) {
   const { documents, isLoading, hasError, add, edit, remove } =
     useDocuments(departmentId);
   const { users } = useUsers(departmentId);
-  const [query, setQuery] = useState("");
+  const query = useSearchValue();
 
   const normalizedQuery = query.toLowerCase();
   const visibleDocuments = documents.filter((document) =>
@@ -29,28 +29,14 @@ export function DocumentList({ departmentId }: { departmentId: string }) {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="relative w-full max-w-xs">
-          <SearchIcon
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            strokeWidth={1.75}
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search..."
-            aria-label="Search documents"
-            className="border-transparent bg-card pl-10 shadow-card"
-          />
-        </div>
+      <PageActionPortal>
         <DocumentFormDialog owners={users} onSubmit={add}>
           <Button>
             <PlusIcon className="size-4" strokeWidth={2} />
             <Typography>New document</Typography>
           </Button>
         </DocumentFormDialog>
-      </div>
+      </PageActionPortal>
 
       <DataState
         isLoading={isLoading}
@@ -71,7 +57,6 @@ export function DocumentList({ departmentId }: { departmentId: string }) {
           ))}
         </ul>
       </DataState>
-      <Toaster />
     </div>
   );
 }

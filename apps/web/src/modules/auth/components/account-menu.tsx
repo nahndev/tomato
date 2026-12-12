@@ -8,13 +8,19 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  cn,
   Typography,
 } from "@tomato/ui";
 import { LogOutIcon, UserIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "../hooks/use-session";
 
-export function AccountMenu({ className }: { className?: string }) {
+interface AccountMenuProps {
+  isIconOnly?: boolean;
+  className?: string;
+}
+
+export function AccountMenu({ isIconOnly, className }: AccountMenuProps) {
   const router = useRouter();
   const { user, logout } = useSession();
 
@@ -27,7 +33,9 @@ export function AccountMenu({ className }: { className?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger className={className}>
         <UserIcon className="size-5 shrink-0" strokeWidth={1.75} />
-        <Typography className="truncate text-sm">{user ? getUserFullName(user) : "Account"}</Typography>
+        <Typography className={cn("truncate text-sm", isIconOnly && "sr-only")}>
+          {user ? getUserFullName(user) : "Account"}
+        </Typography>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-56">
         {user && (

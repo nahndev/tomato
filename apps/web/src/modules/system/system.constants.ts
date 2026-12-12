@@ -31,3 +31,5 @@ export const SYSTEM_NAV_ITEMS: readonly SystemNavGroup[] = [
     ],
   },
 ];
+
+export const PAGE_ACTIONS_ID = "page-actions";

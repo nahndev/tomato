@@ -1,10 +1,11 @@
 "use client";
 
-import { Toaster } from "@tomato/ui";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 import { useSession } from "@/modules/auth";
+import { PageLayout } from "@/modules/system";
 import { useAllUsers } from "@/modules/user";
+import { useNewTodoShortcut } from "../hooks/use-new-todo-shortcut";
 import { useNow } from "../hooks/use-now";
 import { useTodos } from "../hooks/use-todos";
 import { TODO_EVERYONE_ITEM } from "../todo.constants";
@@ -15,7 +16,6 @@ import { groupByOwner } from "../utils/group-by-owner";
 import { orderTodoUsers } from "../utils/order-todo-users";
 import { summarizeTodos } from "../utils/summarize-todos";
 import { withErrorToast } from "../utils/with-error-toast";
-import { TodoHeader } from "./todo-header";
 import { TodoHistory } from "./todo-history";
 import { TodoSidebar } from "./todo-sidebar";
 import { TodoTeamBoard } from "./todo-team-board";
@@ -61,47 +61,55 @@ export function TodoPage({ departmentId }: { departmentId: string }) {
       }
     : undefined;
 
+  useNewTodoShortcut(openNewTodo);
+
+  const description = [
+    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }),
+    `${members.length} ${members.length === 1 ? "member" : "members"}`,
+    ...(overdueCount > 0 ? [`${overdueCount} overdue`] : []),
+  ].join(" · ");
+
   const isOwner = selectedUser?.id === ownUserId;
   const selectedTodos = selectedUser ? (todosByOwner.get(selectedUser.id) ?? []) : [];
 
   return (
-    <div className="flex w-full flex-1 flex-col gap-8 p-4 md:flex-row">
-      <TodoSidebar departmentId={departmentId} users={members} summaries={summaries} selected={selectedUser?.id ?? TODO_EVERYONE_ITEM} onSelect={setSelected} />
-      <div className="flex w-full min-w-0 flex-1 flex-col gap-8">
-        <TodoHeader now={now} memberCount={members.length} overdueCount={overdueCount} onNewTodo={openNewTodo} />
-        {selectedUser ? (
-          <div key={selectedUser.id} className="flex flex-col gap-6">
-            <TodoUserBoard
-              key={isOwner ? quickAddKey : undefined}
-              departmentId={departmentId}
-              todos={selectedTodos}
+    <PageLayout title="Today" description={description}>
+      <div className="flex w-full flex-1 flex-col gap-8 p-4 md:flex-row">
+        <TodoSidebar departmentId={departmentId} users={members} summaries={summaries} selected={selectedUser?.id ?? TODO_EVERYONE_ITEM} onSelect={setSelected} />
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-8">
+          {selectedUser ? (
+            <div key={selectedUser.id} className="flex flex-col gap-6">
+              <TodoUserBoard
+                key={isOwner ? quickAddKey : undefined}
+                departmentId={departmentId}
+                todos={selectedTodos}
+                now={now}
+                isLoading={isLoading}
+                hasError={hasError}
+                {...(isOwner && { onAdd: add, ...ownHandlers })}
+              />
+              <TodoHistory
+                departmentId={departmentId}
+                ownerId={selectedUser.id}
+                doneToday={findDoneToday(selectedTodos, now)}
+                now={now}
+                isOwner={isOwner}
+              />
+            </div>
+          ) : (
+            <TodoTeamBoard
+              users={members}
+              summaries={summaries}
               now={now}
-              isLoading={isLoading}
-              hasError={hasError}
-              {...(isOwner && { onAdd: add, ...ownHandlers })}
+              isLoading={isLoading || isLoadingUsers}
+              hasError={hasError || hasUsersError}
+              currentUserId={currentUser?.id}
+              onOpenUser={setSelected}
+              onAddTodo={openNewTodo}
             />
-            <TodoHistory
-              departmentId={departmentId}
-              ownerId={selectedUser.id}
-              doneToday={findDoneToday(selectedTodos, now)}
-              now={now}
-              isOwner={isOwner}
-            />
-          </div>
-        ) : (
-          <TodoTeamBoard
-            users={members}
-            summaries={summaries}
-            now={now}
-            isLoading={isLoading || isLoadingUsers}
-            hasError={hasError || hasUsersError}
-            currentUserId={currentUser?.id}
-            onOpenUser={setSelected}
-            onAddTodo={openNewTodo}
-          />
-        )}
+          )}
+        </div>
       </div>
-      <Toaster />
-    </div>
+    </PageLayout>
   );
 }

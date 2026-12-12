@@ -1,9 +1,9 @@
 "use client";
 
-import { Button, DataState, Input, toast, Toaster, Typography } from "@tomato/ui";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { PageActionPortal, useSearchValue } from "@/modules/system";
+import { Button, DataState, toast, Typography } from "@tomato/ui";
+import { PlusIcon } from "lucide-react";
 import { useQueryState } from "nuqs";
-import { useState } from "react";
 import { useRoles } from "../hooks/use-roles";
 import { RoleDrawer } from "./role-drawer";
 import { RoleFormDialog } from "./role-form-dialog";
@@ -12,7 +12,7 @@ import { RoleRow } from "./role-row";
 export function RoleList({ departmentId }: { departmentId: string }) {
   const { roles, isLoading, hasError, add, edit, remove } =
     useRoles(departmentId);
-  const [query, setQuery] = useState("");
+  const query = useSearchValue();
   const [openRoleId, setOpenRoleId] = useQueryState("role", {
     history: "push",
   });
@@ -33,28 +33,14 @@ export function RoleList({ departmentId }: { departmentId: string }) {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="relative w-full max-w-xs">
-          <SearchIcon
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            strokeWidth={1.75}
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search..."
-            aria-label="Search roles"
-            className="border-transparent bg-card pl-10 shadow-card"
-          />
-        </div>
+      <PageActionPortal>
         <RoleFormDialog onSubmit={add}>
           <Button>
             <PlusIcon className="size-4" strokeWidth={2} />
             <Typography>New role</Typography>
           </Button>
         </RoleFormDialog>
-      </div>
+      </PageActionPortal>
 
       <DataState
         isLoading={isLoading}
@@ -80,7 +66,6 @@ export function RoleList({ departmentId }: { departmentId: string }) {
         onSubmit={edit}
         onDelete={handleDelete}
       />
-      <Toaster />
     </div>
   );
 }

@@ -1,19 +1,18 @@
 "use client";
 
-import { DataState, Typography } from "@tomato/ui";
-import { useState } from "react";
+import { PageActionPortal, useSearchValue } from "@/modules/system";
+import { DataState } from "@tomato/ui";
 import { useTemplateCategories } from "../hooks/use-template-categories";
 import { useTemplates } from "../hooks/use-templates";
 import { RECENT_TEMPLATE_COUNT } from "../template.constants";
 import { CreateTemplateDialog } from "./create-template-dialog";
 import { TemplateList } from "./library/template-list";
 import { TemplateRecent } from "./library/template-recent";
-import { TemplateSearch } from "./template-search";
 
 export function TemplateBrowser() {
   const { templates, isLoading, hasError, add, remove } = useTemplates();
   const { categories } = useTemplateCategories();
-  const [query, setQuery] = useState("");
+  const query = useSearchValue();
 
   const recentTemplates = [...templates]
     .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
@@ -22,11 +21,9 @@ export function TemplateBrowser() {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-8">
-      <header className="flex items-center justify-between gap-4">
-        <Typography as="h1" className="text-xl font-semibold">Templates</Typography>
-        <TemplateSearch value={query} onChange={setQuery} />
+      <PageActionPortal>
         <CreateTemplateDialog onCreate={add} />
-      </header>
+      </PageActionPortal>
       {recentTemplates.length > 0 && <TemplateRecent templates={recentTemplates} />}
       <DataState
         isLoading={isLoading}

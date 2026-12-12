@@ -1,15 +1,15 @@
 "use client";
 
-import { Button, DataState, Input, toast, Toaster, Typography } from "@tomato/ui";
-import { PlusIcon, SearchIcon } from "lucide-react";
-import { useState } from "react";
+import { PageActionPortal, useSearchValue } from "@/modules/system";
+import { Button, DataState, toast, Typography } from "@tomato/ui";
+import { PlusIcon } from "lucide-react";
 import { useMaps } from "../hooks/use-maps";
 import { MapCard } from "./map-card";
 import { MapFormDialog } from "./map-form-dialog";
 
 export function MapList() {
   const { maps, isLoading, hasError, add, rename, remove } = useMaps();
-  const [query, setQuery] = useState("");
+  const query = useSearchValue();
 
   const normalizedQuery = query.toLowerCase();
   const visibleMaps = maps.filter((map) =>
@@ -26,28 +26,14 @@ export function MapList() {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="relative w-full max-w-xs">
-          <SearchIcon
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            strokeWidth={1.75}
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search..."
-            aria-label="Search maps"
-            className="border-transparent bg-card pl-10 shadow-card"
-          />
-        </div>
+      <PageActionPortal>
         <MapFormDialog onSubmit={add}>
           <Button>
             <PlusIcon className="size-4" strokeWidth={2} />
             <Typography>New map</Typography>
           </Button>
         </MapFormDialog>
-      </div>
+      </PageActionPortal>
 
       <DataState
         isLoading={isLoading}
@@ -62,7 +48,6 @@ export function MapList() {
           ))}
         </ul>
       </DataState>
-      <Toaster />
     </div>
   );
 }

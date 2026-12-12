@@ -28,7 +28,7 @@ export function DepartmentMenu() {
       <DepartmentFormDialog onSubmit={add}>
         <Button
           variant="ghost"
-          className="h-7 w-full justify-start gap-3 rounded-md px-2 text-xs font-normal text-muted-foreground"
+          className="h-7 w-full justify-start gap-3 rounded-md pl-6 pr-2 text-xs font-normal text-muted-foreground"
         >
           <PlusIcon className="size-4" strokeWidth={1.75} />
           <Typography className="truncate">Add department</Typography>

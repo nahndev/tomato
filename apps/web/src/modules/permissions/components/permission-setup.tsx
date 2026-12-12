@@ -1,7 +1,7 @@
 "use client";
 
 import type { PermissionAction } from "@tomato/constants";
-import { DataState, toast, Toaster, Typography } from "@tomato/ui";
+import { DataState, toast, Typography } from "@tomato/ui";
 import { useState } from "react";
 import { useDocuments } from "@/modules/documents";
 import { useRoles } from "@/modules/roles";
@@ -84,7 +84,6 @@ export function PermissionSetup({ departmentId }: { departmentId: string }) {
           ))}
         </DataState>
       </div>
-      <Toaster />
     </div>
   );
 }
