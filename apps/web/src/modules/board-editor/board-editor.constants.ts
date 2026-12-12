@@ -16,8 +16,6 @@ export const BOARD_SETTING_SECTIONS: readonly SystemNavGroup[] = [
   },
 ];
 
-export const COLUMN_MIN_WIDTH = 160;
-export const COLUMN_RESIZE_KEY_STEP = 20;
 export const AUTO_SAVE_DELAY_MS = 600;
 
 export const VALUE_TYPE_LABELS: Record<ValueType, string> = {
