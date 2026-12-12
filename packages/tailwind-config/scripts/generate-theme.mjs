@@ -129,8 +129,8 @@ function darkTone(role, fg, neutralText) {
 }
 
 const LADDER = {
-  light: { canvas: [0.98, 0.011], muted: [0.96, 0.018], inset: [0.94, 0.022], "inset-hover": [0.91, 0.027], "muted-foreground": [0.47, 0.04], border: [0.89, 0.023], input: [0.65, 0.04] },
-  dark: { canvas: [0.14, 0.018], card: [0.21, 0.025], muted: [0.25, 0.03], inset: [0.28, 0.032], "inset-hover": [0.32, 0.035], "muted-foreground": [0.72, 0.039], border: [0.34, 0.035], input: [0.55, 0.04] },
+  light: { shell: [0.96, 0.015], canvas: [0.98, 0.011], muted: [0.96, 0.018], inset: [0.94, 0.022], "inset-hover": [0.91, 0.027], "muted-foreground": [0.47, 0.04], border: [0.89, 0.023], input: [0.65, 0.04] },
+  dark: { shell: [0.1, 0.02], canvas: [0.14, 0.018], card: [0.21, 0.025], muted: [0.25, 0.03], inset: [0.28, 0.032], "inset-hover": [0.32, 0.035], "muted-foreground": [0.72, 0.039], border: [0.34, 0.035], input: [0.55, 0.04] },
 };
 
 function ladder(mode, neutral, fixed) {
@@ -146,7 +146,7 @@ const lines = (title, tokens, prefix = "") => [`  /* ${title} */`, ...Object.ent
 function block(mode, roles, fixed) {
   const neutral = roles.neutral;
   const make = mode === "light" ? lightTone : darkTone;
-  const order = ["canvas", "card", "muted", "inset", "inset-hover", "muted-foreground", "border", "input"];
+  const order = ["shell", "canvas", "card", "muted", "inset", "inset-hover", "muted-foreground", "border", "input"];
   const lad = ladder(mode, neutral, fixed);
   const out = [...lines("Fixed", fixed), "", ...lines("Neutral ladder: back to front", Object.fromEntries(order.map((k) => [k, lad[k]])))];
   for (const role of ROLES) {

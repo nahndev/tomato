@@ -13,7 +13,7 @@ const TONE_STATES = ["", "-foreground", "-hover", "-active", "-focus", "-disable
 const toneTokens = (tones) => tones.flatMap((tone) => TONE_STATES.map((state) => `${tone}${state}`));
 const THEME_REQUIRED = [
   "background", "foreground", "overlay",
-  "canvas", "card", "muted", "inset", "inset-hover", "muted-foreground", "border", "input",
+  "shell", "canvas", "card", "muted", "inset", "inset-hover", "muted-foreground", "border", "input",
   ...toneTokens(ROLE_TONES),
 ];
 const SEMANTIC_REQUIRED = toneTokens(SEMANTIC_TONES);
@@ -65,7 +65,7 @@ function checkContrast(at, tokens, tones) {
   };
 
   if (tones === ROLE_TONES) {
-    for (const surface of ["background", "canvas", "card", "muted", "inset", "inset-hover"]) {
+    for (const surface of ["background", "shell", "canvas", "card", "muted", "inset", "inset-hover"]) {
       check("foreground", surface, 4.5);
       check("muted-foreground", surface, 4.5);
     }

@@ -133,14 +133,14 @@ scripts/check-themes.mjs validates semantic.css and every theme (`pnpm lint`)
 | Group | Tokens | Lives in |
 |---|---|---|
 | Fixed | `background`, `foreground`, `overlay` | each theme |
-| Neutral ladder | `canvas`, `card`, `muted`, `inset`, `inset-hover`, `muted-foreground`, `border`, `input` | each theme |
+| Neutral ladder | `shell`, `canvas`, `card`, `muted`, `inset`, `inset-hover`, `muted-foreground`, `border`, `input` | each theme |
 | Role tones | `primary`, `accent`, `neutral` | each theme |
 | Semantic tones | `success`, `warning`, `danger`, `info` | `theme/semantic.css` (same for every theme) |
 
 Each tone, role or semantic, has 14 values: `--<tone>` (solid), `-foreground`, `-hover`, `-active`, `-focus`, `-disabled`, `-disabled-foreground`, `-soft`, `-soft-hover`, `-selected`, `-soft-foreground`, `-border`, `-border-hover`, `-border-strong` (the generic classes below name them `solid`, `solid-foreground`, `hover`, `active`, `focus`, `disabled`, `disabled-foreground`, `soft`, `soft-hover`, `selected`, `soft-foreground`, `outline`, `outline-hover`, `outline-strong`).
 
 - Role usage: `primary` = main action, link, focus. `accent` = secondary action and contrasting emphasis, selected / hover washes. `neutral` = quiet actions (ghost, outline, menu items). One `primary` action per area.
-- Surfaces, back to front: `canvas` < `background` < `card` (cards, popovers, dialogs, sidebar). `muted` and `inset` are recessed fills (chips, avatars, grouped areas). `foreground` is text, `muted-foreground` is secondary text, `border` separates, `input` outlines controls.
+- Surfaces, back to front: `shell` (app frame and sidebar) < `canvas` (page, inside the rounded frame) < `background` < `card` (cards, popovers, dialogs). `muted` and `inset` are recessed fills (chips, avatars, grouped areas). `foreground` is text, `muted-foreground` is secondary text, `border` separates, `input` outlines controls.
 - Semantic tones are ordinary colors (`success`...) but do not change with the theme; edit `theme/semantic.css` to restyle them for everyone.
 
 **Usage.** A component picks an intent (`primary`, `danger`...) and a shape (`variant-solid`, `variant-soft`, `variant-outlined`, `variant-ghost`); hover, active, focus, disabled and selected come from the theme through the intent:
@@ -155,7 +155,7 @@ Each tone, role or semantic, has 14 values: `--<tone>` (solid), `-foreground`, `
 - State variants are named after the 5 states a color provides: `is-hover:`, `is-active:` (pressed), `is-selected:`, `is-disabled:`; focus is `focus-ring`. Unlike Tailwind's `hover:` they match ARIA / data attributes and skip disabled controls.
 - Shapes: `variant-solid` (filled), `variant-soft` (tinted), `variant-outlined`, `variant-ghost` (`outline` is Tailwind's own utility). Selected is `aria-pressed` / `aria-selected` / `aria-current="page"` / `data-selected="true"` / `data-state="on|active|checked"`; disabled is `:disabled` / `aria-disabled` / `data-disabled`.
 - Custom spots read the nearest intent class: `bg-solid`, `text-solid-foreground`, `hover:bg-hover`, `bg-soft`, `bg-selected`, `text-soft-foreground`, `border-outline` (`-hover`, `-strong`), `bg-disabled`, plus `focus-ring`. They are different from the token fills `bg-primary`, `bg-danger`, which always mean that fixed color. No intent class = `primary`.
-- Surfaces are token fills composed in the component, back to front: `bg-canvas` (app backdrop) < `bg-background` < `bg-card` (cards, popovers, dialogs) with `shadow-card|popover|modal`; `bg-muted` and `bg-inset` (`hover:bg-inset-hover`) are recessed; `bg-overlay` is the scrim; form controls use `border-input bg-background`.
+- Surfaces are token fills composed in the component, back to front: `bg-shell` (app frame, `AppLayout`) < `bg-canvas` (page backdrop) < `bg-background` < `bg-card` (cards, popovers, dialogs) with `shadow-card|popover|modal`; `bg-muted` and `bg-inset` (`hover:bg-inset-hover`) are recessed; `bg-overlay` is the scrim; form controls use `border-input bg-background`.
 - Never use palette values or Tailwind palette colors (`slate-*`, `red-*`) in components.
 
 **Themes**

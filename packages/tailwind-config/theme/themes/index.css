@@ -4,7 +4,7 @@
  *
  * Per mode:
  *   Fixed          --background --foreground --overlay
- *   Neutral ladder --canvas --card --muted --inset --inset-hover --muted-foreground --border --input
+ *   Neutral ladder --shell --canvas --card --muted --inset --inset-hover --muted-foreground --border --input
  *   Tones          primary, accent, neutral, each with 14 values:
  *                  --<tone>  -foreground  -hover  -active  -focus  -disabled
  *                  -disabled-foreground  -soft  -soft-hover  -selected  -soft-foreground  -border  -border-hover  -border-strong

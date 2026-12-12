@@ -5,6 +5,7 @@
   --overlay: #10182c80;
 
   /* Neutral ladder: back to front */
+  --shell: #ecf0fb;
   --canvas: #f4f7ff;
   --card: #ffffff;
   --muted: #ecf0fd;
@@ -71,6 +72,7 @@
   --overlay: #00000099;
 
   /* Neutral ladder: back to front */
+  --shell: #02030a;
   --canvas: #070911;
   --card: #141824;
   --muted: #1c2130;

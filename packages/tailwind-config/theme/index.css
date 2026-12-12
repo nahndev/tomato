@@ -64,6 +64,7 @@
   --color-neutral-foreground: var(--neutral-foreground);
 
   /* Neutral ladder */
+  --color-shell: var(--shell);
   --color-canvas: var(--canvas);
   --color-card: var(--card);
   --color-muted: var(--muted);

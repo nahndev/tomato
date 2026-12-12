@@ -23,7 +23,7 @@ Input: a list of 3-5 hex colors from a palette, and a theme name (ask if missing
 - Roles: `neutral` = lowest chroma; `primary` = first remaining color; `accent` = farthest hue from primary. Remaining colors are dropped.
 - Per role, 14 values generated in OKLCH: `--<role>` (solid) plus the suffixes `-foreground` (text on solid), `-hover`, `-active`, `-focus`, `-disabled`, `-disabled-foreground` (text on disabled), `-soft`, `-soft-hover`, `-selected`, `-soft-foreground` (text on soft / selected), `-border`, `-border-hover`, `-border-strong`. Text tokens always end in `-foreground`; solid keeps white text at >= 4.5:1.
 - Dark: same roles, lightened solid, dark washes.
-- Neutral ladder, tinted with the neutral hue: `canvas` (app backdrop), `card` (cards, popovers, dialogs), `muted`, `inset` and `inset-hover` (recessed fills), `muted-foreground` (secondary text), `border`, `input`.
+- Neutral ladder, tinted with the neutral hue: `shell` (app frame and sidebar, behind the page), `canvas` (page backdrop), `card` (cards, popovers, dialogs), `muted`, `inset` and `inset-hover` (recessed fills), `muted-foreground` (secondary text), `border`, `input`.
 - Untouched: Fixed (`background`, `foreground`, `overlay`, copied from twilight) and semantic tones (`semantic.css`).
 
 ## Notes
