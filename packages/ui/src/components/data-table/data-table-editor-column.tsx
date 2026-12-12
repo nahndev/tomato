@@ -150,12 +150,12 @@ export function DataTableEditorColumn<TColumn extends DataTableColumn, TRow exte
           onInsert={() => onInsert(index + 1)}
         />
       )}
-      {isSelected && <div className="pointer-events-none absolute inset-1 z-20 rounded-md border-2 border-primary" />}
+      {isSelected && <div className="pointer-events-none absolute -inset-0.5 z-20 rounded-lg border-2 border-primary" />}
       {isSelected && (
         <button
           ref={gripRef}
           type="button"
-          className="absolute top-[5px] left-1/2 z-30 flex h-4 w-8 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm outline-none focus-ring active:cursor-grabbing"
+          className="absolute -top-px left-1/2 z-30 flex h-4 w-8 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm outline-none focus-ring active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
           <GripHorizontalIcon className="size-3.5" />
