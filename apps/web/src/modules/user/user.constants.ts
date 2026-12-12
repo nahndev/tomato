@@ -13,3 +13,11 @@ export const AVATAR_PICKER_OPTIONS: UserFilePickerOptions = {
   maxSize: AVATAR_MAX_SIZE,
   multiple: false,
 };
+
+export const UserColumn = {
+  NAME: "name",
+  EMAIL: "email",
+  TEL: "tel",
+  ROLES: "roles",
+} as const;
+export type UserColumn = (typeof UserColumn)[keyof typeof UserColumn];

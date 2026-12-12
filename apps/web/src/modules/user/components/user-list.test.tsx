@@ -56,15 +56,15 @@ describe("UserList", () => {
     });
   });
 
-  it("shows avatar, full name, email, tel and role names in that order", async () => {
+  it("shows avatar and full name, email, tel and role names in that order", async () => {
     renderList();
 
-    const cells = within((await screen.findByText("Ann Lee")).closest("tr")!).getAllByRole("cell");
+    const cells = within((await screen.findByText("Ann Lee")).closest("[role=row]")!).getAllByRole("cell");
     expect(cells[0]).toHaveTextContent("AL");
-    expect(cells[1]).toHaveTextContent("Ann Lee");
-    expect(cells[2]).toHaveTextContent("ann@example.com");
-    expect(cells[3]).toHaveTextContent("+84 123 456");
-    expect(cells[4]).toHaveTextContent("Manager, Staff");
+    expect(cells[0]).toHaveTextContent("Ann Lee");
+    expect(cells[1]).toHaveTextContent("ann@example.com");
+    expect(cells[2]).toHaveTextContent("+84 123 456");
+    expect(cells[3]).toHaveTextContent("Manager, Staff");
   });
 
   it("colors the ring with the first role", async () => {

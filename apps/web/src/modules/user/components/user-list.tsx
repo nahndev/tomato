@@ -1,31 +1,65 @@
 "use client";
 
-import {
-  Button,
-  DataState,
-  Input,
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-  toast,
-  Toaster,
-  Typography,
-} from "@tomato/ui";
+import { PageActionPortal, useSearchValue } from "@/modules/system";
+import { Avatar } from "@tomato/storage-ui";
+import { Button, DataState, DataTable, Input, toast, Typography, type DataTableColumn } from "@tomato/ui";
 import { PlusIcon, SearchIcon } from "lucide-react";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
 import { useUsers } from "../hooks/use-users";
-import { DEFAULT_USER_EMAIL_DOMAIN } from "../user.constants";
+import { DEFAULT_USER_EMAIL_DOMAIN, UserColumn } from "../user.constants";
+import type { User } from "../user.types";
+import { getUserFullName, getUserInitials } from "../user.utils";
 import { UserDrawer } from "./user-drawer";
-import { UserRow } from "./user-row";
+import { UserRowActions } from "./user-row-actions";
 
 const createDefaultUser = () => ({
   name: "New user",
   // Emails are unique across all users.
   email: `user-${Math.random().toString(36).slice(2, 10)}@${DEFAULT_USER_EMAIL_DOMAIN}`,
 });
+
+const COLUMNS: DataTableColumn[] = [
+  { id: UserColumn.NAME, label: "NAME", size: { width: 3 } },
+  { id: UserColumn.EMAIL, label: "EMAIL", size: { width: 3 } },
+  { id: UserColumn.TEL, label: "TEL", size: { width: 2 } },
+  { id: UserColumn.ROLES, label: "ROLES", size: { width: 2 } },
+];
+
+interface UserListCellProps {
+  column: DataTableColumn;
+  user: User;
+  roleId?: string;
+}
+
+function UserListCell({ column, user, roleId }: UserListCellProps) {
+  if (column.id === UserColumn.EMAIL)
+    return <Typography className="truncate text-muted-foreground">{user.email}</Typography>;
+  if (column.id === UserColumn.TEL)
+    return <Typography className="truncate text-muted-foreground">{user.tel}</Typography>;
+  if (column.id === UserColumn.ROLES)
+    return (
+      <Typography className="truncate text-muted-foreground">
+        {user.roles.map(({ role }) => role.name).join(", ")}
+      </Typography>
+    );
+
+  const fullName = getUserFullName(user);
+  const ringRole = user.roles.find((role) => role.roleId === roleId) ?? user.roles[0];
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span
+        className="flex w-fit shrink-0 rounded-full border-2 border-transparent p-0.5"
+        style={{ borderColor: ringRole?.role.color }}
+      >
+        <Avatar uuid={user.avatarFileId} alt={fullName}>
+          {getUserInitials(user)}
+        </Avatar>
+      </span>
+      <Typography className="truncate font-medium">{fullName}</Typography>
+    </div>
+  );
+}
 
 interface UserListProps {
   departmentId: string;
@@ -34,7 +68,9 @@ interface UserListProps {
 
 export function UserList({ departmentId, roleId }: UserListProps) {
   const { users, isLoading, hasError, add, edit, uploadAvatar, remove } = useUsers(departmentId, roleId);
-  const [query, setQuery] = useState("");
+  const pageQuery = useSearchValue();
+  const [roleQuery, setRoleQuery] = useState("");
+  const query = roleId ? roleQuery : pageQuery;
   const [isCreating, setIsCreating] = useState(false);
   const [openUserId, setOpenUserId] = useQueryState("user", { history: "push" });
 
@@ -65,7 +101,7 @@ export function UserList({ departmentId, roleId }: UserListProps) {
 
   return (
     <div className="flex w-full flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      {roleId ? (
         <div className="relative w-full max-w-xs">
           <SearchIcon
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -73,20 +109,21 @@ export function UserList({ departmentId, roleId }: UserListProps) {
           />
           <Input
             type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            value={roleQuery}
+            onChange={(event) => setRoleQuery(event.target.value)}
             placeholder="Search..."
             aria-label="Search users"
             className="border-transparent bg-card pl-10 shadow-card"
           />
         </div>
-        {!roleId && (
+      ) : (
+        <PageActionPortal>
           <Button onClick={handleCreate} disabled={isCreating}>
             <PlusIcon className="size-4" strokeWidth={2} />
             <Typography>New user</Typography>
           </Button>
-        )}
-      </div>
+        </PageActionPortal>
+      )}
 
       <DataState
         isLoading={isLoading}
@@ -95,36 +132,21 @@ export function UserList({ departmentId, roleId }: UserListProps) {
         errorMessage="Could not load the users."
         emptyMessage={users.length === 0 ? "No users yet." : "No user matches."}
       >
-        <div className="@container rounded-lg bg-card shadow-card">
-          <Table className="table-fixed">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-16 pl-4">
-                  <Typography className="sr-only">Avatar</Typography>
-                </TableHead>
-                <TableHead className="@lg:w-40"><Typography>Name</Typography></TableHead>
-                <TableHead><Typography>Email</Typography></TableHead>
-                <TableHead className="hidden w-32 @3xl:table-cell"><Typography>Tel</Typography></TableHead>
-                <TableHead className="hidden w-36 @lg:table-cell"><Typography>Role</Typography></TableHead>
-                <TableHead className="w-20">
-                  <Typography className="sr-only">Actions</Typography>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visibleUsers.map((user) => (
-                <UserRow
-                  key={user.id}
-                  user={user}
-                  roleId={roleId}
-                  onEdit={edit}
-                  onOpen={(id) => void setOpenUserId(id)}
-                  onDelete={handleDelete}
-                />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={COLUMNS}
+          items={visibleUsers}
+          renderHeader={(column) => <Typography>{column.label}</Typography>}
+          renderCell={(column, user) => <UserListCell column={column} user={user} roleId={roleId} />}
+          renderRowLink={(user) => (
+            <button
+              type="button"
+              aria-label={getUserFullName(user)}
+              onClick={() => void setOpenUserId(user.id)}
+              className="absolute inset-0 outline-none focus-ring"
+            />
+          )}
+          renderRowActions={(user) => <UserRowActions user={user} onEdit={edit} onDelete={handleDelete} />}
+        />
       </DataState>
       <UserDrawer
         departmentId={departmentId}
@@ -133,7 +155,6 @@ export function UserList({ departmentId, roleId }: UserListProps) {
         onSubmit={edit}
         onUploadAvatar={uploadAvatar}
       />
-      {!roleId && <Toaster />}
     </div>
   );
 }
