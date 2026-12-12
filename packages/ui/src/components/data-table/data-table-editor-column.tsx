@@ -161,12 +161,12 @@ export function DataTableEditorColumn<TColumn extends DataTableColumn, TRow exte
           <GripHorizontalIcon className="size-3.5" />
         </button>
       )}
-      <div className="h-16 shrink-0">{renderHeader(column)}</div>
+      <div className={cn("h-16 shrink-0", !isLast && "border-r border-input/60")}>{renderHeader(column)}</div>
       {groups.map((group) => (
         <Fragment key={group.id}>
           <div className="h-11 shrink-0" />
           {group.rows.map((row) => (
-            <div key={row.id} className="h-16 shrink-0">
+            <div key={row.id} className={cn("h-16 shrink-0", !isLast && "border-r border-input/60")}>
               {renderCell(column, row, group)}
             </div>
           ))}

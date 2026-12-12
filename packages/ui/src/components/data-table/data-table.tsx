@@ -19,9 +19,14 @@ export function DataTable<TColumn extends DataTableColumn, TRow extends DataTabl
 }: DataTableProps<TColumn, TRow>) {
   return (
     <div role="table" className="flex flex-col overflow-x-auto rounded-lg border border-border bg-card">
-      <div role="row" className="flex items-center gap-4 border-b border-border bg-muted px-4 py-3 text-sm font-medium text-foreground">
+      <div role="row" className="flex border-b border-border bg-muted text-sm font-medium text-foreground">
         {columns.map((column) => (
-          <div key={column.id} role="columnheader" className="min-w-0" style={getColumnSizeStyle(column.size)}>
+          <div
+            key={column.id}
+            role="columnheader"
+            className="flex min-w-0 items-center border-l border-border px-4 py-3 first:border-l-0"
+            style={getColumnSizeStyle(column.size)}
+          >
             {renderHeader(column)}
           </div>
         ))}
@@ -30,10 +35,15 @@ export function DataTable<TColumn extends DataTableColumn, TRow extends DataTabl
         <div
           key={item.id}
           role="row"
-          className="group relative flex items-center gap-4 border-b border-border px-4 py-2 text-sm last:border-b-0 hover:bg-muted"
+          className="group relative flex border-b border-border text-sm last:border-b-0 hover:bg-muted"
         >
           {columns.map((column) => (
-            <div key={column.id} role="cell" className="min-w-0" style={getColumnSizeStyle(column.size)}>
+            <div
+              key={column.id}
+              role="cell"
+              className="flex min-w-0 items-center border-l border-border px-4 py-2 first:border-l-0"
+              style={getColumnSizeStyle(column.size)}
+            >
               {renderCell(column, item)}
             </div>
           ))}
