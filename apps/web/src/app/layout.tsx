@@ -2,6 +2,7 @@ import { StorageProvider } from "@/modules/file";
 import { THEME_COOKIE, resolveTheme } from "@/modules/theme";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { RouteHistoryProvider } from "@/shared/providers/route-history-provider";
+import { Toaster } from "@tomato/ui";
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { cookies } from "next/headers";
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <QueryProvider>
             <StorageProvider>
               <RouteHistoryProvider>{children}</RouteHistoryProvider>
+              <Toaster />
             </StorageProvider>
           </QueryProvider>
         </NuqsAdapter>

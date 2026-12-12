@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner, Toaster } from "@tomato/ui";
+import { Spinner } from "@tomato/ui";
 import { notFound } from "next/navigation";
 import { useSubmission } from "../hooks/use-submission";
 import { SubmissionDocProvider } from "./submission-doc-provider";
@@ -32,7 +32,6 @@ export function SubmissionPage({ submissionId }: SubmissionPageProps) {
           <SubmissionForm submission={submission} />
         </div>
       </div>
-      <Toaster />
     </SubmissionDocProvider>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { DragDropProvider } from "@dnd-kit/react";
-import { Spinner, Toaster } from "@tomato/ui";
+import { Spinner } from "@tomato/ui";
 import { notFound } from "next/navigation";
 import { useTemplate, useTemplateVersions } from "@/modules/template";
 import type { TemplateMode } from "../template-editor.constants";
@@ -39,7 +39,6 @@ export function TemplateEditor({ templateId, mode }: TemplateEditorProps) {
               <EditorWorkspace />
             </div>
           </div>
-          <Toaster />
         </TemplateModeProvider>
       </TemplateEditorProvider>
     </DragDropProvider>

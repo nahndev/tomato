@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, type CanvasValue } from "@tomato/canvas";
-import { Spinner, Toaster, toast } from "@tomato/ui";
+import { Spinner, toast } from "@tomato/ui";
 import { notFound } from "next/navigation";
 import { useMap } from "../hooks/use-map";
 import { fromCanvasValue, shouldSaveNow, toCanvasValue } from "../map.utils";
@@ -39,7 +39,6 @@ export function MapPage({ mapId }: { mapId: string }) {
         leading={<MapLeading map={map} />}
         extension={<MapExtension />}
       />
-      <Toaster />
     </div>
   );
 }
