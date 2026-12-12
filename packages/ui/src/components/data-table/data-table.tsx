@@ -32,7 +32,7 @@ export function DataTable<
     >
       <div
         role="row"
-        className="flex border-b-2 border-border bg-muted text-xs font-bold tracking-wider text-foreground uppercase"
+        className="flex border-b-2 border-border bg-muted text-xs font-bold tracking-wider text-foreground"
       >
         {columns.map((column) => (
           <div

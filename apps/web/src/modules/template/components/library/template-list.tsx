@@ -20,9 +20,9 @@ interface TemplateListCellProps {
 }
 
 const COLUMNS: DataTableColumn[] = [
-  { id: TemplateColumn.NAME, label: "Name", size: { width: 3 } },
-  { id: TemplateColumn.CATEGORY, label: "Category", size: { width: 1 } },
-  { id: TemplateColumn.UPDATED, label: "Updated", size: { width: 1 } },
+  { id: TemplateColumn.NAME, label: "NAME", size: { width: 3 } },
+  { id: TemplateColumn.CATEGORY, label: "CATEGORIES", size: { width: 1 } },
+  { id: TemplateColumn.UPDATED, label: "UPDATED", size: { width: 1 } },
 ];
 
 function TemplateUpdatedAgo({ template }: { template: Template }) {
@@ -35,13 +35,25 @@ function TemplateUpdatedAgo({ template }: { template: Template }) {
   );
 }
 
-function TemplateListCell({ column, template, category }: TemplateListCellProps) {
-  if (column.id === TemplateColumn.CATEGORY) return category && <TemplateCategoryBadge category={category} />;
-  if (column.id === TemplateColumn.UPDATED) return <TemplateUpdatedAgo template={template} />;
-  return <Typography className="truncate font-medium">{template.name}</Typography>;
+function TemplateListCell({
+  column,
+  template,
+  category,
+}: TemplateListCellProps) {
+  if (column.id === TemplateColumn.CATEGORY)
+    return category && <TemplateCategoryBadge category={category} />;
+  if (column.id === TemplateColumn.UPDATED)
+    return <TemplateUpdatedAgo template={template} />;
+  return (
+    <Typography className="truncate font-medium">{template.name}</Typography>
+  );
 }
 
-export function TemplateList({ templates, categories, onDelete }: TemplateListProps) {
+export function TemplateList({
+  templates,
+  categories,
+  onDelete,
+}: TemplateListProps) {
   return (
     <DataTable
       columns={COLUMNS}
@@ -51,13 +63,21 @@ export function TemplateList({ templates, categories, onDelete }: TemplateListPr
         <TemplateListCell
           column={column}
           template={template}
-          category={categories.find((category) => category.id === template.categoryId)}
+          category={categories.find(
+            (category) => category.id === template.categoryId,
+          )}
         />
       )}
       renderRowLink={(template) => (
-        <Link href={`/templates/${template.id}`} aria-label={template.name} className="absolute inset-0 outline-none focus-ring" />
+        <Link
+          href={`/templates/${template.id}`}
+          aria-label={template.name}
+          className="absolute inset-0 outline-none focus-ring"
+        />
       )}
-      renderRowActions={(template) => <TemplateMenu template={template} onDelete={onDelete} />}
+      renderRowActions={(template) => (
+        <TemplateMenu template={template} onDelete={onDelete} />
+      )}
     />
   );
 }
