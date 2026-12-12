@@ -24,7 +24,7 @@ export function DataTable<TColumn extends DataTableColumn, TRow extends DataTabl
           <div
             key={column.id}
             role="columnheader"
-            className="flex min-w-0 items-center border-l border-border px-4 py-3 first:border-l-0"
+            className="flex min-w-0 items-center px-4 py-3"
             style={getColumnSizeStyle(column.size)}
           >
             {renderHeader(column)}
@@ -41,7 +41,7 @@ export function DataTable<TColumn extends DataTableColumn, TRow extends DataTabl
             <div
               key={column.id}
               role="cell"
-              className="flex min-w-0 items-center border-l border-border px-4 py-2 first:border-l-0"
+              className="flex min-w-0 items-center px-4 py-2"
               style={getColumnSizeStyle(column.size)}
             >
               {renderCell(column, item)}
