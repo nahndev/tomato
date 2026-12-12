@@ -24,7 +24,7 @@ export const VALUE_TYPE_LABELS: Record<ValueType, string> = {
   [ValueType.TIME]: "Time",
 };
 
-export const DATE_WIDGET_TYPES: readonly WidgetType[] = [WidgetType.DATE, WidgetType.DATETIME, WidgetType.CREATED_AT];
+export const DATE_WIDGET_TYPES: readonly WidgetType[] = [WidgetType.DATE, WidgetType.DATETIME, WidgetType.CREATED_AT, WidgetType.UPDATED_AT];
 
 export const AGENDA_FIELDS = [
   { key: "titleWidget", label: "Title", widgetTypes: [WidgetType.TEXT, WidgetType.TEXT_AREA] },

@@ -1,33 +1,29 @@
-import { TemplateDocKey, WidgetType } from "@tomato/constants";
+import { TemplateDocKey, WidgetGroup } from "@tomato/constants";
 import type { Widget } from "@/shared/types/template.types";
 import { SyncHandler, type OnSynced, type SyncDoc } from "@/shared/lib/sync";
-import { WidgetItems } from "@/modules/template-widget";
+import { WidgetItemList } from "@/modules/template-widget";
 import { SYSTEM_WIDGET_ID_PREFIX } from "../../template-editor.constants";
 import { TemplateHandler } from "./template-handler";
 
-const DEFAULT_SYSTEM_WIDGET_TYPES: WidgetType[] = [
-  WidgetType.CREATED_AT,
-  WidgetType.TEMPLATE,
-  WidgetType.SUBMITTED_BY,
-];
+const DEFAULT_WIDGET_ITEMS = WidgetItemList.filter((item) => item.group === WidgetGroup.DEFAULT);
 
-/** Bypasses `WidgetHandler.addWidget` (no layout). Ids are deterministic so two clients seeding a fresh doc write the same keys. */
+/** Bypasses `WidgetHandler.addWidget` (no layout). Ids are deterministic so two clients seeding the same doc write the same keys. */
 @SyncHandler()
 export class TemplateInitHandler implements OnSynced {
   constructor(private readonly syncDoc: SyncDoc) {}
 
   onSynced(): void {
     const templateHandler = this.syncDoc.getHandler(TemplateHandler);
-    if (templateHandler.isReady()) return;
-
     const widgets = this.syncDoc.doc.getMap<Widget>(TemplateDocKey.WIDGETS);
+    const missing = DEFAULT_WIDGET_ITEMS.filter(({ type }) => !widgets.has(`${SYSTEM_WIDGET_ID_PREFIX}${type}`));
+    if (templateHandler.isReady() && missing.length === 0) return;
 
     this.syncDoc.doc.transact(() => {
-      for (const type of DEFAULT_SYSTEM_WIDGET_TYPES) {
+      for (const { type, defaultSettings } of missing) {
         const id = `${SYSTEM_WIDGET_ID_PREFIX}${type}`;
-        widgets.set(id, { id, type, ...WidgetItems[type].defaultSettings });
+        widgets.set(id, { id, type, ...defaultSettings });
       }
-      templateHandler.markReady();
+      if (!templateHandler.isReady()) templateHandler.markReady();
     });
   }
 }

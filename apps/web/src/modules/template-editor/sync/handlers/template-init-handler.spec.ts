@@ -8,13 +8,21 @@ function widgetTypes(doc: Y.Doc): string[] {
   return [...doc.getMap<{ type: string }>(TemplateDocKey.WIDGETS).values()].map((widget) => widget.type).sort();
 }
 
+const DEFAULT_WIDGET_TYPES = [
+  WidgetType.CREATED_AT,
+  WidgetType.UPDATED_AT,
+  WidgetType.TEMPLATE,
+  WidgetType.SUBMISSION_TITLE,
+  WidgetType.SUBMITTED_BY,
+].sort();
+
 describe("TemplateInitHandler", () => {
   it("seeds the system widgets once the doc has synced", () => {
     const syncDoc = createTemplateSyncDoc();
 
     syncDoc.synced();
 
-    expect(widgetTypes(syncDoc.doc)).toEqual([WidgetType.CREATED_AT, WidgetType.SUBMITTED_BY, WidgetType.TEMPLATE].sort());
+    expect(widgetTypes(syncDoc.doc)).toEqual(DEFAULT_WIDGET_TYPES);
     expect(syncDoc.getHandler(TemplateHandler).isReady()).toBe(true);
   });
 
@@ -36,6 +44,16 @@ describe("TemplateInitHandler", () => {
 
     Y.applyUpdate(first.doc, Y.encodeStateAsUpdate(second.doc));
 
-    expect(widgetTypes(first.doc)).toHaveLength(3);
+    expect(widgetTypes(first.doc)).toHaveLength(DEFAULT_WIDGET_TYPES.length);
+  });
+
+  it("adds the default widgets a ready doc is missing", () => {
+    const syncDoc = createTemplateSyncDoc();
+    syncDoc.synced();
+    syncDoc.doc.getMap(TemplateDocKey.WIDGETS).delete(`system-${WidgetType.UPDATED_AT}`);
+
+    syncDoc.synced();
+
+    expect(widgetTypes(syncDoc.doc)).toEqual(DEFAULT_WIDGET_TYPES);
   });
 });
