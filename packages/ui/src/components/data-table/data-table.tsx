@@ -7,6 +7,7 @@ export interface DataTableProps<TColumn extends DataTableColumn, TRow extends Da
   items: TRow[];
   renderHeader: (column: TColumn) => ReactNode;
   renderCell: (column: TColumn, item: TRow) => ReactNode;
+  renderRowLink?: (item: TRow) => ReactNode;
   renderRowActions?: (item: TRow) => ReactNode;
 }
 
@@ -15,6 +16,7 @@ export function DataTable<TColumn extends DataTableColumn, TRow extends DataTabl
   items,
   renderHeader,
   renderCell,
+  renderRowLink,
   renderRowActions,
 }: DataTableProps<TColumn, TRow>) {
   return (
@@ -37,6 +39,7 @@ export function DataTable<TColumn extends DataTableColumn, TRow extends DataTabl
           role="row"
           className="group relative flex border-b border-border text-sm last:border-b-0 hover:bg-muted"
         >
+          {renderRowLink?.(item)}
           {columns.map((column) => (
             <div
               key={column.id}
