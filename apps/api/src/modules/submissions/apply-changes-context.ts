@@ -1,10 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { ErrorCode, SubmissionDocMetaKey } from '@tomato/constants';
 import type { TemplateSnapshot, TemplateVersionEntity } from '../template-versions/template-versions.types';
-import type { SubmissionClocksEntity } from './submissions.types';
+import type { SubmissionClocksEntity, SubmissionCreator } from './submissions.types';
 
-type ApplyChangesSource = Pick<SubmissionClocksEntity, 'createdAt'> &
-  Partial<Pick<SubmissionClocksEntity, 'id' | 'data' | 'dataClocks' | 'title' | 'metaClocks'>> & {
+type ApplyChangesSource = Pick<SubmissionClocksEntity, 'createdAt' | 'updatedAt'> &
+  Partial<Pick<SubmissionClocksEntity, 'id' | 'data' | 'dataClocks' | 'title' | 'metaClocks' | 'createdBy'>> & {
     templateVersion: Pick<TemplateVersionEntity, 'snapshot'>;
   };
 
@@ -15,6 +15,8 @@ export class ApplyChangesContext {
   private title: string;
   private readonly metaClocks: Record<string, number>;
   private readonly createdAt: Date;
+  private readonly updatedAt: Date;
+  private readonly createdBy: SubmissionCreator | null;
   private readonly snapshot: TemplateSnapshot;
 
   constructor(entity: ApplyChangesSource) {
@@ -24,6 +26,8 @@ export class ApplyChangesContext {
     this.title = entity.title ?? '';
     this.metaClocks = { ...entity.metaClocks };
     this.createdAt = entity.createdAt;
+    this.updatedAt = entity.updatedAt;
+    this.createdBy = entity.createdBy ?? null;
     this.snapshot = entity.templateVersion.snapshot;
   }
 
@@ -70,6 +74,14 @@ export class ApplyChangesContext {
 
   getCreatedAt(): Date {
     return this.createdAt;
+  }
+
+  getUpdatedAt(): Date {
+    return this.updatedAt;
+  }
+
+  getCreatedBy(): SubmissionCreator | null {
+    return this.createdBy;
   }
 
   getSnapshot(): TemplateSnapshot {

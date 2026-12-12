@@ -17,9 +17,15 @@ const UNPUBLISHED_ID = 'c2b6d8f0-3e4a-4c1b-9d7e-5a8f1b2c3d4e';
 const VERSION_ID = '9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b';
 const MISSING_ID = 'a4c8e6b0-91d2-4a3f-b5e7-6f0d1c2b3a49';
 
+const CREATOR = { id: '3f2a1b0c-9d8e-4f7a-b6c5-d4e3f2a1b0c9', name: 'Ada', familyName: null };
+
 const SNAPSHOT: TemplateSnapshot = {
   name: 'Intake',
-  widgets: { name: { id: 'name', type: WidgetType.TEXT, label: 'Name' } },
+  widgets: {
+    name: { id: 'name', type: WidgetType.TEXT, label: 'Name' },
+    by: { id: 'by', type: WidgetType.SUBMITTED_BY, label: 'Created By' },
+    updatedAt: { id: 'updatedAt', type: WidgetType.UPDATED_AT, label: 'Updated At' },
+  },
   layouts: {},
   widgetToSession: {},
   sessions: {},
@@ -45,10 +51,15 @@ class FakeRepository {
     if (templateId !== TEMPLATE_ID) return null;
     return { versions: [{ id: VERSION_ID, snapshot: SNAPSHOT }] };
   }
-  async create(templateVersionId: string, createdAt: Date, dataDisplays: Record<string, unknown>) {
+  async findCreator(userId: string) {
+    return userId === CREATOR.id ? CREATOR : null;
+  }
+  async create(templateVersionId: string, createdById: string | null, createdAt: Date, dataDisplays: Record<string, unknown>) {
     const entity = {
       id: crypto.randomUUID(),
       templateVersionId,
+      createdById,
+      createdBy: createdById === CREATOR.id ? CREATOR : null,
       data: {},
       dataClocks: {},
       dataDisplays,
@@ -92,34 +103,41 @@ describe('SubmissionsService', () => {
   });
 
   it('creates a submission from the latest version of a template', async () => {
-    const submission = await service.create({ templateId: TEMPLATE_ID });
+    const submission = await service.create({ templateId: TEMPLATE_ID }, null);
 
     expect(submission.templateVersionId).toBe(VERSION_ID);
     expect(submission.templateVersion.templateId).toBe(TEMPLATE_ID);
     expect(submission.dataDisplays.name.default).toEqual({ text: '' });
   });
 
+  it('records who created the submission', async () => {
+    const submission = await service.create({ templateId: TEMPLATE_ID }, CREATOR.id);
+
+    expect(submission.createdById).toBe(CREATOR.id);
+    expect(submission.dataDisplays.by.default).toEqual({ entity: [CREATOR.id], text: 'Ada' });
+  });
+
   it('rejects an unknown template', async () => {
-    await expect(service.create({ templateId: MISSING_ID })).rejects.toBeInstanceOf(
+    await expect(service.create({ templateId: MISSING_ID }, null)).rejects.toBeInstanceOf(
       BadRequestException,
     );
   });
 
   it('rejects a template without a published version', async () => {
-    await expect(service.create({ templateId: UNPUBLISHED_ID })).rejects.toBeInstanceOf(
+    await expect(service.create({ templateId: UNPUBLISHED_ID }, null)).rejects.toBeInstanceOf(
       ConflictException,
     );
   });
 
   it('returns the template version with a submission', async () => {
-    const { id } = await service.create({ templateId: TEMPLATE_ID });
+    const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
 
     expect((await service.get(id)).templateVersion.snapshot.name).toBe('Intake');
   });
 
   describe('applyChanges', () => {
     it('stores the values and refreshes the display doc', async () => {
-      const { id } = await service.create({ templateId: TEMPLATE_ID });
+      const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
 
       await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
 
@@ -128,8 +146,18 @@ describe('SubmissionsService', () => {
       expect(dataDisplays.name.default).toEqual({ text: 'Ada' });
     });
 
+    it('refreshes updated-at on every stored change', async () => {
+      const { id, createdAt } = await service.create({ templateId: TEMPLATE_ID }, null);
+
+      await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
+
+      const [{ updatedAt, dataDisplays }] = repository.updates;
+      expect(updatedAt.getTime()).toBeGreaterThanOrEqual(createdAt.getTime());
+      expect(dataDisplays.updatedAt.default.date).toBe(updatedAt.getTime());
+    });
+
     it('emits the updated submission once it is stored', async () => {
-      const { id } = await service.create({ templateId: TEMPLATE_ID });
+      const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
 
       await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
       await service.applyChanges(id, { name: { value: 'Stale', clock: 3 } });
@@ -141,7 +169,7 @@ describe('SubmissionsService', () => {
     });
 
     it('skips a key whose clock has not changed', async () => {
-      const { id } = await service.create({ templateId: TEMPLATE_ID });
+      const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
       await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
 
       await service.applyChanges(id, { name: { value: 'Stale', clock: 3 } });
@@ -151,7 +179,7 @@ describe('SubmissionsService', () => {
     });
 
     it('ignores keys that are not widgets of the template', async () => {
-      const { id } = await service.create({ templateId: TEMPLATE_ID });
+      const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
 
       await service.applyChanges(id, { rogue: { value: 'x', clock: 1 } });
 
@@ -159,7 +187,7 @@ describe('SubmissionsService', () => {
     });
 
     it('stores the title whose clock changed', async () => {
-      const { id } = await service.create({ templateId: TEMPLATE_ID });
+      const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
 
       await service.applyChanges(
         id,
@@ -178,7 +206,7 @@ describe('SubmissionsService', () => {
   });
 
   it('removes a submission and throws NotFound for an unknown one', async () => {
-    const { id } = await service.create({ templateId: TEMPLATE_ID });
+    const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
 
     await service.remove(id);
 

@@ -80,12 +80,15 @@ model Submission {
   dataDisplays      Json                   @default("{}") @map("data_displays")
   title             String                 @default("")
   metaClocks        Json                   @default("{}") @map("meta_clocks")
+  createdById       String?                @map("created_by_id") @db.Uuid
+  createdBy         User?                  @relation(fields: [createdById], references: [id], onDelete: SetNull)
   dependencies      SubmissionDependency[] @relation("SubmissionDependencySource")
   dependents        SubmissionDependency[] @relation("SubmissionDependencyTarget")
   createdAt         DateTime               @default(now()) @map("created_at")
   updatedAt         DateTime               @updatedAt @map("updated_at")
 
   @@index([templateVersionId])
+  @@index([createdById])
   @@map("submissions")
 }
 
@@ -136,6 +139,7 @@ model User {
   addresses    UserAddress[]
   roles        UserRole[]
   todos        Todo[]
+  submissions  Submission[]
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 

@@ -52,7 +52,7 @@ export class SubmissionsService {
     return entity;
   }
 
-  async create({ templateId }: CreateSubmissionDto): Promise<SubmissionEntity> {
+  async create({ templateId }: CreateSubmissionDto, createdById: string | null): Promise<SubmissionEntity> {
     const template = await this.repository.findLatestVersionTemplate(templateId);
     if (!template)
       throw new BadRequestException({
@@ -62,11 +62,13 @@ export class SubmissionsService {
     const [version] = template.versions;
     if (!version) throw new ConflictException();
 
+    const createdBy = createdById ? await this.repository.findCreator(createdById) : null;
     const createdAt = new Date();
     return this.repository.create(
       version.id,
+      createdBy?.id ?? null,
       createdAt,
-      buildDisplayDoc(new ApplyChangesContext({ createdAt, templateVersion: version })),
+      buildDisplayDoc(new ApplyChangesContext({ createdAt, updatedAt: createdAt, createdBy, templateVersion: version })),
     );
   }
 
@@ -87,7 +89,7 @@ export class SubmissionsService {
     const metaChanges = new MetaChanges(entity, meta);
     if (changes.isEmpty && metaChanges.isEmpty) return;
 
-    const context = new ApplyChangesContext(entity);
+    const context = new ApplyChangesContext({ ...entity, updatedAt: new Date() });
     this.values.applyValues(context, changes);
     this.meta.applyMeta(context, metaChanges);
     await this.behaviors.applyBehaviors(context, changes);
@@ -102,6 +104,7 @@ export class SubmissionsService {
       dataDisplays: buildDisplayDoc(context),
       title: context.getTitle(),
       metaClocks: context.getMetaClocks(),
+      updatedAt: context.getUpdatedAt(),
     });
     this.events.emit(new SubmissionUpdatedEvent(submission));
   }

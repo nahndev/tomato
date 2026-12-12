@@ -1,5 +1,5 @@
 import type { DisplayBucket } from '@tomato/constants';
-import type { Submission, Template } from '../../generated/prisma/client';
+import type { Submission, Template, User } from '../../generated/prisma/client';
 import type { TemplateVersionEntity } from '../template-versions/template-versions.types';
 
 export type SubmissionDisplayValue = Partial<Record<DisplayBucket, unknown>>;
@@ -32,9 +32,12 @@ export type SubmissionEntity = SubmissionValues & { templateVersion: { templateI
 
 export type SubmissionDetailEntity = SubmissionValues & { templateVersion: TemplateVersionEntity };
 
+export type SubmissionCreator = Pick<User, 'id' | 'name' | 'familyName'>;
+
 export type SubmissionClocksEntity = SubmissionDetailEntity & {
   dataClocks: Record<string, number>;
   metaClocks: Record<string, number>;
+  createdBy: SubmissionCreator | null;
 };
 
 export interface SubmissionValuesUpdate {
@@ -43,6 +46,7 @@ export interface SubmissionValuesUpdate {
   dataDisplays: SubmissionDisplayDoc;
   title: string;
   metaClocks: Record<string, number>;
+  updatedAt: Date;
 }
 
 export interface SubmissionRange {

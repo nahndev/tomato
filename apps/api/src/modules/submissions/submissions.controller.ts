@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiUuidParam } from '../../common';
+import type { SessionUser } from '../auth/auth.types';
+import { CurrentUser } from '../auth/current-user.decorator';
 import { CreateSubmissionDto } from './dto/create-submission.dto';
 import { SubmissionsService } from './submissions.service';
 import type { SubmissionDetailEntity, SubmissionEntity } from './submissions.types';
@@ -29,8 +31,8 @@ export class SubmissionsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a submission from the newest published version of a template' })
-  create(@Body() dto: CreateSubmissionDto): Promise<SubmissionEntity> {
-    return this.submissionsService.create(dto);
+  create(@Body() dto: CreateSubmissionDto, @CurrentUser() user?: SessionUser): Promise<SubmissionEntity> {
+    return this.submissionsService.create(dto, user?.userId ?? null);
   }
 
   @Delete(':id')

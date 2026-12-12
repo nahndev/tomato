@@ -5,6 +5,7 @@ import { ApplyChangesContext } from '../apply-changes-context';
 import { buildDisplayDoc } from './submission-display.mapper';
 
 const CREATED_AT = new Date('2026-10-19T08:00:00.000Z');
+const UPDATED_AT = new Date('2026-10-20T09:00:00.000Z');
 
 function snapshotOf(...widgets: Widget[]): TemplateSnapshot {
   return {
@@ -27,6 +28,7 @@ describe('buildDisplayDoc', () => {
     const doc = buildDisplayDoc(
       new ApplyChangesContext({
         createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
         templateVersion: { snapshot: snapshotOf(widget('name', WidgetType.TEXT), widget('due', WidgetType.DATE)) },
       }),
     );
@@ -39,6 +41,7 @@ describe('buildDisplayDoc', () => {
     const doc = buildDisplayDoc(
       new ApplyChangesContext({
         createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
         templateVersion: { snapshot: snapshotOf(widget('name', WidgetType.TEXT), widget('qty', WidgetType.NUMBER)) },
         data: { name: 'Ada', qty: 42 },
       }),
@@ -56,6 +59,7 @@ describe('buildDisplayDoc', () => {
     const doc = buildDisplayDoc(
       new ApplyChangesContext({
         createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
         templateVersion: { snapshot: snapshotOf(widget('pick', WidgetType.CHECKBOX, { options })) },
         data: { pick: ['b', 'gone', 'a'] },
       }),
@@ -69,6 +73,7 @@ describe('buildDisplayDoc', () => {
     const doc = buildDisplayDoc(
       new ApplyChangesContext({
         createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
         templateVersion: { snapshot: snapshotOf(widget('at', WidgetType.DATETIME)) },
         data: { at: timestamp },
       }),
@@ -83,11 +88,51 @@ describe('buildDisplayDoc', () => {
     const doc = buildDisplayDoc(
       new ApplyChangesContext({
         createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
         templateVersion: { snapshot: snapshotOf(widget('meta', WidgetType.CREATED_AT)) },
         data: { meta: 1 },
       }),
     );
 
     expect(doc.meta.default.date).toBe(CREATED_AT.getTime());
+  });
+
+  it('reads updated-at, template name and submission name from the submission', () => {
+    const doc = buildDisplayDoc(
+      new ApplyChangesContext({
+        createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
+        title: 'Request #1',
+        templateVersion: {
+          snapshot: snapshotOf(
+            widget('updated', WidgetType.UPDATED_AT),
+            widget('template', WidgetType.TEMPLATE),
+            widget('title', WidgetType.SUBMISSION_TITLE),
+          ),
+        },
+      }),
+    );
+
+    expect(doc.updated.default.date).toBe(UPDATED_AT.getTime());
+    expect(doc.template.default).toEqual({ text: 'Intake' });
+    expect(doc.title.default).toEqual({ text: 'Request #1' });
+  });
+
+  it('resolves created-by to the creator, or empty without one', () => {
+    const snapshot = snapshotOf(widget('by', WidgetType.SUBMITTED_BY));
+    const withCreator = buildDisplayDoc(
+      new ApplyChangesContext({
+        createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
+        createdBy: { id: 'user-1', name: 'Ada', familyName: 'Lovelace' },
+        templateVersion: { snapshot },
+      }),
+    );
+    const withoutCreator = buildDisplayDoc(
+      new ApplyChangesContext({ createdAt: CREATED_AT, updatedAt: UPDATED_AT, templateVersion: { snapshot } }),
+    );
+
+    expect(withCreator.by.default).toEqual({ entity: ['user-1'], text: 'Ada Lovelace' });
+    expect(withoutCreator.by.default).toEqual({ entity: [], text: '' });
   });
 });

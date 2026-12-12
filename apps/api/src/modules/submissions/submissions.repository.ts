@@ -4,6 +4,8 @@ import { PrismaService } from '../../common';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   LATEST_TEMPLATE_VERSION_INCLUDE,
+  SUBMISSION_CLOCKS_INCLUDE,
+  SUBMISSION_CREATOR_SELECT,
   SUBMISSION_DETAIL_INCLUDE,
   SUBMISSION_INCLUDE,
   SUBMISSION_OMIT,
@@ -13,6 +15,7 @@ import type {
   LatestVersionTemplate,
   SubmissionDisplayDoc,
   SubmissionClocksEntity,
+  SubmissionCreator,
   SubmissionEntity,
   SubmissionDetailEntity,
   SubmissionFilter,
@@ -71,8 +74,12 @@ export class SubmissionsRepository {
   }
 
   async findWithClocks(id: string): Promise<SubmissionClocksEntity | null> {
-    const entity = await this.prisma.submission.findUnique({ where: { id }, include: SUBMISSION_DETAIL_INCLUDE });
+    const entity = await this.prisma.submission.findUnique({ where: { id }, include: SUBMISSION_CLOCKS_INCLUDE });
     return entity as unknown as SubmissionClocksEntity | null;
+  }
+
+  findCreator(userId: string): Promise<SubmissionCreator | null> {
+    return this.prisma.user.findUnique({ where: { id: userId }, select: SUBMISSION_CREATOR_SELECT });
   }
 
   async findLatestVersionTemplate(templateId: string): Promise<LatestVersionTemplate | null> {
@@ -85,11 +92,18 @@ export class SubmissionsRepository {
 
   async create(
     templateVersionId: string,
+    createdById: string | null,
     createdAt: Date,
     dataDisplays: SubmissionDisplayDoc,
   ): Promise<SubmissionEntity> {
     const entity = await this.prisma.submission.create({
-      data: { templateVersionId, createdAt, dataDisplays: dataDisplays as Prisma.InputJsonValue },
+      data: {
+        templateVersionId,
+        createdById,
+        createdAt,
+        updatedAt: createdAt,
+        dataDisplays: dataDisplays as Prisma.InputJsonValue,
+      },
       include: SUBMISSION_INCLUDE,
       omit: SUBMISSION_OMIT,
     });
@@ -98,7 +112,7 @@ export class SubmissionsRepository {
 
   async updateValues(
     id: string,
-    { data, dataClocks, dataDisplays, title, metaClocks }: SubmissionValuesUpdate,
+    { data, dataClocks, dataDisplays, title, metaClocks, updatedAt }: SubmissionValuesUpdate,
   ): Promise<UpdatedSubmissionEntity> {
     const entity = await this.prisma.submission.update({
       where: { id },
@@ -108,6 +122,7 @@ export class SubmissionsRepository {
         dataDisplays: dataDisplays as Prisma.InputJsonValue,
         title,
         metaClocks: metaClocks as Prisma.InputJsonValue,
+        updatedAt,
       },
       select: UPDATED_SUBMISSION_SELECT,
     });

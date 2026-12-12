@@ -9,7 +9,7 @@ type PropertyMaps = Partial<Record<ValueType, ValueMap>>;
 interface MappingSource {
   raw: unknown;
   widget: Widget;
-  createdAt: Date;
+  context: ApplyChangesContext;
 }
 
 type WidgetMapper = (source: MappingSource) => PropertyMaps;
@@ -57,7 +57,23 @@ const WIDGET_MAPPERS: Partial<Record<WidgetType, WidgetMapper>> = {
   [WidgetType.RADIO]: mapChoice,
   [WidgetType.DATE]: ({ raw }) => ({ [ValueType.DEFAULT]: dateValue(raw, formatDate) }),
   [WidgetType.TIME]: ({ raw }) => ({ [ValueType.DEFAULT]: dateValue(raw, formatTime) }),
-  [WidgetType.CREATED_AT]: ({ createdAt }) => ({ [ValueType.DEFAULT]: dateValue(createdAt.getTime(), formatDate) }),
+  [WidgetType.CREATED_AT]: ({ context }) => ({
+    [ValueType.DEFAULT]: dateValue(context.getCreatedAt().getTime(), formatDate),
+  }),
+  [WidgetType.UPDATED_AT]: ({ context }) => ({
+    [ValueType.DEFAULT]: dateValue(context.getUpdatedAt().getTime(), formatDate),
+  }),
+  [WidgetType.TEMPLATE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getSnapshot().name) }),
+  [WidgetType.SUBMISSION_TITLE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getTitle()) }),
+  [WidgetType.SUBMITTED_BY]: ({ context }) => {
+    const creator = context.getCreatedBy();
+    return {
+      [ValueType.DEFAULT]: {
+        [DisplayBucket.ENTITY]: creator ? [creator.id] : [],
+        [DisplayBucket.TEXT]: creator ? [creator.name, creator.familyName].filter(Boolean).join(' ') : '',
+      },
+    };
+  },
   [WidgetType.DATETIME]: ({ raw }) => ({
     [ValueType.DEFAULT]: dateValue(raw, formatDateTime),
     [ValueType.DATE]: dateValue(raw, formatDate),
@@ -68,11 +84,10 @@ const WIDGET_MAPPERS: Partial<Record<WidgetType, WidgetMapper>> = {
 /** Resolves every widget of the snapshot (not only the ones with data) so the board can render each cell without null checks. */
 export function buildDisplayDoc(context: ApplyChangesContext): SubmissionDisplayDoc {
   const data = context.getData();
-  const createdAt = context.getCreatedAt();
   return Object.fromEntries(
     Object.values(context.getSnapshot().widgets).map((widget) => {
       const mapper = WIDGET_MAPPERS[widget.type] ?? mapText;
-      return [widget.id, mapper({ raw: data[widget.id], widget, createdAt })];
+      return [widget.id, mapper({ raw: data[widget.id], widget, context })];
     }),
   );
 }
