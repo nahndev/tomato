@@ -48,7 +48,7 @@ function createEntity(snapshot: TemplateSnapshot, overrides: Partial<SubmissionC
     id: SUBMISSION_ID,
     data: {},
     dataClocks: {},
-    templateVersion: { snapshot },
+    templateVersion: { snapshot, template: { name: 'Intake' } },
     ...overrides,
   } as unknown as SubmissionClocksEntity;
 }

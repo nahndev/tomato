@@ -1,11 +1,12 @@
 import { BadRequestException } from '@nestjs/common';
 import { ErrorCode, SubmissionDocMetaKey } from '@tomato/constants';
+import type { Template } from '../../generated/prisma/client';
 import type { TemplateSnapshot, TemplateVersionEntity } from '../template-versions/template-versions.types';
 import type { SubmissionClocksEntity, SubmissionCreator } from './submissions.types';
 
 type ApplyChangesSource = Pick<SubmissionClocksEntity, 'createdAt' | 'updatedAt'> &
   Partial<Pick<SubmissionClocksEntity, 'id' | 'data' | 'dataClocks' | 'title' | 'metaClocks' | 'createdBy'>> & {
-    templateVersion: Pick<TemplateVersionEntity, 'snapshot'>;
+    templateVersion: Pick<TemplateVersionEntity, 'snapshot'> & { template: Pick<Template, 'name'> };
   };
 
 export class ApplyChangesContext {
@@ -18,6 +19,7 @@ export class ApplyChangesContext {
   private readonly updatedAt: Date;
   private readonly createdBy: SubmissionCreator | null;
   private readonly snapshot: TemplateSnapshot;
+  private readonly templateName: string;
 
   constructor(entity: ApplyChangesSource) {
     this.id = entity.id;
@@ -29,6 +31,7 @@ export class ApplyChangesContext {
     this.updatedAt = entity.updatedAt;
     this.createdBy = entity.createdBy ?? null;
     this.snapshot = entity.templateVersion.snapshot;
+    this.templateName = entity.templateVersion.template.name;
   }
 
   getId(): string {
@@ -86,5 +89,9 @@ export class ApplyChangesContext {
 
   getSnapshot(): TemplateSnapshot {
     return this.snapshot;
+  }
+
+  getTemplateName(): string {
+    return this.templateName;
   }
 }

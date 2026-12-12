@@ -4,7 +4,7 @@ export const SUBMISSION_INCLUDE = { templateVersion: { select: { templateId: tru
 export const SUBMISSION_DETAIL_INCLUDE = { templateVersion: true } satisfies Prisma.SubmissionInclude;
 export const SUBMISSION_CREATOR_SELECT = { id: true, name: true, familyName: true } satisfies Prisma.UserSelect;
 export const SUBMISSION_CLOCKS_INCLUDE = {
-  ...SUBMISSION_DETAIL_INCLUDE,
+  templateVersion: { include: { template: { select: { name: true } } } },
   createdBy: { select: SUBMISSION_CREATOR_SELECT },
 } satisfies Prisma.SubmissionInclude;
 export const SUBMISSION_OMIT = { dataClocks: true, metaClocks: true } satisfies Prisma.SubmissionOmit;

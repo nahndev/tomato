@@ -34,7 +34,8 @@ export type SubmissionDetailEntity = SubmissionValues & { templateVersion: Templ
 
 export type SubmissionCreator = Pick<User, 'id' | 'name' | 'familyName'>;
 
-export type SubmissionClocksEntity = SubmissionDetailEntity & {
+export type SubmissionClocksEntity = Omit<SubmissionDetailEntity, 'templateVersion'> & {
+  templateVersion: TemplateVersionEntity & { template: Pick<Template, 'name'> };
   dataClocks: Record<string, number>;
   metaClocks: Record<string, number>;
   createdBy: SubmissionCreator | null;

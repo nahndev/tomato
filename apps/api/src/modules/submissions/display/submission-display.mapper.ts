@@ -63,7 +63,7 @@ const WIDGET_MAPPERS: Partial<Record<WidgetType, WidgetMapper>> = {
   [WidgetType.UPDATED_AT]: ({ context }) => ({
     [ValueType.DEFAULT]: dateValue(context.getUpdatedAt().getTime(), formatDate),
   }),
-  [WidgetType.TEMPLATE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getSnapshot().name) }),
+  [WidgetType.TEMPLATE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getTemplateName()) }),
   [WidgetType.SUBMISSION_TITLE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getTitle()) }),
   [WidgetType.SUBMITTED_BY]: ({ context }) => {
     const creator = context.getCreatedBy();

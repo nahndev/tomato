@@ -6,6 +6,7 @@ import { buildDisplayDoc } from './submission-display.mapper';
 
 const CREATED_AT = new Date('2026-10-19T08:00:00.000Z');
 const UPDATED_AT = new Date('2026-10-20T09:00:00.000Z');
+const TEMPLATE = { name: 'Intake form' };
 
 function snapshotOf(...widgets: Widget[]): TemplateSnapshot {
   return {
@@ -29,7 +30,7 @@ describe('buildDisplayDoc', () => {
       new ApplyChangesContext({
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        templateVersion: { snapshot: snapshotOf(widget('name', WidgetType.TEXT), widget('due', WidgetType.DATE)) },
+        templateVersion: { snapshot: snapshotOf(widget('name', WidgetType.TEXT), widget('due', WidgetType.DATE)), template: TEMPLATE },
       }),
     );
 
@@ -42,7 +43,7 @@ describe('buildDisplayDoc', () => {
       new ApplyChangesContext({
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        templateVersion: { snapshot: snapshotOf(widget('name', WidgetType.TEXT), widget('qty', WidgetType.NUMBER)) },
+        templateVersion: { snapshot: snapshotOf(widget('name', WidgetType.TEXT), widget('qty', WidgetType.NUMBER)), template: TEMPLATE },
         data: { name: 'Ada', qty: 42 },
       }),
     );
@@ -60,7 +61,7 @@ describe('buildDisplayDoc', () => {
       new ApplyChangesContext({
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        templateVersion: { snapshot: snapshotOf(widget('pick', WidgetType.CHECKBOX, { options })) },
+        templateVersion: { snapshot: snapshotOf(widget('pick', WidgetType.CHECKBOX, { options })), template: TEMPLATE },
         data: { pick: ['b', 'gone', 'a'] },
       }),
     );
@@ -74,7 +75,7 @@ describe('buildDisplayDoc', () => {
       new ApplyChangesContext({
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        templateVersion: { snapshot: snapshotOf(widget('at', WidgetType.DATETIME)) },
+        templateVersion: { snapshot: snapshotOf(widget('at', WidgetType.DATETIME)), template: TEMPLATE },
         data: { at: timestamp },
       }),
     );
@@ -89,7 +90,7 @@ describe('buildDisplayDoc', () => {
       new ApplyChangesContext({
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        templateVersion: { snapshot: snapshotOf(widget('meta', WidgetType.CREATED_AT)) },
+        templateVersion: { snapshot: snapshotOf(widget('meta', WidgetType.CREATED_AT)), template: TEMPLATE },
         data: { meta: 1 },
       }),
     );
@@ -109,12 +110,13 @@ describe('buildDisplayDoc', () => {
             widget('template', WidgetType.TEMPLATE),
             widget('title', WidgetType.SUBMISSION_TITLE),
           ),
+          template: TEMPLATE,
         },
       }),
     );
 
     expect(doc.updated.default.date).toBe(UPDATED_AT.getTime());
-    expect(doc.template.default).toEqual({ text: 'Intake' });
+    expect(doc.template.default).toEqual({ text: 'Intake form' });
     expect(doc.title.default).toEqual({ text: 'Request #1' });
   });
 
@@ -125,11 +127,11 @@ describe('buildDisplayDoc', () => {
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
         createdBy: { id: 'user-1', name: 'Ada', familyName: 'Lovelace' },
-        templateVersion: { snapshot },
+        templateVersion: { snapshot, template: TEMPLATE },
       }),
     );
     const withoutCreator = buildDisplayDoc(
-      new ApplyChangesContext({ createdAt: CREATED_AT, updatedAt: UPDATED_AT, templateVersion: { snapshot } }),
+      new ApplyChangesContext({ createdAt: CREATED_AT, updatedAt: UPDATED_AT, templateVersion: { snapshot, template: TEMPLATE } }),
     );
 
     expect(withCreator.by.default).toEqual({ entity: ['user-1'], text: 'Ada Lovelace' });

@@ -68,7 +68,9 @@ export class SubmissionsService {
       version.id,
       createdBy?.id ?? null,
       createdAt,
-      buildDisplayDoc(new ApplyChangesContext({ createdAt, updatedAt: createdAt, createdBy, templateVersion: version })),
+      buildDisplayDoc(
+        new ApplyChangesContext({ createdAt, updatedAt: createdAt, createdBy, templateVersion: { ...version, template } }),
+      ),
     );
   }
 

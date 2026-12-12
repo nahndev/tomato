@@ -16,6 +16,7 @@ const TEMPLATE_ID = '7d1e9a52-0c3b-4f48-8a6e-2b5c9d4e1f70';
 const UNPUBLISHED_ID = 'c2b6d8f0-3e4a-4c1b-9d7e-5a8f1b2c3d4e';
 const VERSION_ID = '9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b';
 const MISSING_ID = 'a4c8e6b0-91d2-4a3f-b5e7-6f0d1c2b3a49';
+const TEMPLATE = { name: 'Intake form' };
 
 const CREATOR = { id: '3f2a1b0c-9d8e-4f7a-b6c5-d4e3f2a1b0c9', name: 'Ada', familyName: null };
 
@@ -25,6 +26,7 @@ const SNAPSHOT: TemplateSnapshot = {
     name: { id: 'name', type: WidgetType.TEXT, label: 'Name' },
     by: { id: 'by', type: WidgetType.SUBMITTED_BY, label: 'Created By' },
     updatedAt: { id: 'updatedAt', type: WidgetType.UPDATED_AT, label: 'Updated At' },
+    template: { id: 'template', type: WidgetType.TEMPLATE, label: 'Template Name' },
   },
   layouts: {},
   widgetToSession: {},
@@ -49,7 +51,7 @@ class FakeRepository {
   async findLatestVersionTemplate(templateId: string) {
     if (templateId === UNPUBLISHED_ID) return { versions: [] };
     if (templateId !== TEMPLATE_ID) return null;
-    return { versions: [{ id: VERSION_ID, snapshot: SNAPSHOT }] };
+    return { ...TEMPLATE, versions: [{ id: VERSION_ID, snapshot: SNAPSHOT }] };
   }
   async findCreator(userId: string) {
     return userId === CREATOR.id ? CREATOR : null;
@@ -67,7 +69,7 @@ class FakeRepository {
       metaClocks: {},
       createdAt,
       updatedAt: createdAt,
-      templateVersion: { id: templateVersionId, templateId: TEMPLATE_ID, version: '1.0.0', snapshot: SNAPSHOT, createdAt },
+      templateVersion: { id: templateVersionId, templateId: TEMPLATE_ID, version: '1.0.0', snapshot: SNAPSHOT, createdAt, template: TEMPLATE },
     } as unknown as SubmissionClocksEntity;
     this.store.set(entity.id, entity);
     return entity;
@@ -115,6 +117,15 @@ describe('SubmissionsService', () => {
 
     expect(submission.createdById).toBe(CREATOR.id);
     expect(submission.dataDisplays.by.default).toEqual({ entity: [CREATOR.id], text: 'Ada' });
+  });
+
+  it('maps the template name from the template, not from the snapshot', async () => {
+    const { id, dataDisplays } = await service.create({ templateId: TEMPLATE_ID }, null);
+    expect(dataDisplays.template.default).toEqual({ text: 'Intake form' });
+
+    await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
+
+    expect(repository.updates[0].dataDisplays.template.default).toEqual({ text: 'Intake form' });
   });
 
   it('rejects an unknown template', async () => {
