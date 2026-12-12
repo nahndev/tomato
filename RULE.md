@@ -81,6 +81,7 @@
 
 - MUST using `shadcn/ui`
 - MUST using `pnpm dlx shadcn@latest add`
+- MUST NOT make the text of one cell (e.g. a title column) the link that opens a table row; the whole row opens it (`DataTable` `renderRowLink`)
 
 ## Branch & Commit
 
