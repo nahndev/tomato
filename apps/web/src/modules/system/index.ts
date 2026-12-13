@@ -4,6 +4,7 @@ export * from './components/page-action-portal';
 export * from './components/page-layout';
 export * from './components/page-navigation';
 export * from './components/page-sidebar';
+export * from './components/search-bar';
 export * from './components/sidebar-nav';
 export * from './hooks/use-search-value';
 export * from './system.constants';
