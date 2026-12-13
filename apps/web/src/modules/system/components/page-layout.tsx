@@ -14,6 +14,7 @@ interface PageLayoutProps {
   title: string;
   description: string;
   search?: boolean;
+  navigation?: ReactNode;
   children?: ReactNode;
 }
 
@@ -21,6 +22,7 @@ export function PageLayout({
   title,
   description,
   search,
+  navigation,
   children,
 }: PageLayoutProps) {
   const iconButtonClass = buttonVariants({ variant: "ghost", size: "icon" });
@@ -58,6 +60,7 @@ export function PageLayout({
             <AccountMenu isIconOnly className={iconButtonClass} />
           </div>
         </header>
+        {navigation}
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
       </div>
     </PageLayoutStore.Provider>

@@ -1,4 +1,4 @@
 export { DepartmentFastMenu } from "./components/department-fast-menu";
 export { DepartmentHeader } from "./components/department-header";
-export { DepartmentSidebar } from "./components/department-sidebar";
+export { DepartmentNavigation } from "./components/department-navigation";
 export { DEPARTMENT_SECTIONS } from "./department-workspace.constants";

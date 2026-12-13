@@ -1,7 +1,7 @@
 "use client";
 
 import { parseAsString, useQueryState } from "nuqs";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useSession } from "@/modules/auth";
 import { PageLayout } from "@/modules/system";
 import { useAllUsers } from "@/modules/user";
@@ -27,7 +27,7 @@ function getOpenDeadlines(todos: Todo[]): Date[] {
 }
 
 // Sidebar: the board of every user of the department, then one item per user (the current user first, when a member).
-export function TodoPage({ departmentId }: { departmentId: string }) {
+export function TodoPage({ departmentId, navigation }: { departmentId: string; navigation?: ReactNode }) {
   const today = startOfDay(useNow());
   const { user: currentUser } = useSession();
   const { users, isLoading: isLoadingUsers, hasError: hasUsersError } = useAllUsers(departmentId);
@@ -73,7 +73,7 @@ export function TodoPage({ departmentId }: { departmentId: string }) {
   const selectedTodos = selectedUser ? (todosByOwner.get(selectedUser.id) ?? []) : [];
 
   return (
-    <PageLayout title="Today" description={description}>
+    <PageLayout title="Today" description={description} navigation={navigation}>
       <div className="flex w-full flex-1 flex-col gap-8 p-4 md:flex-row">
         <TodoSidebar departmentId={departmentId} users={members} summaries={summaries} selected={selectedUser?.id ?? TODO_EVERYONE_ITEM} onSelect={setSelected} />
         <div className="flex w-full min-w-0 flex-1 flex-col gap-8">
