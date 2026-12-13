@@ -19,6 +19,7 @@ import { PaginationQueryDto } from '../../common';
 import { CreateTemplateDto } from './dto/create-template.dto';
 import { UpdateTemplateDto } from './dto/update-template.dto';
 import { TemplatesService } from './templates.service';
+import type { TemplateListEntity } from './templates.types';
 
 @ApiTags('templates')
 @Controller('templates')
@@ -27,7 +28,7 @@ export class TemplatesController {
 
   @Get()
   @ApiOperation({ summary: 'List templates' })
-  list(@Query() query: PaginationQueryDto): Promise<PaginatedResponse<Template>> {
+  list(@Query() query: PaginationQueryDto): Promise<PaginatedResponse<TemplateListEntity>> {
     return this.templatesService.list(query);
   }
 

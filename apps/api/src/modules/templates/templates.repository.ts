@@ -3,6 +3,8 @@ import { PrismaErrorCode, PrismaService, isPrismaError } from '../../common';
 import type { CreateTemplateDto } from './dto/create-template.dto';
 import type { UpdateTemplateDto } from './dto/update-template.dto';
 import type { Template as TemplateModel } from '../../generated/prisma/client';
+import { TEMPLATE_LIST_INCLUDE } from './templates.constants';
+import type { TemplateListEntity } from './templates.types';
 
 function isRecordNotFound(error: unknown): boolean {
   return isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND);
@@ -12,9 +14,9 @@ function isRecordNotFound(error: unknown): boolean {
 export class TemplatesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findMany(skip: number, take: number): Promise<{ items: TemplateModel[]; total: number }> {
+  async findMany(skip: number, take: number): Promise<{ items: TemplateListEntity[]; total: number }> {
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.template.findMany({ orderBy: { createdAt: 'desc' }, skip, take }),
+      this.prisma.template.findMany({ orderBy: { createdAt: 'desc' }, skip, take, include: TEMPLATE_LIST_INCLUDE }),
       this.prisma.template.count(),
     ]);
     return { items, total };

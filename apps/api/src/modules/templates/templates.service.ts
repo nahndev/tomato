@@ -6,6 +6,7 @@ import type { CreateTemplateDto } from './dto/create-template.dto';
 import type { UpdateTemplateDto } from './dto/update-template.dto';
 import { TemplateCategoriesService } from '../template-categories/template-categories.service';
 import { TemplatesRepository } from './templates.repository';
+import type { TemplateListEntity } from './templates.types';
 
 @Injectable()
 export class TemplatesService {
@@ -14,7 +15,7 @@ export class TemplatesService {
     private readonly templateCategoriesService: TemplateCategoriesService,
   ) {}
 
-  async list({ page, pageSize }: PaginationQueryDto): Promise<PaginatedResponse<Template>> {
+  async list({ page, pageSize }: PaginationQueryDto): Promise<PaginatedResponse<TemplateListEntity>> {
     const { items, total } = await this.templatesRepository.findMany((page - 1) * pageSize, pageSize);
     return { items, total, page, pageSize };
   }
