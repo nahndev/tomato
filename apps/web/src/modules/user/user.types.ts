@@ -10,6 +10,17 @@ export interface UserRole {
   role: { name: string; color: string };
 }
 
+export interface UserSettingPin {
+  icon: string;
+  label: string;
+  link: string;
+  idx: string;
+}
+
+export interface UserSetting {
+  pins?: UserSettingPin[];
+}
+
 export interface User {
   id: string;
   departmentId: string;
@@ -19,6 +30,7 @@ export interface User {
   email: string;
   tel: string | null;
   avatarFileId: string | null;
+  setting: UserSetting;
   addresses: UserAddress[];
   roles: UserRole[];
   createdAt: string;

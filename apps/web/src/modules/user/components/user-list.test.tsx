@@ -25,6 +25,7 @@ const USER: User = {
   email: "ann@example.com",
   tel: "+84 123 456",
   avatarFileId: null,
+  setting: {},
   addresses: [],
   roles: [
     { roleId: MANAGER.id, role: MANAGER },

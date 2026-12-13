@@ -9,6 +9,8 @@ import {
   type SystemNavGroup,
 } from "../system.constants";
 import { SidebarNav } from "./sidebar-nav";
+import { SidebarPinStore } from "./sidebar-pin-store";
+import { SidebarPins } from "./sidebar-pins";
 
 interface AppSidebarProps {
   items?: readonly SystemNavGroup[];
@@ -32,10 +34,13 @@ export function AppSidebar({
       </Link>
       <div className="h-4 shrink-0"></div>
       <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
-        <div className="flex flex-col gap-4 px-4">
-          <SidebarNav items={items} />
-          {children}
-        </div>
+        <SidebarPinStore.Provider isPinnable>
+          <div className="flex flex-col gap-4 px-4">
+            <SidebarPins />
+            <SidebarNav items={items} />
+            {children}
+          </div>
+        </SidebarPinStore.Provider>
       </ScrollArea>
     </aside>
   );

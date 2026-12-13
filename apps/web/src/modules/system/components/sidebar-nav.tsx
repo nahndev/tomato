@@ -3,8 +3,10 @@
 import { cn, Typography } from "@tomato/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { SystemNavGroup } from "../system.constants";
+import { NAV_ICONS, PIN_LABEL_SEPARATOR, type SystemNavGroup } from "../system.constants";
 import { getSidebarItemClass } from "../system.utils";
+import { SidebarPinButton } from "./sidebar-pin-button";
+import { SidebarPinStore } from "./sidebar-pin-store";
 
 interface SidebarNavProps {
   items: readonly SystemNavGroup[];
@@ -21,6 +23,8 @@ export function SidebarNav({ items, basePath = "" }: SidebarNavProps) {
 
 function SidebarNavItems({ items, basePath }: Required<SidebarNavProps>) {
   const pathname = usePathname();
+  const isPinnable = SidebarPinStore.useSelector((state) => state.isPinnable);
+  const labelPrefix = SidebarPinStore.useSelector((state) => state.labelPrefix);
 
   return items.map(({ label: groupLabel, href: groupPath, children }) => (
     <div key={groupLabel} className="flex flex-col gap-2 pl-2">
@@ -36,10 +40,11 @@ function SidebarNavItems({ items, basePath }: Required<SidebarNavProps>) {
         <Typography className="truncate px-2 text-xs font-medium text-muted-foreground">{groupLabel}</Typography>
       )}
       <div className="flex flex-col gap-2 pl-2">
-        {children.map(({ label, href: path, icon: Icon }) => {
+        {children.map(({ label, href: path, icon }) => {
           const href = `${basePath}${path}`;
           const isActive = pathname === href || pathname.startsWith(`${href}/`);
-          return (
+          const Icon = NAV_ICONS[icon];
+          const link = (
             <Link
               key={href}
               href={href}
@@ -50,6 +55,17 @@ function SidebarNavItems({ items, basePath }: Required<SidebarNavProps>) {
               <Icon className="size-5 shrink-0" strokeWidth={1.75} />
               <Typography className="truncate text-sm">{label}</Typography>
             </Link>
+          );
+          if (!isPinnable) return link;
+
+          return (
+            <div key={href} className="group/nav-item relative">
+              {link}
+              <SidebarPinButton
+                pin={{ icon, label: labelPrefix ? `${labelPrefix}${PIN_LABEL_SEPARATOR}${label}` : label, link: href }}
+                className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 group-hover/nav-item:opacity-100 focus-visible:opacity-100"
+              />
+            </div>
           );
         })}
       </div>

@@ -1,17 +1,16 @@
-import type { SystemNavGroup } from "@/modules/system";
+import { NavIcon, type SystemNavGroup } from "@/modules/system";
 import { ValueType, WidgetType } from "@tomato/constants";
-import { BookIcon, CalendarDaysIcon, TableIcon } from "lucide-react";
 
 export const BOARD_SETTING_SECTIONS: readonly SystemNavGroup[] = [
   {
     label: "Settings",
-    children: [{ label: "Templates", href: "/templates", icon: BookIcon }],
+    children: [{ label: "Templates", href: "/templates", icon: NavIcon.BOOK }],
   },
   {
     label: "Views",
     children: [
-      { label: "Table view", href: "/table", icon: TableIcon },
-      { label: "Agenda view", href: "/agenda", icon: CalendarDaysIcon },
+      { label: "Table view", href: "/table", icon: NavIcon.TABLE },
+      { label: "Agenda view", href: "/agenda", icon: NavIcon.CALENDAR_DAYS },
     ],
   },
 ];

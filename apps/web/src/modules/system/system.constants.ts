@@ -1,10 +1,54 @@
 import type { LucideIcon } from "lucide-react";
-import { Book, MapIcon, SettingsIcon, SquareKanbanIcon } from "lucide-react";
+import {
+  BookIcon,
+  Building2Icon,
+  CalendarDaysIcon,
+  FileTextIcon,
+  KeyRoundIcon,
+  ListTodoIcon,
+  MapIcon,
+  SettingsIcon,
+  ShieldIcon,
+  SquareKanbanIcon,
+  TableIcon,
+  UsersIcon,
+} from "lucide-react";
+
+export const NavIcon = {
+  BOOK: "book",
+  BUILDING: "building-2",
+  CALENDAR_DAYS: "calendar-days",
+  FILE_TEXT: "file-text",
+  KEY_ROUND: "key-round",
+  LIST_TODO: "list-todo",
+  MAP: "map",
+  SETTINGS: "settings",
+  SHIELD: "shield",
+  SQUARE_KANBAN: "square-kanban",
+  TABLE: "table",
+  USERS: "users",
+} as const;
+export type NavIcon = (typeof NavIcon)[keyof typeof NavIcon];
+
+export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
+  [NavIcon.BOOK]: BookIcon,
+  [NavIcon.BUILDING]: Building2Icon,
+  [NavIcon.CALENDAR_DAYS]: CalendarDaysIcon,
+  [NavIcon.FILE_TEXT]: FileTextIcon,
+  [NavIcon.KEY_ROUND]: KeyRoundIcon,
+  [NavIcon.LIST_TODO]: ListTodoIcon,
+  [NavIcon.MAP]: MapIcon,
+  [NavIcon.SETTINGS]: SettingsIcon,
+  [NavIcon.SHIELD]: ShieldIcon,
+  [NavIcon.SQUARE_KANBAN]: SquareKanbanIcon,
+  [NavIcon.TABLE]: TableIcon,
+  [NavIcon.USERS]: UsersIcon,
+};
 
 export interface SystemNavLink {
   label: string;
   href: string;
-  icon: LucideIcon;
+  icon: NavIcon;
 }
 
 export interface SystemNavGroup {
@@ -19,17 +63,19 @@ export const SYSTEM_NAV_ITEMS: readonly SystemNavGroup[] = [
   {
     label: "Forms",
     children: [
-      { label: "Boards", href: "/system/boards", icon: SquareKanbanIcon },
-      { label: "Templates", href: "/system/templates", icon: Book },
+      { label: "Boards", href: "/system/boards", icon: NavIcon.SQUARE_KANBAN },
+      { label: "Templates", href: "/system/templates", icon: NavIcon.BOOK },
     ],
   },
   {
     label: "Management",
     children: [
-      { label: "Maps", href: "/system/maps", icon: MapIcon },
-      { label: "Settings", href: "/system/settings", icon: SettingsIcon },
+      { label: "Maps", href: "/system/maps", icon: NavIcon.MAP },
+      { label: "Settings", href: "/system/settings", icon: NavIcon.SETTINGS },
     ],
   },
 ];
 
 export const PAGE_ACTIONS_ID = "page-actions";
+export const PIN_DRAG_THRESHOLD = 5;
+export const PIN_LABEL_SEPARATOR = " > ";

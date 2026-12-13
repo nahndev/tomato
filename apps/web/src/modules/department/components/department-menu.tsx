@@ -1,8 +1,8 @@
 "use client";
 
-import { SidebarNav } from "@/modules/system";
+import { NavIcon, SidebarNav } from "@/modules/system";
 import { Button, Typography } from "@tomato/ui";
-import { Building2Icon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { getDepartmentHref } from "../department.utils";
 import { useDepartmentMenu } from "../hooks/use-department-menu";
 import { DepartmentFormDialog } from "./department-form-dialog";
@@ -20,7 +20,7 @@ export function DepartmentMenu() {
             children: departments.map(({ id, name }) => ({
               label: name,
               href: getDepartmentHref(id),
-              icon: Building2Icon,
+              icon: NavIcon.BUILDING,
             })),
           },
         ]}
