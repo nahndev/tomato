@@ -5,6 +5,7 @@ import { DataState, toast, Typography } from "@tomato/ui";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { getSubmissionPath } from "@/modules/submission-dependency";
+import { PageActionPortal } from "@/modules/system";
 import { useBoardSubmissions } from "../../hooks/use-board-submissions";
 import { BoardAgendaView } from "../views/board-agenda-view";
 import { BoardTableView } from "../views/board-table-view";
@@ -25,6 +26,8 @@ export function BoardSubmissions({ board, views, view }: BoardSubmissionsProps) 
   const [weekStart, setWeekStart] = useState(() => getWeekStart(new Date()));
   const range = view === BoardView.AGENDA ? getWeekRange(weekStart) : undefined;
   const { submissions, isLoading, hasError, add, remove } = useBoardSubmissions(board, view, range);
+  const isTemplateMissing = board.templates.length === 0;
+  const isViewToggleShown = view !== undefined && views.length > 1;
 
   async function handleCreate(templateId: string) {
     const submission = await add(templateId);
@@ -45,17 +48,23 @@ export function BoardSubmissions({ board, views, view }: BoardSubmissionsProps) 
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <Typography as="p" className="text-sm text-muted-foreground">
-          {board.templates.length === 0
-            ? "Link a template in the board settings to create submissions."
-            : `${submissions.length} submission${submissions.length === 1 ? "" : "s"}`}
-        </Typography>
-        <div className="flex items-center gap-2">
-          {view && views.length > 1 && <BoardViewToggle value={view} views={views} onChange={handleViewChange} />}
-          <NewSubmissionButton templates={board.templates} onCreate={handleCreate} />
+      <PageActionPortal>
+        <NewSubmissionButton templates={board.templates} onCreate={handleCreate} />
+      </PageActionPortal>
+      {(isTemplateMissing || isViewToggleShown) && (
+        <div className="flex items-center justify-between gap-4">
+          {isTemplateMissing && (
+            <Typography as="p" className="text-sm text-muted-foreground">
+              Link a template in the board settings to create submissions.
+            </Typography>
+          )}
+          {isViewToggleShown && (
+            <div className="ml-auto flex items-center gap-2">
+              <BoardViewToggle value={view} views={views} onChange={handleViewChange} />
+            </div>
+          )}
         </div>
-      </div>
+      )}
       <DataState
         isLoading={isLoading}
         hasError={hasError}
