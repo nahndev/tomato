@@ -1,6 +1,14 @@
 import type { ColumnSize } from "./board.types";
 
 export const BOARD_LIST_PAGE_SIZE = 100;
+
+export const BoardListColumn = {
+  NAME: "name",
+  TEMPLATES: "templates",
+  UPDATED: "updated",
+} as const;
+export type BoardListColumn = (typeof BoardListColumn)[keyof typeof BoardListColumn];
+
 export const SUBMISSION_LIST_PAGE_SIZE = 100;
 
 export const DEFAULT_COLUMN_SIZE: ColumnSize = { width: 300 };

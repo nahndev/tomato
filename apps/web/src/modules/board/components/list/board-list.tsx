@@ -5,8 +5,8 @@ import { DataState, toast } from "@tomato/ui";
 import { useRouter } from "next/navigation";
 import type { CreateBoardInput } from "../../board.schemas";
 import { useBoards } from "../../hooks/use-boards";
-import { BoardCard } from "./board-card";
 import { BoardCreateForm } from "./board-create-form";
+import { BoardListTable } from "./board-list-table";
 
 export function BoardList() {
   const router = useRouter();
@@ -42,11 +42,7 @@ export function BoardList() {
         emptyMessage={boards.length === 0 ? "No boards yet." : "No board matches."}
         loadingClassName="flex-1 py-0"
       >
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4">
-          {visibleBoards.map((board) => (
-            <BoardCard key={board.id} board={board} onDelete={handleDelete} />
-          ))}
-        </div>
+        <BoardListTable boards={visibleBoards} onDelete={handleDelete} />
       </DataState>
     </div>
   );
