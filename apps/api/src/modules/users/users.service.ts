@@ -8,7 +8,7 @@ import type { ListAllUsersQueryDto } from './dto/list-all-users-query.dto';
 import type { ListUsersQueryDto } from './dto/list-users-query.dto';
 import type { UpdateUserDto } from './dto/update-user.dto';
 import { UsersRepository } from './users.repository';
-import type { UserWithRelations } from './users.types';
+import type { UserSetting, UserWithRelations } from './users.types';
 
 @Injectable()
 export class UsersService {
@@ -65,6 +65,12 @@ export class UsersService {
       })),
       roleIds: dto.roleIds,
     });
+    if (!entity) throw new NotFoundException();
+    return entity;
+  }
+
+  async saveSetting(departmentId: string, id: string, setting: UserSetting): Promise<UserWithRelations> {
+    const entity = await this.repository.update(departmentId, id, { setting });
     if (!entity) throw new NotFoundException();
     return entity;
   }

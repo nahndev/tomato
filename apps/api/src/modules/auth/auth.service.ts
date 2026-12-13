@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
-import type { UserWithRelations } from '../users/users.types';
+import type { UserSetting, UserWithRelations } from '../users/users.types';
 import type { SessionPayload, SessionUser } from './auth.types';
 
 @Injectable()
@@ -19,5 +19,9 @@ export class AuthService {
 
   me({ userId, departmentId }: SessionUser): Promise<UserWithRelations> {
     return this.usersService.get(departmentId, userId);
+  }
+
+  saveSetting({ userId, departmentId }: SessionUser, setting: UserSetting): Promise<UserWithRelations> {
+    return this.usersService.saveSetting(departmentId, userId, setting);
   }
 }

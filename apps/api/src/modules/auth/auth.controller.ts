@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SESSION_COOKIE } from '@tomato/constants';
 import type { CookieOptions, Response } from 'express';
+import { UserSettingDto } from '../users/dto/user-setting.dto';
 import type { UserWithRelations } from '../users/users.types';
 import { SESSION_MAX_AGE_MS } from './auth.constants';
 import { AuthService } from './auth.service';
@@ -39,5 +40,11 @@ export class AuthController {
   @ApiOperation({ summary: 'The connected user' })
   me(@CurrentUser() session: SessionUser): Promise<UserWithRelations> {
     return this.authService.me(session);
+  }
+
+  @Put('me/setting')
+  @ApiOperation({ summary: 'Save the setting of the connected user' })
+  saveSetting(@CurrentUser() session: SessionUser, @Body() dto: UserSettingDto): Promise<UserWithRelations> {
+    return this.authService.saveSetting(session, dto);
   }
 }

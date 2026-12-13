@@ -10,6 +10,7 @@ export interface UserUpdateData {
   email?: string;
   tel?: string | null;
   avatarFileId?: string;
+  setting?: UserSetting;
   addresses?: Pick<UserAddress, 'street' | 'city' | 'postalCode' | 'country'>[];
   roleIds?: string[];
 }
@@ -17,4 +18,15 @@ export interface UserUpdateData {
 export interface UserListFilter {
   departmentId?: string;
   roleId?: string;
+}
+
+export interface UserSettingPin {
+  icon: string;
+  label: string;
+  link: string;
+  idx: string;
+}
+
+export interface UserSetting {
+  pins: UserSettingPin[];
 }

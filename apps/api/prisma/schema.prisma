@@ -136,6 +136,8 @@ model User {
   email        String        @unique
   tel          String?
   avatarFileId String?       @map("avatar_file_id") @db.Uuid
+  /// `UserSetting` (`users.types.ts`).
+  setting      Json          @default("{}")
   addresses    UserAddress[]
   roles        UserRole[]
   todos        Todo[]

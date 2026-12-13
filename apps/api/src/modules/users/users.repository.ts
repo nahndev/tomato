@@ -52,7 +52,7 @@ export class UsersRepository {
   async update(
     departmentId: string,
     id: string,
-    { addresses, roleIds, ...fields }: UserUpdateData,
+    { addresses, roleIds, setting, ...fields }: UserUpdateData,
   ): Promise<UserWithRelations | null> {
     try {
       return await this.prisma.user.update({
@@ -60,6 +60,9 @@ export class UsersRepository {
         include: USER_INCLUDE,
         data: {
           ...fields,
+          setting: setting && {
+            pins: setting.pins.map(({ icon, label, link, idx }) => ({ icon, label, link, idx })),
+          },
           addresses: addresses && {
             deleteMany: {},
             create: addresses.map((address, position) => ({ ...address, position })),

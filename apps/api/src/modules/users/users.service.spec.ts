@@ -28,6 +28,7 @@ function makeEntity(id: string, departmentId: string, name: string, email: strin
     email,
     tel: null,
     avatarFileId: null,
+    setting: {},
     addresses: [],
     roles: [],
     createdAt: now,
@@ -166,6 +167,15 @@ describe('UsersService', () => {
       email: 'ann@example.com',
     });
     await expect(service.update(DEPARTMENT_ID, MISSING_ID, { name: 'Anna' })).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  it('saves the setting of a user and throws for an unknown id', async () => {
+    const created = await service.create(DEPARTMENT_ID, { name: 'Ann', email: 'ann@example.com' });
+    const setting = { pins: [{ icon: 'square-kanban', label: 'Leads', link: '/system/boards/1/submissions', idx: 'a0' }] };
+    await expect(service.saveSetting(DEPARTMENT_ID, created.id, setting)).resolves.toMatchObject({ setting });
+    await expect(service.saveSetting(OTHER_DEPARTMENT_ID, created.id, setting)).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
