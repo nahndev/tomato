@@ -1,10 +1,12 @@
 "use client";
 
-import type { Board, BoardTemplate, UpdateBoardInput } from "@/modules/board";
-import { Badge, Button, toast, Typography } from "@tomato/ui";
-import { XIcon } from "lucide-react";
-import { useState } from "react";
-import { AddTemplate } from "./add-template";
+import type { Board, UpdateBoardInput } from "@/modules/board";
+import { useTemplates } from "@/modules/template";
+import { Button, toast, Typography } from "@tomato/ui";
+import { useMemo, useState } from "react";
+import type { TemplateOption } from "../../board-editor.types";
+import { ViewSettingSection } from "../view-setting-section";
+import { TemplatePicker } from "./template-picker";
 
 interface TemplateSettingProps {
   board: Board;
@@ -13,15 +15,42 @@ interface TemplateSettingProps {
 }
 
 export function TemplateSetting({ board, onSave, isSaving }: TemplateSettingProps) {
-  const [templates, setTemplates] = useState<BoardTemplate[]>(board.templates);
+  const { templates, isLoading, hasError } = useTemplates();
+  const savedIds = board.templates.map((template) => template.templateId);
+  const [templateIds, setTemplateIds] = useState<string[]>(savedIds);
+  const isDirty = JSON.stringify(templateIds) !== JSON.stringify(savedIds);
 
-  const templateIds = templates.map((template) => template.templateId);
-  const isDirty = JSON.stringify(templateIds) !== JSON.stringify(board.templates.map((template) => template.templateId));
+  const options = useMemo(() => {
+    const result = new Map<string, TemplateOption>();
+    for (const { templateId, template } of board.templates) {
+      result.set(templateId, {
+        id: templateId,
+        name: template.name,
+        categoryId: template.categoryId,
+        version: template.versions[0]?.version,
+      });
+    }
+    for (const template of templates) {
+      result.set(template.id, {
+        id: template.id,
+        name: template.name,
+        categoryId: template.categoryId,
+        version: template.versions[0]?.version,
+      });
+    }
+    return [...result.values()];
+  }, [board.templates, templates]);
+
+  function toggle(templateId: string) {
+    setTemplateIds((current) =>
+      current.includes(templateId) ? current.filter((id) => id !== templateId) : [...current, templateId],
+    );
+  }
 
   async function handleSave() {
     try {
       const saved = await onSave({ templateIds });
-      setTemplates(saved.templates);
+      setTemplateIds(saved.templates.map((template) => template.templateId));
       toast.success("Board saved");
     } catch {
       toast.error("Could not save the board");
@@ -29,41 +58,22 @@ export function TemplateSetting({ board, onSave, isSaving }: TemplateSettingProp
   }
 
   return (
-    <section className="flex flex-col gap-3" aria-label="Linked templates">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <Typography as="h2" className="font-medium">Templates</Typography>
-          <Typography as="p" className="text-sm text-muted-foreground">
-            Submissions of this board are created from the newest published version of these templates.
-          </Typography>
-        </div>
+    <ViewSettingSection
+      title="Templates"
+      description="Submissions of this board are created from the newest published version of these templates."
+      actions={
         <Button onClick={handleSave} disabled={!isDirty || isSaving}>
           <Typography>Save</Typography>
         </Button>
-      </div>
-      {templates.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {templates.map((template) => (
-            <li key={template.templateId} className="flex items-center gap-2 rounded-md bg-card py-1 pr-1 pl-3 text-sm shadow-card">
-              {template.template.name}
-              {template.template.versions[0] ? (
-                <Badge variant="secondary"><Typography>v{template.template.versions[0].version}</Typography></Badge>
-              ) : (
-                <Badge variant="secondary"><Typography>Not published</Typography></Badge>
-              )}
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={`Unlink ${template.template.name}`}
-                onClick={() => setTemplates((current) => current.filter((entry) => entry.templateId !== template.templateId))}
-              >
-                <XIcon />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <AddTemplate linkedIds={templateIds} onAdd={(template) => setTemplates((current) => [...current, template])} />
-    </section>
+      }
+    >
+      <TemplatePicker
+        options={options}
+        selectedIds={templateIds}
+        isLoading={isLoading}
+        hasError={hasError}
+        onToggle={toggle}
+      />
+    </ViewSettingSection>
   );
 }

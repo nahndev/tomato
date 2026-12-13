@@ -2,11 +2,12 @@ import type { PaginatedResponse } from "@/shared/types/api.types";
 import { apiClient } from "@/shared/lib/api-client";
 import type { CreateTemplateInput } from "../template.schemas";
 import type { Template } from "@/shared/types/template.types";
+import type { TemplateListItem } from "../template.types";
 
 const TEMPLATES_URL = "/templates";
 
-export async function listTemplates(): Promise<PaginatedResponse<Template>> {
-  const { data } = await apiClient.get<PaginatedResponse<Template>>(TEMPLATES_URL);
+export async function listTemplates(): Promise<PaginatedResponse<TemplateListItem>> {
+  const { data } = await apiClient.get<PaginatedResponse<TemplateListItem>>(TEMPLATES_URL);
   return data;
 }
 
