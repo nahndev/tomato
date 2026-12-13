@@ -61,6 +61,6 @@ export class SubmissionBehaviorsService {
       return;
     }
 
-    await this.dependencies.createReferDependencies(sourceId, refer, idempotencyKeys, version.id);
+    await this.dependencies.createReferDependencies(sourceId, refer, idempotencyKeys, version);
   }
 }

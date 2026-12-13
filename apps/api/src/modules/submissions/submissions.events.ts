@@ -1,5 +1,11 @@
 import { DomainEvent } from '@tomato/events';
-import type { UpdatedSubmissionEntity } from './submissions.types';
+import type { SubmissionEntity, UpdatedSubmissionEntity } from './submissions.types';
+
+export class SubmissionCreatedEvent extends DomainEvent {
+  constructor(readonly submission: SubmissionEntity) {
+    super();
+  }
+}
 
 export class SubmissionUpdatedEvent extends DomainEvent {
   constructor(readonly submission: UpdatedSubmissionEntity) {
@@ -8,7 +14,10 @@ export class SubmissionUpdatedEvent extends DomainEvent {
 }
 
 export class SubmissionRemovedEvent extends DomainEvent {
-  constructor(readonly id: string) {
+  constructor(
+    readonly id: string,
+    readonly templateIds: string[],
+  ) {
     super();
   }
 }

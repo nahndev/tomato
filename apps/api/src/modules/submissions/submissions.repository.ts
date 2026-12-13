@@ -129,11 +129,15 @@ export class SubmissionsRepository {
     return entity as unknown as UpdatedSubmissionEntity;
   }
 
-  async delete(id: string): Promise<boolean> {
-    const [, { count }] = await this.prisma.$transaction([
-      this.prisma.submission.deleteMany({ where: { dependents: { some: { sourceId: id } } } }),
-      this.prisma.submission.deleteMany({ where: { id } }),
-    ]);
-    return count > 0;
+  delete(id: string): Promise<string[]> {
+    return this.prisma.$transaction(async (tx) => {
+      const removed = await tx.submission.findMany({
+        where: { OR: [{ id }, { dependents: { some: { sourceId: id } } }] },
+        select: { id: true, ...SUBMISSION_INCLUDE },
+      });
+      if (!removed.some((submission) => submission.id === id)) return [];
+      await tx.submission.deleteMany({ where: { id: { in: removed.map((submission) => submission.id) } } });
+      return [...new Set(removed.map(({ templateVersion }) => templateVersion.templateId))];
+    });
   }
 }

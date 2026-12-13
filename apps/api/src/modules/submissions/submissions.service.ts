@@ -21,7 +21,7 @@ import type {
 } from "./submissions.types";
 import { MetaChanges, ValueChanges } from "./value-changes";
 import { ApplyChangesContext } from "./apply-changes-context";
-import { SubmissionRemovedEvent, SubmissionUpdatedEvent } from "./submissions.events";
+import { SubmissionCreatedEvent, SubmissionRemovedEvent, SubmissionUpdatedEvent } from "./submissions.events";
 
 @Injectable()
 export class SubmissionsService {
@@ -64,7 +64,7 @@ export class SubmissionsService {
 
     const createdBy = createdById ? await this.repository.findCreator(createdById) : null;
     const createdAt = new Date();
-    return this.repository.create(
+    const submission = await this.repository.create(
       version.id,
       createdBy?.id ?? null,
       createdAt,
@@ -72,11 +72,14 @@ export class SubmissionsService {
         new ApplyChangesContext({ createdAt, updatedAt: createdAt, createdBy, templateVersion: { ...version, template } }),
       ),
     );
+    this.events.emit(new SubmissionCreatedEvent(submission));
+    return submission;
   }
 
   async remove(id: string): Promise<void> {
-    if (!(await this.repository.delete(id))) throw new NotFoundException();
-    this.events.emit(new SubmissionRemovedEvent(id));
+    const templateIds = await this.repository.delete(id);
+    if (!templateIds.length) throw new NotFoundException();
+    this.events.emit(new SubmissionRemovedEvent(id, templateIds));
   }
 
   async applyChanges(

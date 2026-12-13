@@ -33,11 +33,16 @@ export class SubmissionDependenciesRepository {
     return { nodes, edges } as unknown as SubmissionGraph;
   }
 
-  async deleteReferencedExcept(sourceId: string, refer: string, idempotencyKeys: string[]): Promise<number> {
-    const { count } = await this.prisma.submission.deleteMany({
-      where: { dependents: { some: { sourceId, refer, idempotencyKey: { notIn: idempotencyKeys } } } },
+  deleteReferencedExcept(sourceId: string, refer: string, idempotencyKeys: string[]): Promise<string[]> {
+    return this.prisma.$transaction(async (tx) => {
+      const removed = await tx.submission.findMany({
+        where: { dependents: { some: { sourceId, refer, idempotencyKey: { notIn: idempotencyKeys } } } },
+        select: { id: true, templateVersion: { select: { templateId: true } } },
+      });
+      if (!removed.length) return [];
+      await tx.submission.deleteMany({ where: { id: { in: removed.map((submission) => submission.id) } } });
+      return [...new Set(removed.map(({ templateVersion }) => templateVersion.templateId))];
     });
-    return count;
   }
 
   async createReferDependencies(

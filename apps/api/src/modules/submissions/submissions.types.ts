@@ -28,6 +28,10 @@ export type LatestVersionTemplate = Template & { versions: TemplateVersionEntity
 
 export type SubmissionSummaryPayload = Pick<UpdatedSubmissionEntity, 'id' | 'title' | 'updatedAt'>;
 
+export interface SubmissionListChangedPayload {
+  templateId: string;
+}
+
 export type SubmissionEntity = SubmissionValues & { templateVersion: { templateId: string } };
 
 export type SubmissionDetailEntity = SubmissionValues & { templateVersion: TemplateVersionEntity };

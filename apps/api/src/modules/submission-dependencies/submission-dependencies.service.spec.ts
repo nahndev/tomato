@@ -15,7 +15,7 @@ function createService(graphs: Record<string, SubmissionGraph>, changes = 0, emi
       return graphs[submissionId] ?? { nodes: [], edges: [] };
     },
     async deleteReferencedExcept() {
-      return changes;
+      return changes ? [REMOVED_TEMPLATE_ID] : [];
     },
     async createReferDependencies() {
       return changes;
@@ -27,7 +27,8 @@ function createService(graphs: Record<string, SubmissionGraph>, changes = 0, emi
   );
 }
 
-const TARGET_VERSION_ID = MISSING_ID;
+const REMOVED_TEMPLATE_ID = '5c4d3e2f-1a0b-4c9d-8e7f-6a5b4c3d2e1f';
+const TARGET_VERSION = { id: MISSING_ID, templateId: '7d1e9a52-0c3b-4f48-8a6e-2b5c9d4e1f70' };
 
 describe('SubmissionDependenciesService', () => {
   it('returns the graph of a submission', async () => {
@@ -40,15 +41,17 @@ describe('SubmissionDependenciesService', () => {
     await expect(createService({}).getGraph(MISSING_ID)).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('emits a change of the source when dependencies are deleted or created', async () => {
+  it('emits a change of the source with the templates of the deleted or created targets', async () => {
     const emit = vi.fn();
     const service = createService({}, 1, emit);
 
     await service.deleteReferencedExcept(SUBMISSION_ID, 'refer', []);
-    await service.createReferDependencies(SUBMISSION_ID, 'refer', ['key'], TARGET_VERSION_ID);
+    await service.createReferDependencies(SUBMISSION_ID, 'refer', ['key'], TARGET_VERSION);
 
-    const event = new SubmissionDependenciesChangedEvent(SUBMISSION_ID);
-    expect(emit.mock.calls).toEqual([[event], [event]]);
+    expect(emit.mock.calls).toEqual([
+      [new SubmissionDependenciesChangedEvent(SUBMISSION_ID, [REMOVED_TEMPLATE_ID])],
+      [new SubmissionDependenciesChangedEvent(SUBMISSION_ID, [TARGET_VERSION.templateId])],
+    ]);
   });
 
   it('emits nothing when no dependency changed', async () => {
@@ -56,7 +59,7 @@ describe('SubmissionDependenciesService', () => {
     const service = createService({}, 0, emit);
 
     await service.deleteReferencedExcept(SUBMISSION_ID, 'refer', ['key']);
-    await service.createReferDependencies(SUBMISSION_ID, 'refer', ['key'], TARGET_VERSION_ID);
+    await service.createReferDependencies(SUBMISSION_ID, 'refer', ['key'], TARGET_VERSION);
 
     expect(emit).not.toHaveBeenCalled();
   });

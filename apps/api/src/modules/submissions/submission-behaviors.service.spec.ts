@@ -66,7 +66,7 @@ class FakeRepository {
   async findLatestVersionTemplate(templateId: string) {
     if (templateId === UNPUBLISHED_TEMPLATE_ID) return { versions: [] };
     if (templateId !== TARGET_TEMPLATE_ID) return null;
-    return { versions: [{ id: TARGET_VERSION_ID }] };
+    return { versions: [{ id: TARGET_VERSION_ID, templateId: TARGET_TEMPLATE_ID }] };
   }
   async deleteReferencedExcept(sourceId: string, refer: string, idempotencyKeys: string[]) {
     const kept = this.created.filter(
@@ -74,11 +74,11 @@ class FakeRepository {
     );
     this.created.splice(0, this.created.length, ...kept);
   }
-  async createReferDependencies(sourceId: string, refer: string, idempotencyKeys: string[], templateVersionId: string) {
+  async createReferDependencies(sourceId: string, refer: string, idempotencyKeys: string[], version: { id: string }) {
     const existing = new Set(this.created.map((dep) => dep.idempotencyKey));
     for (const idempotencyKey of idempotencyKeys) {
       if (existing.has(idempotencyKey)) continue;
-      this.created.push({ sourceId, refer, idempotencyKey, templateVersionId });
+      this.created.push({ sourceId, refer, idempotencyKey, templateVersionId: version.id });
     }
   }
 }

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventBusService } from '@tomato/events';
+import type { TemplateVersion } from '../../generated/prisma/client';
 import { SubmissionDependenciesChangedEvent } from './submission-dependencies.events';
 import { SubmissionDependenciesRepository } from './submission-dependencies.repository';
 import type { SubmissionGraph } from './submission-dependencies.types';
@@ -18,17 +19,17 @@ export class SubmissionDependenciesService {
   }
 
   async deleteReferencedExcept(sourceId: string, refer: string, idempotencyKeys: string[]): Promise<void> {
-    const deleted = await this.repository.deleteReferencedExcept(sourceId, refer, idempotencyKeys);
-    if (deleted) this.events.emit(new SubmissionDependenciesChangedEvent(sourceId));
+    const templateIds = await this.repository.deleteReferencedExcept(sourceId, refer, idempotencyKeys);
+    if (templateIds.length) this.events.emit(new SubmissionDependenciesChangedEvent(sourceId, templateIds));
   }
 
   async createReferDependencies(
     sourceId: string,
     refer: string,
     idempotencyKeys: string[],
-    templateVersionId: string,
+    { id, templateId }: Pick<TemplateVersion, 'id' | 'templateId'>,
   ): Promise<void> {
-    const created = await this.repository.createReferDependencies(sourceId, refer, idempotencyKeys, templateVersionId);
-    if (created) this.events.emit(new SubmissionDependenciesChangedEvent(sourceId));
+    const created = await this.repository.createReferDependencies(sourceId, refer, idempotencyKeys, id);
+    if (created) this.events.emit(new SubmissionDependenciesChangedEvent(sourceId, [templateId]));
   }
 }

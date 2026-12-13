@@ -2,6 +2,7 @@ export const RealtimeEvent = {
   SUBMISSION_VALUES: 'submission.values',
   SUBMISSION_SUMMARY: 'submission.summary',
   SUBMISSION_GRAPH_CHANGED: 'submission.graph-changed',
+  SUBMISSION_LIST_CHANGED: 'submission.list-changed',
 } as const;
 export type RealtimeEvent = (typeof RealtimeEvent)[keyof typeof RealtimeEvent];
 

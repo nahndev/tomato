@@ -10,7 +10,7 @@ import { SubmissionValuesService } from './submission-values.service';
 import type { SubmissionsRepository } from './submissions.repository';
 import type { SubmissionClocksEntity, SubmissionValuesUpdate } from './submissions.types';
 import { SubmissionsService } from './submissions.service';
-import { SubmissionRemovedEvent, SubmissionUpdatedEvent } from './submissions.events';
+import { SubmissionCreatedEvent, SubmissionRemovedEvent, SubmissionUpdatedEvent } from './submissions.events';
 
 const TEMPLATE_ID = '7d1e9a52-0c3b-4f48-8a6e-2b5c9d4e1f70';
 const UNPUBLISHED_ID = 'c2b6d8f0-3e4a-4c1b-9d7e-5a8f1b2c3d4e';
@@ -82,7 +82,7 @@ class FakeRepository {
     return entity;
   }
   async delete(id: string) {
-    return this.store.delete(id);
+    return this.store.delete(id) ? [TEMPLATE_ID] : [];
   }
 }
 
@@ -110,6 +110,12 @@ describe('SubmissionsService', () => {
     expect(submission.templateVersionId).toBe(VERSION_ID);
     expect(submission.templateVersion.templateId).toBe(TEMPLATE_ID);
     expect(submission.dataDisplays.name.default).toEqual({ text: '' });
+  });
+
+  it('emits the created submission', async () => {
+    const submission = await service.create({ templateId: TEMPLATE_ID }, null);
+
+    expect(emit).toHaveBeenCalledWith(new SubmissionCreatedEvent(submission));
   });
 
   it('records who created the submission', async () => {
@@ -169,6 +175,7 @@ describe('SubmissionsService', () => {
 
     it('emits the updated submission once it is stored', async () => {
       const { id } = await service.create({ templateId: TEMPLATE_ID }, null);
+      emit.mockClear();
 
       await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
       await service.applyChanges(id, { name: { value: 'Stale', clock: 3 } });
@@ -221,7 +228,7 @@ describe('SubmissionsService', () => {
 
     await service.remove(id);
 
-    expect(emit).toHaveBeenCalledWith(new SubmissionRemovedEvent(id));
+    expect(emit).toHaveBeenCalledWith(new SubmissionRemovedEvent(id, [TEMPLATE_ID]));
     await expect(service.get(id)).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.remove(id)).rejects.toBeInstanceOf(NotFoundException);
   });
