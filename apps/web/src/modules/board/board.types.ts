@@ -74,3 +74,7 @@ export interface Submission {
 }
 
 export type SubmissionValues = Pick<Submission, "id" | "templateVersion" | "data" | "dataDisplays" | "title" | "updatedAt">;
+
+export interface SubmissionListChanged {
+  templateId: string;
+}

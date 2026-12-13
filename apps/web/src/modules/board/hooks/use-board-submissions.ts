@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import { useRealtimeEvent, useRealtimeRooms } from "@/shared/lib/realtime";
 import { boardKeys } from "../board.keys";
-import type { Board, BoardAgendaRange, Submission, SubmissionValues } from "../board.types";
+import type { Board, BoardAgendaRange, Submission, SubmissionListChanged, SubmissionValues } from "../board.types";
 import { createSubmission, deleteSubmission, listBoardViewSubmissions } from "../services/board-submissions.service";
 
 export function useBoardSubmissions(board: Board, view: BoardView | undefined, range?: BoardAgendaRange) {
@@ -33,6 +33,10 @@ export function useBoardSubmissions(board: Board, view: BoardView | undefined, r
     queryClient.setQueryData<PaginatedResponse<Submission>>(queryKey, (page) =>
       page && { ...page, items: page.items.map((item) => (item.id === values.id ? { ...item, ...values } : item)) },
     );
+  });
+  useRealtimeEvent<SubmissionListChanged>(RealtimeEvent.SUBMISSION_LIST_CHANGED, ({ templateId }) => {
+    if (!templateIds.includes(templateId)) return;
+    void queryClient.invalidateQueries({ queryKey: boardKeys.submissions(board.id) }, { cancelRefetch: false });
   });
 
   const addMutation = useMutation({
