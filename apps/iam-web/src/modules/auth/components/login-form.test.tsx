@@ -12,7 +12,7 @@ const createError = (code: ErrorCode) =>
   new AxiosError("", undefined, undefined, undefined, { data: { error: { code } } } as AxiosResponse);
 
 async function submit() {
-  render(<LoginForm interactionId="interaction-1" />);
+  render(<LoginForm interactionId="interaction-1" onBack={vi.fn()} />);
   await userEvent.type(screen.getByLabelText("Email"), "ann@tomato.com");
   await userEvent.type(screen.getByLabelText("Password"), "a-password");
   await userEvent.click(screen.getByRole("button", { name: "Log in" }));
@@ -48,11 +48,6 @@ describe("LoginForm", () => {
     vi.mocked(login).mockRejectedValue(createError(ErrorCode.NOT_FOUND));
     await submit();
     expect(await screen.findByText("This login has expired")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
-  });
-
-  it("asks for no password without an interaction", () => {
-    render(<LoginForm interactionId={null} />);
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   });
 });

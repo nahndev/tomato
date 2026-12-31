@@ -1,4 +1,4 @@
-import { LoginForm } from "@/modules/auth";
+import { LoginMethods } from "@/modules/auth";
 import { CenteredCard } from "@/shared/components/centered-card";
 
 interface PageProps {
@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <CenteredCard>
-      <LoginForm interactionId={typeof interaction === "string" ? interaction : null} />
+      <LoginMethods interactionId={typeof interaction === "string" ? interaction : null} />
     </CenteredCard>
   );
 }

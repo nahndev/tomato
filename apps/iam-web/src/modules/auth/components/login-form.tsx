@@ -6,6 +6,7 @@ import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
 import { Button, Typography } from "@tomato/ui";
 import { type FormEvent, useState } from "react";
+import type { LoginMethodProps } from "../auth.types";
 import { login } from "../services/auth.service";
 
 function describeError(error: unknown) {
@@ -20,18 +21,14 @@ function describeError(error: unknown) {
   }
 }
 
-interface LoginFormProps {
-  interactionId: string | null;
-}
-
-export function LoginForm({ interactionId }: LoginFormProps) {
+export function LoginForm({ interactionId, onBack }: LoginMethodProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
 
-  if (!interactionId || isExpired)
+  if (isExpired)
     return (
       <div className="flex flex-col gap-4">
         <FormHeading
@@ -46,12 +43,12 @@ export function LoginForm({ interactionId }: LoginFormProps) {
       </div>
     );
 
-  async function handleSubmit(event: FormEvent, id: string) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setIsSubmitting(true);
     setError(null);
     try {
-      window.location.assign(await login(id, { email, password }));
+      window.location.assign(await login(interactionId, { email, password }));
     } catch (caught) {
       if (getApiErrorCode(caught) === ErrorCode.NOT_FOUND) setIsExpired(true);
       setError(describeError(caught));
@@ -60,7 +57,7 @@ export function LoginForm({ interactionId }: LoginFormProps) {
   }
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event, interactionId)} className="flex flex-col gap-4">
+    <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
       <FormHeading title="Log in" description="Use your Tomato account." />
       <FormField
         label="Email"
@@ -84,6 +81,9 @@ export function LoginForm({ interactionId }: LoginFormProps) {
       />
       <Button type="submit" disabled={!email || !password || isSubmitting}>
         <Typography>Log in</Typography>
+      </Button>
+      <Button type="button" variant="ghost" onClick={onBack} disabled={isSubmitting}>
+        <Typography>Other ways to log in</Typography>
       </Button>
       <Typography as="p" className="text-sm text-muted-foreground">
         Forgot your password? Ask an administrator for a new link.
