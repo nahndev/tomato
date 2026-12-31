@@ -6,4 +6,5 @@ export interface User {
   familyName: string | null;
   email: string;
   tel: string | null;
+  jobs: { job: { id: string; name: string } }[];
 }

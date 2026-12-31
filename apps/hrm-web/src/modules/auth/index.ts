@@ -1,2 +1,2 @@
-export { HrmLayout } from "./components/hrm-layout";
+export { AccountMenu } from "./components/account-menu";
 export { LoginPrompt } from "./components/login-prompt";

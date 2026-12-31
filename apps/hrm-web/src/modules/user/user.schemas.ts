@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   USER_EID_MAX_LENGTH,
   USER_EMAIL_MAX_LENGTH,
+  USER_MAX_JOBS,
   USER_NAME_MAX_LENGTH,
   USER_TEL_PATTERN,
 } from "./user.constants";
@@ -18,6 +19,7 @@ export const userSchema = z.object({
     .trim()
     .refine((value) => !value || USER_TEL_PATTERN.test(value), "Enter a valid phone number.")
     .transform(emptyToNull),
+  jobIds: z.array(z.string()).min(1, "Choose at least one job.").max(USER_MAX_JOBS, "This is too many jobs."),
 });
 
 export type UserInput = z.output<typeof userSchema>;

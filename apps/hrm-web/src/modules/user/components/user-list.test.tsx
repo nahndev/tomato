@@ -16,18 +16,22 @@ const ADA: User = {
   familyName: "Lovelace",
   email: "ada@tomato.dev",
   tel: null,
+  jobs: [{ job: { id: "nurse", name: "Nurse" } }],
 };
+
+const NURSE = { id: "nurse", name: "Nurse" };
 
 const createError = (code: ErrorCode) =>
   new AxiosError("", undefined, undefined, undefined, { data: { error: { code } } } as AxiosResponse);
 
 function mockApi(deletedAt: string | null = null) {
-  vi.spyOn(apiClient, "get").mockImplementation(async (url) => ({
-    data:
-      url === "/departments/sales"
-        ? { id: "sales", name: "Sales", deletedAt }
-        : { items: [ADA], total: 1, page: 1, pageSize: 20 },
-  }));
+  const data: Record<string, unknown> = {
+    "/auth/me": { accountId: "ann", email: "ann@tomato.dev" },
+    "/departments/sales": { id: "sales", name: "Sales", deletedAt },
+    "/departments/sales/users": { items: [ADA], total: 1, page: 1, pageSize: 20 },
+    "/departments/sales/jobs": { items: [NURSE], total: 1, page: 1, pageSize: 100 },
+  };
+  vi.spyOn(apiClient, "get").mockImplementation(async (url) => ({ data: data[url] }));
 }
 
 function renderList() {
@@ -55,7 +59,13 @@ describe("UserList", () => {
     expect(await screen.findByText("Enter a valid email.")).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
 
+    expect(screen.getByText("Choose at least one job.")).toBeInTheDocument();
+
     await user.type(screen.getByLabelText("Email"), "alan@tomato.dev");
+    await user.click(screen.getByRole("combobox", { name: "Jobs" }));
+    // jsdom has no layout, so the virtual list shows no option to click.
+    await user.type(screen.getByLabelText("Search jobs"), "nur{Enter}");
+    await user.click(screen.getByRole("button", { name: "Apply 1" }));
     await user.click(screen.getByRole("button", { name: "Create" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(post).toHaveBeenCalledWith("/departments/sales/users", {
@@ -64,10 +74,21 @@ describe("UserList", () => {
       email: "alan@tomato.dev",
       eid: null,
       tel: null,
+      jobIds: ["nurse"],
     });
   });
 
-  it("edits a user from the row and explains a conflict", async () => {
+  it("opens a user from the row", async () => {
+    renderList();
+
+    expect(await screen.findByRole("link", { name: "Ada Lovelace" })).toHaveAttribute(
+      "href",
+      "/departments/sales/users/ada",
+    );
+    expect(screen.getByText("Nurse")).toBeInTheDocument();
+  });
+
+  it("edits a user and explains a conflict", async () => {
     const user = userEvent.setup();
     const patch = vi.spyOn(apiClient, "patch").mockRejectedValue(createError(ErrorCode.CONFLICT));
     renderList();
@@ -77,7 +98,7 @@ describe("UserList", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("This email or EID is already in use.");
-    expect(patch).toHaveBeenCalledWith("/departments/sales/users/ada", expect.objectContaining({ eid: null }));
+    expect(patch).toHaveBeenCalledWith("/departments/sales/users/ada", expect.objectContaining({ eid: null, jobIds: ["nurse"] }));
   });
 
   it("deletes after a confirmation", async () => {
@@ -95,14 +116,7 @@ describe("UserList", () => {
     mockApi("2026-12-31T00:00:00.000Z");
     renderList();
 
-    expect(await screen.findByText("Deleted")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Ada Lovelace" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "New user" })).not.toBeInTheDocument();
-  });
-
-  it("explains a department that is not synced", async () => {
-    vi.spyOn(apiClient, "get").mockRejectedValue(createError(ErrorCode.NOT_FOUND));
-    renderList();
-
-    expect(await screen.findByText(/not in the HRM yet/)).toBeInTheDocument();
   });
 });

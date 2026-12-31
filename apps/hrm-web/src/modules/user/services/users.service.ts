@@ -13,6 +13,11 @@ export async function listUsers(departmentId: string, search: string, page: numb
   return data;
 }
 
+export async function getUser(departmentId: string, id: string): Promise<User> {
+  const { data } = await apiClient.get<User>(`${getUsersUrl(departmentId)}/${encodeURIComponent(id)}`);
+  return data;
+}
+
 export async function createUser(departmentId: string, input: UserInput): Promise<User> {
   const { data } = await apiClient.post<User>(getUsersUrl(departmentId), input);
   return data;

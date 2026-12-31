@@ -1,8 +1,9 @@
 "use client";
 
+import { PageLayout } from "@/modules/system";
 import { Pager } from "@/shared/components/pager";
 import { useSearch } from "@/shared/hooks/use-search";
-import { Badge, cn, DataState, DataTable, Input, Typography, type DataTableColumn } from "@tomato/ui";
+import { Badge, cn, DataState, DataTable, Typography, type DataTableColumn } from "@tomato/ui";
 import Link from "next/link";
 import { useDepartments } from "../hooks/use-departments";
 
@@ -13,20 +14,11 @@ export function DepartmentList() {
   const { departments, pageCount, isLoading, hasError } = useDepartments(search, page);
 
   return (
-    <section aria-labelledby="departments-heading" className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <Typography as="h1" id="departments-heading" className="text-lg font-semibold">
-          Departments
-        </Typography>
-        <Input
-          type="search"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="Search by name"
-          aria-label="Search departments by name"
-          className="ml-auto w-full max-w-xs bg-card"
-        />
-      </div>
+    <PageLayout
+      title="Departments"
+      description="Companies whose people are managed here"
+      search={{ value: input, onChange: setInput, placeholder: "Search by name" }}
+    >
       <DataState
         isLoading={isLoading}
         hasError={hasError}
@@ -54,6 +46,6 @@ export function DepartmentList() {
         />
         <Pager page={page} pageCount={pageCount} onChange={setPage} />
       </DataState>
-    </section>
+    </PageLayout>
   );
 }

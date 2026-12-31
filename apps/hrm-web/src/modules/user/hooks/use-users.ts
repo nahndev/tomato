@@ -8,7 +8,8 @@ import type { UserInput } from "../user.schemas";
 
 export function useUsers(departmentId: string, search: string, page: number) {
   const queryClient = useQueryClient();
-  const onSuccess = () => queryClient.invalidateQueries({ queryKey: userKeys.all(departmentId) });
+  // Everything: the certifications show the names of the users too.
+  const onSuccess = () => queryClient.invalidateQueries();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: userKeys.list(departmentId, search, page),
