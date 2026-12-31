@@ -45,9 +45,9 @@ Sidebar and logo
 
 Test kits
 
-- [ ] Test kits can be listed, searched, added, renamed and deleted
-- [ ] A kit has any number of questions, which can be added, edited, reordered and deleted, and shows how many it has of each type
-- [ ] A question has a type, a content and a correct answer:
+- [x] Test kits can be listed, searched, added, renamed and deleted
+- [x] A kit has any number of questions, which can be added, edited, reordered and deleted, and shows how many it has of each type
+- [x] A question has a type, a content and a correct answer:
 
 | Type | Correct answer |
 | --- | --- |
@@ -56,7 +56,7 @@ Test kits
 | True / false | true or false |
 | Short text | one or more accepted texts, compared ignoring case and surrounding spaces |
 
-- [ ] Given a question without a correct answer, or a choice with fewer than 2 options, when it is saved, then it is refused with a clear message
+- [x] Given a question without a correct answer, or a choice with fewer than 2 options, when it is saved, then it is refused with a clear message
 
 Building an exam
 
@@ -113,7 +113,7 @@ Database (`apps/api/prisma`, one additive migration)
 
 Api (`apps/api`)
 
-- [ ] `test-kits`: CRUD of `/test-kits` and `/test-kits/:id/questions`, with the order of the questions
+- [x] `test-kits`: CRUD of `/test-kits` and `/test-kits/:id/questions`, with the order of the questions
 - [ ] `exams`: CRUD of `/exams`, `POST /exams/:id/publish` and `/close`, `GET /exams/:id/attempts` (results)
 - [ ] `exam-attempts`: `POST /exams/:id/attempts` (start, or return the one in progress), `GET /exam-attempts` (own) and `/:id`, `PUT /exam-attempts/:id/answers/:questionId`, `POST /exam-attempts/:id/submit`. Always limited to the signed-in user: the attempt of someone else → `404`
 - [ ] The draw and the grading are pure functions in `*.utils.ts`, tested on their own. The draw also gives what is missing, for the message when publishing
@@ -134,7 +134,7 @@ Web (`apps/web`)
 | `/exam/exams`, `/exam/exams/[id]` | list of exams, config and results of one exam |
 | `/exam/attempts/[id]` | the test, then its result; without the sidebar |
 
-- [ ] The question form changes with the type (zod schema per type); the questions are reordered with `@dnd-kit`, as the sidebar pins
+- [x] The question form changes with the type (zod schema per type); the questions are reordered with `@dnd-kit`, as the sidebar pins
 - [ ] The exam form shows, next to each number, how many questions of that type the kit has
 - [ ] The test page has the questions, a list to jump between them and the remaining time, counted from the time of the server. An answer that could not be saved is shown and sent again
 
