@@ -2,7 +2,7 @@ import { SESSION_COOKIE } from "@tomato/constants";
 import { type NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
   const hasSession = request.cookies.has(SESSION_COOKIE);
   const isLoginPage = pathname === "/login";
 
@@ -11,7 +11,9 @@ export function proxy(request: NextRequest) {
     url.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(url);
   }
-  if (hasSession && isLoginPage) return NextResponse.redirect(new URL("/system", request.url));
+  // `next` means the api refused the session, `error` that the login failed: redirecting back would loop.
+  const isSessionRefused = searchParams.has("next") || searchParams.has("error");
+  if (hasSession && isLoginPage && !isSessionRefused) return NextResponse.redirect(new URL("/system", request.url));
   return NextResponse.next();
 }
 

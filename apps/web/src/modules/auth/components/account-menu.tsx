@@ -9,11 +9,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   cn,
+  toast,
   Typography,
 } from "@tomato/ui";
-import { LogOutIcon, UserIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { CircleUserIcon, LogOutIcon, UserIcon } from "lucide-react";
+import { ACCOUNT_URL } from "../auth.constants";
 import { useSession } from "../hooks/use-session";
+import { logout } from "../services/auth.service";
 
 interface AccountMenuProps {
   isIconOnly?: boolean;
@@ -21,12 +23,14 @@ interface AccountMenuProps {
 }
 
 export function AccountMenu({ isIconOnly, className }: AccountMenuProps) {
-  const router = useRouter();
-  const { user, logout } = useSession();
+  const { user } = useSession();
 
   async function handleLogout() {
-    await logout();
-    router.replace("/login");
+    try {
+      window.location.assign(await logout());
+    } catch {
+      toast.error("Could not log out");
+    }
   }
 
   return (
@@ -51,6 +55,12 @@ export function AccountMenu({ isIconOnly, className }: AccountMenuProps) {
             <DropdownMenuSeparator />
           </>
         )}
+        <DropdownMenuItem asChild>
+          <a href={ACCOUNT_URL} target="_blank" rel="noreferrer">
+            <CircleUserIcon />
+            <Typography>Manage account</Typography>
+          </a>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void handleLogout()}>
           <LogOutIcon />
           <Typography>Log out</Typography>

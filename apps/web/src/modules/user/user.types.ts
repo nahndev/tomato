@@ -28,6 +28,8 @@ export interface User {
   name: string;
   familyName: string | null;
   email: string;
+  /** IAM account, linked by the first login. */
+  accountId: string | null;
   tel: string | null;
   avatarFileId: string | null;
   setting: UserSetting;

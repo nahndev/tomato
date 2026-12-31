@@ -1,0 +1,27 @@
+import type { Prisma } from '../../generated/prisma/client';
+
+export type SessionWithUser = Prisma.SessionGetPayload<{
+  include: { user: { select: { departmentId: true } } };
+}>;
+
+export interface SessionTokensData {
+  tokens: string;
+  accessExpiresAt: Date;
+}
+
+export interface IamTokens {
+  refreshToken: string;
+  idToken: string;
+  accessExpiresAt: Date;
+}
+
+export interface IamIdentity {
+  accountId: string;
+  email: string;
+}
+
+export interface IamLoginChecks {
+  state: string;
+  nonce: string;
+  codeVerifier: string;
+}

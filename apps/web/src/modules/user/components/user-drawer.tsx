@@ -82,7 +82,11 @@ function UserDetailContent({
           value="credential"
           className="flex items-center justify-center p-6"
         >
-          <Typography as="p" className="text-sm text-muted-foreground">No credentials yet.</Typography>
+          <Typography as="p" className="text-sm text-muted-foreground">
+            {user.accountId
+              ? "Linked to an IAM account."
+              : `Not linked yet: this happens on the first login with an IAM account whose email is ${user.email}.`}
+          </Typography>
         </TabsContent>
       </Tabs>
     </>

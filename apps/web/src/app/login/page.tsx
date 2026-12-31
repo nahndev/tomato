@@ -1,12 +1,15 @@
-import { LoginForm } from "@/modules/auth";
-import { Suspense } from "react";
+import { LoginRedirect } from "@/modules/auth";
 
-export default function Page() {
+interface PageProps {
+  searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>;
+}
+
+export default async function Page({ searchParams }: PageProps) {
+  const { next, error } = await searchParams;
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6 text-foreground">
-      <Suspense>
-        <LoginForm />
-      </Suspense>
+      <LoginRedirect next={[next].flat()[0]} error={[error].flat()[0]} />
     </main>
   );
 }

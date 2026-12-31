@@ -1,5 +1,10 @@
 export const IS_PUBLIC_KEY = 'isPublic';
-export const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** One cookie per login, named after its `state`, so two tabs can log in at once. */
+export const LOGIN_COOKIE_PREFIX = 'tomato_login_';
+export const LOGIN_MAX_AGE_MS = 60 * 60 * 1000;
+/** A longer page URL would not fit in the login cookie. */
+export const NEXT_MAX_LENGTH = 2000;
 
 export const AuthStrategy = {
   SESSION: 'session',

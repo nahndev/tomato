@@ -30,11 +30,20 @@ export class UsersRepository {
     return this.prisma.user.findFirst({ where: { id, departmentId }, include: USER_INCLUDE });
   }
 
-  findByEmail(email: string): Promise<UserWithRelations | null> {
-    return this.prisma.user.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' } },
-      include: USER_INCLUDE,
-    });
+  findByAccountId(accountId: string): Promise<UserWithRelations | null> {
+    return this.prisma.user.findUnique({ where: { accountId }, include: USER_INCLUDE });
+  }
+
+  async linkAccount(email: string, accountId: string): Promise<void> {
+    try {
+      await this.prisma.user.updateMany({
+        where: { email: { equals: email, mode: 'insensitive' }, accountId: null },
+        data: { accountId },
+      });
+    } catch (error) {
+      // A parallel login already linked the account.
+      if (!isPrismaError(error, PrismaErrorCode.UNIQUE_VIOLATION)) throw error;
+    }
   }
 
   countRoles(departmentId: string, roleIds: string[]): Promise<number> {

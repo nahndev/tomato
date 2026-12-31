@@ -126,6 +126,22 @@ model Department {
   @@map("departments")
 }
 
+model Session {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  tokenHash       String   @unique @map("token_hash")
+  userId          String   @map("user_id") @db.Uuid
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Encrypted refresh and ID tokens of IAM.
+  tokens          String
+  accessExpiresAt DateTime @map("access_expires_at")
+  expiresAt       DateTime @map("expires_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
 model User {
   id           String        @id @default(uuid(7)) @db.Uuid
   departmentId String        @map("department_id") @db.Uuid
@@ -134,6 +150,9 @@ model User {
   name         String
   familyName   String?       @map("family_name")
   email        String        @unique
+  /// IAM account; set by the first login with the same email.
+  accountId    String?       @unique @map("account_id") @db.Uuid
+  sessions     Session[]
   tel          String?
   avatarFileId String?       @map("avatar_file_id") @db.Uuid
   /// `UserSetting` (`users.types.ts`).

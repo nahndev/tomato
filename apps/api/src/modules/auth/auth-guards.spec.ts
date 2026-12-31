@@ -2,10 +2,10 @@ import { type CanActivate, Controller, type ExecutionContext, Get, UnauthorizedE
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import type { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { JwtService } from '@nestjs/jwt';
 import { INTERNAL_KEY_HEADER, SESSION_COOKIE } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../../config';
+import type { SessionsService } from '../sessions/sessions.service';
 import type { AuthRequest } from './auth.types';
 import { InternalStrategy } from './internal.strategy';
 import { IsInternal } from './is-internal.decorator';
@@ -14,11 +14,12 @@ import { SessionAuthGuard } from './session-auth.guard';
 import { SessionStrategy } from './session.strategy';
 
 const ENV = {
-  AUTH_SECRET: 'a-test-secret-of-at-least-32-chars!!',
   INTERNAL_API_KEY: 'internal-key-for-tests',
 } as Env;
 const config = { get: (key: keyof Env) => ENV[key] } as unknown as ConfigService<Env, true>;
-new SessionStrategy(config);
+const USER = { userId: 'user-1', departmentId: 'department-1', sessionId: 'session-1' };
+const sessions = { authenticate: async (token: string) => (token === 'valid-token' ? USER : null) };
+new SessionStrategy(sessions as unknown as SessionsService);
 new InternalStrategy(config);
 
 @Controller()
@@ -34,8 +35,6 @@ class PublicController {
 }
 
 const globalGuard = new SessionAuthGuard(new Reflector());
-const sign = (secret = ENV.AUTH_SECRET, expiresIn = 60) =>
-  new JwtService({ secret }).signAsync({ sub: 'user-1', departmentId: 'department-1' }, { expiresIn });
 
 // Runs the guards in Nest's order: the global guard, then those the route attaches with `@UseGuards`.
 function call(
@@ -75,15 +74,13 @@ describe('auth guards', () => {
 
   describe('session routes', () => {
     it('attach the user from a valid session cookie', async () => {
-      const { request, run } = call(RoutesController, 'guarded', { cookie: await sign() });
+      const { request, run } = call(RoutesController, 'guarded', { cookie: 'valid-token' });
       expect(await run()).toBe(true);
-      expect(request.user).toEqual({ userId: 'user-1', departmentId: 'department-1' });
+      expect(request.user).toEqual(USER);
     });
 
-    it('reject a missing, forged or expired cookie', async () => {
-      const forged = await sign('another-secret-of-at-least-32-chars!');
-      const expired = await sign(ENV.AUTH_SECRET, -1);
-      for (const cookie of [undefined, 'not-a-token', forged, expired]) {
+    it('reject a missing or unknown cookie', async () => {
+      for (const cookie of [undefined, 'unknown-token']) {
         await expect(call(RoutesController, 'guarded', { cookie }).run()).rejects.toBeInstanceOf(
           UnauthorizedException,
         );
@@ -109,7 +106,7 @@ describe('auth guards', () => {
       await expect(
         call(RoutesController, 'internal', { internalKey: 'wrong-key-for-tests!!' }).run(),
       ).rejects.toBeInstanceOf(UnauthorizedException);
-      await expect(call(RoutesController, 'internal', { cookie: await sign() }).run()).rejects.toBeInstanceOf(
+      await expect(call(RoutesController, 'internal', { cookie: 'valid-token' }).run()).rejects.toBeInstanceOf(
         UnauthorizedException,
       );
     });

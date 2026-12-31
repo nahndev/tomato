@@ -35,10 +35,12 @@ export class UsersService {
     return entity;
   }
 
-  async getByEmail(email: string): Promise<UserWithRelations> {
-    const entity = await this.repository.findByEmail(email);
-    if (!entity) throw new NotFoundException();
-    return entity;
+  /** The email only links an account on its first login, so editing it later never changes who can log in. */
+  async findByAccount(accountId: string, email: string): Promise<UserWithRelations | null> {
+    const linked = await this.repository.findByAccountId(accountId);
+    if (linked) return linked;
+    await this.repository.linkAccount(email, accountId);
+    return this.repository.findByAccountId(accountId);
   }
 
   async create(departmentId: string, dto: CreateUserDto): Promise<UserWithRelations> {

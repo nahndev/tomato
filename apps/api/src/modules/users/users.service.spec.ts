@@ -26,6 +26,7 @@ function makeEntity(id: string, departmentId: string, name: string, email: strin
     name,
     familyName: null,
     email,
+    accountId: null,
     tel: null,
     avatarFileId: null,
     setting: {},
@@ -50,6 +51,13 @@ class FakeRepository {
   async findById(departmentId: string, id: string) {
     const entity = this.store.get(id);
     return entity?.departmentId === departmentId ? entity : null;
+  }
+  async findByAccountId(accountId: string) {
+    return [...this.store.values()].find((entity) => entity.accountId === accountId) ?? null;
+  }
+  async linkAccount(email: string, accountId: string) {
+    const entity = [...this.store.values()].find((item) => item.email === email && !item.accountId);
+    if (entity) this.store.set(entity.id, { ...entity, accountId });
   }
   async create(departmentId: string, data: { name: string; email: string }) {
     const entity = makeEntity(crypto.randomUUID(), departmentId, data.name, data.email);
@@ -115,6 +123,22 @@ describe('UsersService', () => {
     const page = await service.list(DEPARTMENT_ID, { page: 1, pageSize: 20 });
     expect(page).toMatchObject({ total: 1, page: 1, pageSize: 20 });
     expect(page.items[0]).toMatchObject({ id: created.id, departmentId: DEPARTMENT_ID, email: 'ann@example.com' });
+  });
+
+  it('links an account by email on the first login only', async () => {
+    const ann = await service.create(DEPARTMENT_ID, { name: 'Ann', email: 'ann@example.com' });
+    expect((await service.findByAccount('account-1', 'ann@example.com'))?.id).toBe(ann.id);
+
+    await service.update(DEPARTMENT_ID, ann.id, { email: 'renamed@example.com' });
+    await service.create(DEPARTMENT_ID, { name: 'Bob', email: 'ann@example.com' });
+    expect((await service.findByAccount('account-1', 'ann@example.com'))?.id).toBe(ann.id);
+  });
+
+  it('gives no user to an unknown email or to one linked to another account', async () => {
+    await service.create(DEPARTMENT_ID, { name: 'Ann', email: 'ann@example.com' });
+    await service.findByAccount('account-1', 'ann@example.com');
+    expect(await service.findByAccount('account-2', 'ann@example.com')).toBeNull();
+    expect(await service.findByAccount('account-3', 'nobody@example.com')).toBeNull();
   });
 
   it('returns the name and color of each role', async () => {

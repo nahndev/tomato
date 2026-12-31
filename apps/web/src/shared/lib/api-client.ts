@@ -1,7 +1,7 @@
 import type { ApiError, ApiErrorResponse } from "@/shared/types/api.types";
 import axios, { HttpStatusCode, isAxiosError } from "axios";
 
-const API_BASE_URL = "/rest/core";
+export const API_BASE_URL = "/rest/core";
 
 export const apiClient = axios.create({ baseURL: API_BASE_URL });
 

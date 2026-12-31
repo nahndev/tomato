@@ -8,8 +8,8 @@ import { TodosService } from './todos.service';
 const DEPARTMENT_ID = 'b1d2c3e4-0a1b-4c2d-8e3f-1a2b3c4d5e6f';
 const OTHER_DEPARTMENT_ID = 'c2e3d4f5-1b2c-4d3e-9f40-2b3c4d5e6f70';
 const MISSING_ID = 'a4c8e6b0-91d2-4a3f-b5e7-6f0d1c2b3a49';
-const USER = { userId: 'd3f4e5a6-2c3d-4e4f-a051-3c4d5e6f7081', departmentId: DEPARTMENT_ID };
-const OTHER_USER = { userId: 'e4a5f6b7-3d4e-4f50-b162-4d5e6f708192', departmentId: DEPARTMENT_ID };
+const USER = { userId: 'd3f4e5a6-2c3d-4e4f-a051-3c4d5e6f7081', departmentId: DEPARTMENT_ID, sessionId: 'session' };
+const OTHER_USER = { userId: 'e4a5f6b7-3d4e-4f50-b162-4d5e6f708192', departmentId: DEPARTMENT_ID, sessionId: 'session' };
 
 const ofOwner = (entity: Todo, { ownerId }: TodoFilter) => !ownerId || entity.ownerId === ownerId;
 

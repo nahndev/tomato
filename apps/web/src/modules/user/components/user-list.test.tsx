@@ -24,6 +24,7 @@ const USER: User = {
   familyName: "Lee",
   email: "ann@example.com",
   tel: "+84 123 456",
+  accountId: null,
   avatarFileId: null,
   setting: {},
   addresses: [],
