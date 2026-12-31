@@ -1,6 +1,5 @@
 "use client";
 
-import { ErrorCode, RoleStatus } from "@tomato/constants";
 import {
   Input,
   Label,
@@ -16,12 +15,10 @@ import {
 import { ColorPicker, ColorProvider } from "@tomato/color";
 import { useId, useState, type ReactNode } from "react";
 import { AutoSaveIndicator } from "@/shared/components/auto-save-indicator";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { useAutoSave } from "@/shared/hooks/use-auto-save";
 import { getApiError } from "@/shared/lib/api-client";
-import {
-  ROLE_AUTO_SAVE_DELAY,
-  ROLE_COLOR_PRESETS,
-} from "../roles.constants";
+import { ROLE_AUTO_SAVE_DELAY, ROLE_COLOR_PRESETS, RoleStatus } from "../roles.constants";
 import {
   roleDetailSchema,
   type RoleDetailDraft,

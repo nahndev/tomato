@@ -1,7 +1,6 @@
-import { ImageVariant } from '@tomato/constants';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
-import { IMAGE_VARIANT_SIZES } from './files.constants';
+import { IMAGE_VARIANT_SIZES, ImageVariant } from './files.constants';
 import type { FilesStorage } from './files.storage';
 import { ImageVariantsService } from './image-variants.service';
 

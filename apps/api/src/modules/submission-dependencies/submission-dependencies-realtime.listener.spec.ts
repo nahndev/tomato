@@ -1,5 +1,5 @@
-import { RealtimeEvent } from '@tomato/constants';
 import { describe, expect, it, vi } from 'vitest';
+import { RealtimeEvent } from '../realtime/realtime.constants';
 import type { RealtimeService } from '../realtime/realtime.service';
 import { SubmissionDependenciesRealtimeListener } from './submission-dependencies-realtime.listener';
 import { SubmissionDependenciesChangedEvent } from './submission-dependencies.events';

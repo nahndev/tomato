@@ -1,5 +1,5 @@
 import type { UserFilePickerOptions } from "@/modules/file";
-import { ButtonConditionType, WidgetType } from "@tomato/constants";
+import { ButtonConditionType, WidgetType } from "@/shared/constants/template.constants";
 import { EditorIconKey } from "./template-widget.icons";
 
 export const ColorEnum = {

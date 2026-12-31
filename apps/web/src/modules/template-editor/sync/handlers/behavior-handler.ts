@@ -1,6 +1,6 @@
-import { TemplateDocKey, type WidgetBehaviorType } from "@tomato/constants";
+import { type WidgetBehaviorType } from "@/shared/constants/template.constants";
 import { OnSyncEvent, SyncHandler, type SyncDoc } from "@/shared/lib/sync";
-import { WIDGET_BEHAVIORS } from "../../template-editor.constants";
+import { TemplateDocKey, WIDGET_BEHAVIORS } from "../../template-editor.constants";
 import { WidgetAddedEvent, WidgetRemovedEvent } from "../sync.events";
 
 @SyncHandler()

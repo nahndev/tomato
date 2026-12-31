@@ -1,6 +1,7 @@
-import { TemplateDocKey, WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { describe, expect, it } from "vitest";
 import * as Y from "yjs";
+import { TemplateDocKey } from "../../template-editor.constants";
 import { createTemplateSyncDoc } from "../create-template-sync-doc";
 import { TemplateHandler } from "./template-handler";
 

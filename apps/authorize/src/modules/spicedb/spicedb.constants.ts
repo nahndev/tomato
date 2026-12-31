@@ -1,4 +1,10 @@
-import { PermissionAction } from '@tomato/constants';
+export const PermissionAction = {
+  CREATE: 'create',
+  READ: 'read',
+  UPDATE: 'update',
+  DELETE: 'delete',
+} as const;
+export type PermissionAction = (typeof PermissionAction)[keyof typeof PermissionAction];
 
 export const SpiceDbObject = {
   USER: 'user',

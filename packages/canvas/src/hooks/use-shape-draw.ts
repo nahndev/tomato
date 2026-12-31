@@ -6,12 +6,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useCanvas } from "../components/state-provider";
-import { MAP_ZONE_MIN_POINTS } from "@tomato/constants";
-import {
-  CanvasTool,
-  MIN_ZONE_DRAG_SIZE,
-  ZONE_CLOSE_DISTANCE,
-} from "../canvas.constants";
+import { CanvasTool, MAP_ZONE_MIN_POINTS, MIN_ZONE_DRAG_SIZE, ZONE_CLOSE_DISTANCE } from "../canvas.constants";
 import type { Point } from "../canvas.types";
 import { isEditable } from "../utils/event.utils";
 import { getClientPoint } from "../utils/transform.utils";

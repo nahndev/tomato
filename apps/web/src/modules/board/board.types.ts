@@ -1,5 +1,6 @@
-import type { DisplayBucket, DisplayType, ValueType } from "@tomato/constants";
+import type { DisplayType, ValueType } from "@/shared/constants/board.constants";
 import type { Template, TemplateVersion } from "@/shared/types/template.types";
+import type { DisplayBucket } from "./board.constants";
 
 /** Columns share the board width in proportion to their `width` (px in the editor). */
 export interface ColumnSize {

@@ -1,8 +1,7 @@
-import { GroupType, ImageVariant } from "@tomato/constants";
 import type { AxiosInstance } from "axios";
 import { describe, expect, it, vi } from "vitest";
 import { createStorageApi } from "./storage.api";
-import { FILES_CHUNK_SIZE, GROUPS_PAGE_SIZE } from "./storage.constants";
+import { FILES_CHUNK_SIZE, GROUPS_PAGE_SIZE, GroupType, ImageVariant } from "./storage.constants";
 
 const BASE_URL = "/rest/storage";
 const GROUP = { id: "group" };

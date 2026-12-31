@@ -1,8 +1,8 @@
 "use client";
 
-import { LinkTargetType } from "@tomato/constants";
 import { useDependenciesByRefer, useDependencySourceId } from "@/modules/submission-dependency";
 import { useWidget, useWidgetLink, useWidgetValue } from "@/modules/template-data";
+import { LinkTargetType } from "@/shared/constants/template.constants";
 import { SubmissionRefer } from "@tomato/protocol";
 import { useMemo } from "react";
 import { getPendingReferKeys, getReferSteps } from "./refer-submission";

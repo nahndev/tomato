@@ -17,7 +17,7 @@
  * (`dark` goes on `<html>` or an ancestor of the `data-theme` element.)
  *
  * Add a theme: copy twilight.css, rename the selectors, replace the values, import it here,
- * add the name to `Theme` in @tomato/constants, then run `pnpm lint` to validate it.
+ * add the name to `Theme` in apps/web/src/modules/theme/theme.constants.ts, then run `pnpm lint` to validate it.
  */
 @import "./twilight.css";
 @import "./raspberry.css";

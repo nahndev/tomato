@@ -30,16 +30,6 @@ export const WidgetType = {
 } as const;
 export type WidgetType = (typeof WidgetType)[keyof typeof WidgetType];
 
-export const WidgetGroup = {
-  COMMON: 'common',
-  BUTTON: 'button',
-  MEDIA: 'media',
-  ADVANCE: 'advance',
-  SYSTEM: 'system',
-  DEFAULT: 'default',
-} as const;
-export type WidgetGroup = (typeof WidgetGroup)[keyof typeof WidgetGroup];
-
 export const SessionConditionType = {
   ALWAYS: 'always',
   BUTTON_CLICKED: 'button-clicked',
@@ -97,10 +87,3 @@ export const TemplateDocKey = {
   BEHAVIORS: 'behaviors',
 } as const;
 export type TemplateDocKey = (typeof TemplateDocKey)[keyof typeof TemplateDocKey];
-
-export const TemplateDocMetaKey = {
-  READY: 'ready',
-} as const;
-export type TemplateDocMetaKey = (typeof TemplateDocMetaKey)[keyof typeof TemplateDocMetaKey];
-
-export const TEMPLATE_DOCUMENT_PREFIX = 'template';

@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import type { Session, Widget } from "@/shared/types/template.types";
 import { describe, expect, it } from "vitest";
 import { SessionSchemaBuilder } from "./session-schema-builder";

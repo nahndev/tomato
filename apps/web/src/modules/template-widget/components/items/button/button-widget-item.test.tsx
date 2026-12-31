@@ -1,5 +1,5 @@
-import { WidgetType } from "@tomato/constants";
 import { SessionValidationProvider, TemplateDataProvider } from "@/modules/template-data";
+import { WidgetType } from "@/shared/constants/template.constants";
 import type { Widget } from "@/shared/types/template.types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

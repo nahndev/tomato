@@ -1,6 +1,5 @@
-import type { GroupType } from "@tomato/constants";
 import type { Accept } from "react-dropzone";
-import type { FileBrowserItemType } from "./storage.constants";
+import type { FileBrowserItemType, GroupType } from "./storage.constants";
 
 export interface PaginatedResponse<T> {
   items: T[];

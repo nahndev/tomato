@@ -1,4 +1,4 @@
-import type { SubmissionDependencyType } from "@tomato/constants";
+import type { SubmissionDependencyType } from "@/shared/constants/submission.constants";
 
 export interface SubmissionDependency {
   id: string;

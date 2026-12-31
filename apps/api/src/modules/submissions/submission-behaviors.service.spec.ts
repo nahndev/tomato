@@ -1,10 +1,15 @@
-import { LinkDeleteAction, LinkTargetType, WidgetBehaviorType, WidgetType } from '@tomato/constants';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { TemplateSnapshot } from '../template-versions/template-versions.types';
 import { SubmissionBehaviorsService } from './submission-behaviors.service';
 import { SubmissionValuesService } from './submission-values.service';
 import type { SubmissionsRepository } from './submissions.repository';
 import type { SubmissionDependenciesService } from '../submission-dependencies/submission-dependencies.service';
+import {
+  LinkDeleteAction,
+  LinkTargetType,
+  WidgetBehaviorType,
+  WidgetType,
+} from '../template-versions/template-versions.constants';
 import type { SubmissionClocksEntity, SubmissionValueEntries } from './submissions.types';
 import { ValueChanges } from './value-changes';
 import { ApplyChangesContext } from './apply-changes-context';

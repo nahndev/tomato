@@ -1,4 +1,4 @@
-import { DisplayType } from "@tomato/constants";
+import { DisplayType } from "@/shared/constants/board.constants";
 import type { BoardColumn } from "../board.types";
 import type { Submission } from "../board.types";
 import { parseLabel, parseNumber, parseTimestamp } from "./display-value";

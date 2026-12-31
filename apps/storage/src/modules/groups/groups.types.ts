@@ -1,5 +1,5 @@
-import type { GroupType } from '@tomato/constants';
 import type { Folder as FolderEntity, Group as GroupEntity } from '../../generated/prisma/client';
+import type { GroupType } from './groups.constants';
 
 export type StorageFieldFilter<T extends string> =
   | T

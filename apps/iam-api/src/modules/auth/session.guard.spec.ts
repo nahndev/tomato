@@ -1,7 +1,7 @@
 import { type ExecutionContext, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AccountRole } from '@tomato/constants';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AccountRole } from '../accounts/accounts.constants';
 import { AccountsController } from '../accounts/accounts.controller';
 import { PasswordLinksController } from '../accounts/password-links.controller';
 import type { AccountsService } from '../accounts/accounts.service';

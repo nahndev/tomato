@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { z } from "zod";
 import { toScopedKey } from "../../utils/data-scope";
 import { hasValue } from "../../utils/has-value";

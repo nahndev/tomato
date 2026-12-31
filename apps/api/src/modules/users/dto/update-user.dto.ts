@@ -1,5 +1,4 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { USER_ADDRESS_MAX_COUNT, USER_EID_MAX_LENGTH, USER_TEL_PATTERN } from '@tomato/constants';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -14,6 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { IsName, NAME_MAX_LENGTH, NAME_MIN_LENGTH, Trim } from '../../../common';
+import { USER_ADDRESS_MAX_COUNT, USER_EID_MAX_LENGTH, USER_TEL_PATTERN } from '../users.constants';
 import { CreateUserDto } from './create-user.dto';
 import { UserAddressDto } from './user-address.dto';
 

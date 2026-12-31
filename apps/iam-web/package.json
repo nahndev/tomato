@@ -30,7 +30,6 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.3",
-    "@tomato/constants": "workspace:*",
     "@tomato/tailwind-config": "workspace:*",
     "@tomato/ui": "workspace:*",
     "@tomato/use-relative-time": "workspace:*",

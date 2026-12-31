@@ -1,8 +1,8 @@
 import { NotFoundException } from "@nestjs/common";
-import { RoleStatus } from "@tomato/constants";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Role as RoleEntity } from "../../generated/prisma/client";
 import type { DepartmentsService } from "../departments/departments.service";
+import { RoleStatus } from "./roles.constants";
 import type { RolesRepository } from "./roles.repository";
 import { RolesService } from "./roles.service";
 import type { RoleUpdateData } from "./roles.types";

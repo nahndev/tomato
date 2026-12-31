@@ -1,5 +1,5 @@
-import { ImageVariant } from "@tomato/constants";
 import { Button, Spinner, Typography } from "@tomato/ui";
+import { ImageVariant } from "../../storage.constants";
 import type { StorageFile } from "../../storage.types";
 import { formatFileDetails } from "../../utils/file-browser.utils";
 import { useStorageApi } from "./file-browser-provider";

@@ -1,9 +1,9 @@
-import { WidgetType } from "@tomato/constants";
 import type { Widget } from "@/shared/types/template.types";
 import { renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { TemplateDataProvider } from "@/modules/template-data";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { useRepeatTabs } from "./use-repeat-tabs";
 
 const WIDGETS: Record<string, Widget> = {

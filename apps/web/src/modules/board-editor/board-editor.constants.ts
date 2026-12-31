@@ -1,5 +1,6 @@
 import { NavIcon, type SystemNavGroup } from "@/modules/system";
-import { ValueType, WidgetType } from "@tomato/constants";
+import { ValueType } from "@/shared/constants/board.constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 
 export const BOARD_SETTING_SECTIONS: readonly SystemNavGroup[] = [
   {

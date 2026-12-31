@@ -1,4 +1,4 @@
-import { SubmissionDocMetaKey } from '@tomato/constants';
+import { SubmissionDocMetaKey } from './submissions.constants';
 import type { SubmissionClocksEntity, SubmissionValueEntries, SubmissionValueEntry } from './submissions.types';
 
 abstract class EntryChanges {

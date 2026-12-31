@@ -1,4 +1,4 @@
-import { SessionNestedType, WidgetType } from "@tomato/constants";
+import { SessionNestedType, WidgetType } from "@/shared/constants/template.constants";
 import type { GridLayout, Session, Widget } from "@/shared/types/template.types";
 import { describe, expect, it } from "vitest";
 import { getMockOption, getMockWidget } from "../../testing/template.factory";

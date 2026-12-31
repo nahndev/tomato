@@ -6,8 +6,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AccountRole } from '@tomato/constants';
 import type { Response } from 'express';
+import { AccountRole } from '../accounts/accounts.constants';
 import { AccountsService } from '../accounts/accounts.service';
 import { OauthProviderService } from '../oauth/oauth-provider.service';
 import { IS_ADMIN_KEY, IS_PUBLIC_KEY } from './auth.constants';

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ErrorCode } from '@tomato/constants';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { ErrorCode } from '../../common';
 import type { Env } from '../../config.schema';
 
 const SEGMENT_PATTERN = /^[\w-]+$/;

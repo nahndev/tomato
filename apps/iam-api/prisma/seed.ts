@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { AccountRole, PASSWORD_MIN_LENGTH } from '@tomato/constants';
 import { z } from 'zod';
+import { PASSWORD_MIN_LENGTH } from '../src/common/common.constants';
 import { hashPassword, hashSecret } from '../src/common/crypto';
 import { PrismaClient } from '../src/generated/prisma/client';
+import { AccountRole } from '../src/modules/accounts/accounts.constants';
 import { ACCOUNT_CLIENT_ID, OauthResponseType } from '../src/modules/oauth/oauth.constants';
 
 const env = z

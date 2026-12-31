@@ -1,5 +1,5 @@
-import { DisplayType, ValueType } from "@tomato/constants";
 import type { Board, BoardColumn } from "@/modules/board";
+import { DisplayType, ValueType } from "@/shared/constants/board.constants";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useTableViewColumns } from "./use-table-view-columns";

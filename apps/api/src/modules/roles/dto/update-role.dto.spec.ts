@@ -1,8 +1,8 @@
 import "reflect-metadata";
-import { RoleStatus } from "@tomato/constants";
 import { plainToInstance } from "class-transformer";
 import { validateSync } from "class-validator";
 import { describe, expect, it } from "vitest";
+import { RoleStatus } from "../roles.constants";
 import { UpdateRoleDto } from "./update-role.dto";
 
 const parse = (input: object) => {

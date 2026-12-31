@@ -1,4 +1,4 @@
-import { REALTIME_ROOM_SEPARATOR, RealtimeRoom } from '@tomato/constants';
+import { REALTIME_ROOM_SEPARATOR, RealtimeRoom } from './realtime.constants';
 
 export interface RealtimeRoomNameParts {
   kind: RealtimeRoom;

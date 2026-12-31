@@ -48,9 +48,6 @@ importers:
       '@tomato/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       '@tomato/events':
         specifier: workspace:*
         version: link:../../packages/events
@@ -151,9 +148,6 @@ importers:
       '@tomato/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       kafkajs:
         specifier: ^2.2.4
         version: 2.2.4
@@ -212,9 +206,6 @@ importers:
       '@tomato/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       '@tomato/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
@@ -361,9 +352,6 @@ importers:
       '@tomato/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       class-transformer:
         specifier: ^0.5.1
         version: 0.5.1
@@ -437,9 +425,6 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.104.3
         version: 5.104.3(react@19.3.0)
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       '@tomato/tailwind-config':
         specifier: workspace:*
         version: link:../../packages/tailwind-config
@@ -546,9 +531,6 @@ importers:
       '@tomato/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       '@tomato/events':
         specifier: workspace:*
         version: link:../../packages/events
@@ -640,9 +622,6 @@ importers:
       '@tomato/color':
         specifier: workspace:*
         version: link:../../packages/color
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       '@tomato/grid':
         specifier: workspace:*
         version: link:../../packages/grid
@@ -779,9 +758,6 @@ importers:
       '@tomato/color':
         specifier: workspace:*
         version: link:../color
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../constants
       '@tomato/protocol':
         specifier: workspace:*
         version: link:../protocol
@@ -905,24 +881,6 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
 
-  packages/constants:
-    devDependencies:
-      '@tomato/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@tomato/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      eslint:
-        specifier: ^10.12.0
-        version: 10.12.0(jiti@2.7.0)
-      tsup:
-        specifier: ^8.5.1
-        version: 8.5.1(jiti@2.7.0)(postcss@8.5.29)(tsx@4.23.15)(typescript@6.0.3)
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-
   packages/eslint-config:
     devDependencies:
       '@eslint/js':
@@ -1035,9 +993,6 @@ importers:
 
   packages/protocol:
     dependencies:
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../constants
       color:
         specifier: ^5.0.3
         version: 5.0.3
@@ -1075,9 +1030,6 @@ importers:
       '@dnd-kit/react':
         specifier: ^0.5.0
         version: 0.5.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@tomato/constants':
-        specifier: workspace:*
-        version: link:../constants
       '@tomato/protocol':
         specifier: workspace:*
         version: link:../protocol

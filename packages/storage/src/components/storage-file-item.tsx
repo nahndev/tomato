@@ -1,8 +1,7 @@
 import { Button, cn, Typography } from "@tomato/ui";
-import { ImageVariant } from "@tomato/constants";
 import { XIcon } from "lucide-react";
 import { createElement } from "react";
-import { UNAVAILABLE_FILE_KIND } from "../storage.constants";
+import { ImageVariant, UNAVAILABLE_FILE_KIND } from "../storage.constants";
 import type { StorageFile } from "../storage.types";
 import { useStorageApi } from "./file-browser/file-browser-provider";
 import { getFileKind } from "./file-browser/file-thumbnail";

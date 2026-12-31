@@ -1,4 +1,5 @@
-import { DisplayType, ValueType, WidgetType } from "@tomato/constants";
+import { DisplayType, ValueType } from "@/shared/constants/board.constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 
 export type WidgetValueTypes = Partial<Record<ValueType, DisplayType[]>>;
 

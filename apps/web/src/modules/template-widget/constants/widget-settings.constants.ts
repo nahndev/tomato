@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import type { OptionItem, WidgetProperties } from "@/shared/types/template.types";
 import { generateId } from "@tomato/protocol";
 import { generateKeyBetween } from "fractional-indexing";

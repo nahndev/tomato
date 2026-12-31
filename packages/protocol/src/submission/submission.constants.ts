@@ -1,0 +1,1 @@
+export const SUBMISSION_REFER_SEPARATOR = ':';

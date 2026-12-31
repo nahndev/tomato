@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
 import { SubmissionDocumentName, TemplateDocumentName } from '@tomato/protocol';
 import * as Y from 'yjs';
 import { z } from 'zod';
+import { ErrorCode } from '../../common';
 import { StorageService } from '../storage/storage.service';
 
 const documentIdSchema = z.uuid();

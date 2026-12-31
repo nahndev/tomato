@@ -1,6 +1,5 @@
 "use client";
 
-import type { PermissionAction } from "@tomato/constants";
 import { DataState, toast, Typography } from "@tomato/ui";
 import { useState } from "react";
 import { useDocuments } from "@/modules/documents";
@@ -8,6 +7,7 @@ import { useRoles } from "@/modules/roles";
 import { useUsers } from "@/modules/user";
 import { usePermissions } from "../hooks/use-permissions";
 import { PERMISSION_RESOURCES } from "../permissions.constants";
+import type { PermissionAction } from "../permissions.constants";
 import type { PermissionGroup, PermissionResourceRef } from "../permissions.types";
 import { isSameResource, toResourceRef } from "../permissions.utils";
 import { PermissionSidebar } from "./permission-sidebar";

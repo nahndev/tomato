@@ -1,10 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
-import { AccountRole, AccountStatus } from '@tomato/constants';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashPassword, hashSecret } from '../../common';
 import type { Env } from '../../config.schema';
 import type { OauthPayloadsRepository } from '../oauth-payloads/oauth-payloads.repository';
+import { AccountRole, AccountStatus } from './accounts.constants';
 import type { AccountsRepository } from './accounts.repository';
 import { AccountsService } from './accounts.service';
 

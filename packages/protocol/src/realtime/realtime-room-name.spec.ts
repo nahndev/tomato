@@ -1,6 +1,6 @@
-import { RealtimeRoom } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import { RealtimeRoomName } from './realtime-room-name';
+import { RealtimeRoom } from './realtime.constants';
 
 describe('RealtimeRoomName', () => {
   it('round-trips the kind and the id', () => {

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { USER_PIN_FIELD_MAX_LENGTH } from '@tomato/constants';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { Trim } from '../../../common';
+import { USER_PIN_FIELD_MAX_LENGTH } from '../users.constants';
 
 export class UserSettingPinDto {
   @ApiProperty({ minLength: 1, maxLength: USER_PIN_FIELD_MAX_LENGTH })

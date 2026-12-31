@@ -15,10 +15,9 @@ import {
   Typography,
 } from "@tomato/ui";
 import { VirtualSelect } from "@tomato/ui/client";
-import { SUBMISSION_TITLE_WIDGET_TYPES } from "@tomato/constants";
 import { PlusIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { SUBMISSION_TITLE_MAX_LENGTH } from "../../board.constants";
+import { SUBMISSION_TITLE_MAX_LENGTH, SUBMISSION_TITLE_WIDGET_TYPES } from "../../board.constants";
 import { createSubmissionSchema, type CreateSubmissionInput } from "../../board.schemas";
 import type { BoardTemplate } from "../../board.types";
 

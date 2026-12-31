@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ImageVariant } from "@tomato/constants";
 import axios from "axios";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { ImageVariant } from "../storage.constants";
 import { Avatar } from "./avatar";
 import { FileBrowserProvider } from "./file-browser/file-browser-provider";
 

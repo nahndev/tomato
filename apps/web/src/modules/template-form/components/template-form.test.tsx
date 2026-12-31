@@ -4,7 +4,7 @@ import {
   SessionConditionType,
   SessionNestedType,
   WidgetType,
-} from "@tomato/constants";
+} from "@/shared/constants/template.constants";
 import type { TemplateSnapshot } from "@/shared/types/template.types";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

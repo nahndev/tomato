@@ -20,7 +20,7 @@ Realtime visual editor for a template: sessions (wizard steps) holding widgets (
 | `layouts`         | `Y.Map`       | `widgetId → GridLayout` (`column`, `span`, `idx`) |
 | `widgetToSession` | `Y.Map`       | `widgetId → sessionId`                          |
 
-Keys live in `TemplateDocKey` (`@tomato/constants`); types are declared by each app: `shared/types/template.types.ts` (web), `modules/template/template.types.ts` (collab), `modules/template-versions/template-versions.types.ts` (api).
+Keys live in `TemplateDocKey`, declared by web (`template-editor.constants.ts`) and collab (`template.constants.ts`), values in sync; types are declared by each app: `shared/types/template.types.ts` (web), `modules/template/template.types.ts` (collab), `modules/template-versions/template-versions.types.ts` (api).
 
 ### Canvas (container widget)
 
@@ -109,7 +109,7 @@ template-form/
 
 ### Button conditions
 
-`button` and `submit-button` have `conditions`: `Partial<Record<ButtonConditionType, meta>>` (`@tomato/constants`), meta an object, empty for now. `ConditionsField` edits it as a checkbox list; a `submit-button` always has `required-filled` (`LOCKED_BUTTON_CONDITIONS`, checked and locked in the field).
+`button` and `submit-button` have `conditions`: `Partial<Record<ButtonConditionType, meta>>`, meta an object, empty for now. `ConditionsField` edits it as a checkbox list; a `submit-button` always has `required-filled` (`LOCKED_BUTTON_CONDITIONS`, checked and locked in the field).
 
 - `required-filled`: every required widget of the button's session has a value. `SessionValidationProvider` (`template-data`) validates it, read with `useSessionValidity`.
 - `useWidgetConditions(widget)` (`template-widget`) gives `{ conditions, isMet, errors }`: each condition of the widget (its `conditions` plus `LOCKED_BUTTON_CONDITIONS` for its type), whether all are met and the unmet ones with their details (`{ type, details }`; `required-filled`: the session's issues, `useSessionIssues`, e.g. "Name is required"); `ButtonWidgetItem` is disabled while `isMet` is `false` and `ButtonConditionTooltip` lists `errors` by condition: a group per unmet condition (warning icon, label from `BUTTON_CONDITION_ITEMS` shared with `ConditionsField`, count), then its details. Outside a form (editor) the validity is unknown, so conditions count as met.
@@ -129,7 +129,7 @@ The value of a `button` or `submit-button` is the list of its clicks, oldest fir
 
 ### Adding a widget type
 
-1. Add the key to `WidgetType` (`@tomato/constants`).
+1. Add the key to `WidgetType` in web (`shared/constants/template.constants.ts`), api (`template-versions.constants.ts`) and collab (`template.constants.ts`).
 2. `template-widget/components/items/<type>-widget-item.tsx` (field component; never wire handlers that matter in the builder, it renders `inert` unless the type is a container). Read other widgets with the `template-data` hooks instead of extra props.
 3. Defaults in `template-widget/constants/widget-settings.constants.ts` and `widget-layouts.constants.ts`; label/icon/group in `widget-items.constants.ts`.
 4. Register the component in `template-widget/components/widget-registry.ts` (override it in `editor-widget-registry.ts` / `form-widget-registry.ts` when a host needs its own version) and the editable keys in `WIDGET_PROPERTY_KEYS` (`template-editor/template-editor.constants.ts`).

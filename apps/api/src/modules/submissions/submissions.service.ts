@@ -4,9 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { ErrorCode } from "@tomato/constants";
 import { EventBusService } from "@tomato/events";
 import type { PaginatedResponse, PaginationQueryDto } from "../../common";
+import { ErrorCode } from "../../common";
 import { buildDisplayDoc, resolveTitle } from "./display/submission-display.mapper";
 import type { CreateSubmissionDto } from "./dto/create-submission.dto";
 import { SubmissionBehaviorsService } from "./submission-behaviors.service";

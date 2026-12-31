@@ -2,7 +2,7 @@
 
 A role is granted create / read / update / delete on a resource. Permissions are defined per role of a department and synced to SpiceDB through [CDC](cdc.md) (see [authorize.md](authorize.md)).
 
-Resources: `PermissionResource` in `@tomato/constants` (only `document` for now). To add one, extend the constant and the department relations / resource permissions in `schema.zed`.
+Resources: `PermissionResource` in the `*.constants.ts` of each app that uses it (web and api `permissions`, authorize `mapper`) (only `document` for now). To add one, extend the constants and the department relations / resource permissions in `schema.zed`.
 
 ## Model
 

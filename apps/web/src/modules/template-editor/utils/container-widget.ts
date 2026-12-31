@@ -1,4 +1,4 @@
-import { SessionNestedType, type WidgetType } from "@tomato/constants";
+import { SessionNestedType, type WidgetType } from "@/shared/constants/template.constants";
 import type { Session, Widget } from "@/shared/types/template.types";
 import { generateId } from "@tomato/protocol";
 import { CONTAINER_WIDGET_TYPES, TOP_LEVEL_WIDGET_TYPES } from "../template-editor.constants";

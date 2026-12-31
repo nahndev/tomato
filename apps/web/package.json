@@ -37,7 +37,6 @@
     "@tanstack/react-query": "^5.104.3",
     "@tomato/canvas": "workspace:*",
     "@tomato/color": "workspace:*",
-    "@tomato/constants": "workspace:*",
     "@tomato/grid": "workspace:*",
     "@tomato/protocol": "workspace:*",
     "@tomato/storage-ui": "workspace:*",

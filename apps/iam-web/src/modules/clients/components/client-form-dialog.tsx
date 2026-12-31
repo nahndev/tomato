@@ -1,8 +1,8 @@
 "use client";
 
 import { FormField } from "@/shared/components/form-field";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
-import { CLIENT_NAME_MAX_LENGTH, ClientType, ErrorCode } from "@tomato/constants";
 import {
   Button,
   Dialog,
@@ -21,6 +21,7 @@ import {
   Typography,
 } from "@tomato/ui";
 import { type FormEvent, useState } from "react";
+import { CLIENT_NAME_MAX_LENGTH, ClientType } from "../clients.constants";
 import type { Client, CreateClientInput } from "../clients.types";
 import { parseUris } from "../clients.utils";
 import { UrisField } from "./uris-field";

@@ -1,8 +1,8 @@
-import { TemplateDocKey, WidgetGroup } from "@tomato/constants";
 import type { Widget } from "@/shared/types/template.types";
 import { SyncHandler, type OnSynced, type SyncDoc } from "@/shared/lib/sync";
 import { WidgetItemList } from "@/modules/template-widget";
-import { SYSTEM_WIDGET_ID_PREFIX } from "../../template-editor.constants";
+import { WidgetGroup } from "@/shared/constants/template.constants";
+import { SYSTEM_WIDGET_ID_PREFIX, TemplateDocKey } from "../../template-editor.constants";
 import { TemplateHandler } from "./template-handler";
 
 const DEFAULT_WIDGET_ITEMS = WidgetItemList.filter((item) => item.group === WidgetGroup.DEFAULT);

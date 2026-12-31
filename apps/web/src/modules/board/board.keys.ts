@@ -1,4 +1,4 @@
-import type { BoardView } from "@tomato/constants";
+import type { BoardView } from "./board.constants";
 import type { BoardAgendaRange } from "./board.types";
 
 export const boardKeys = {

@@ -1,4 +1,4 @@
-import { SUBMISSION_REFER_SEPARATOR } from '@tomato/constants';
+import { SUBMISSION_REFER_SEPARATOR } from './submission.constants';
 
 export interface SubmissionReferParts {
   sourceId: string;

@@ -1,6 +1,6 @@
 import { getFileContentUrl, getFileIdFromContentUrl } from "@/modules/file";
 import { CanvasLayerType, type CanvasLayer, type CanvasValue } from "@tomato/canvas";
-import { MAP_FRAME_DEFAULT_SIZE, MapLayerType } from "@tomato/constants";
+import { MAP_FRAME_DEFAULT_SIZE, MapLayerType } from "./map.constants";
 import type { MapImageLayer, MapLayer, MapPoint, MapValue } from "./map.types";
 
 export function getFirstImage({ layers }: MapValue): MapImageLayer | undefined {

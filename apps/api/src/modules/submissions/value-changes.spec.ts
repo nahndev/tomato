@@ -1,5 +1,5 @@
-import { WidgetType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
+import { WidgetType } from '../template-versions/template-versions.constants';
 import type { SubmissionClocksEntity } from './submissions.types';
 import { MetaChanges, ValueChanges } from './value-changes';
 

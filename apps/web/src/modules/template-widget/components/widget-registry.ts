@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import type { FieldComponent, WidgetComponentRegistry } from "../template-widget.types";
 import { BoardWidgetItem } from "./items/board/board-widget-item";
 import { BreakWidgetItem } from "./items/break/break-widget-item";

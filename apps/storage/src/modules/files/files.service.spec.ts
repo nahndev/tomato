@@ -1,10 +1,9 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { ImageVariant } from '@tomato/constants';
 import type { EventBusService } from '@tomato/events';
 import { describe, expect, it, vi } from 'vitest';
 import type { File } from '../../generated/prisma/client';
 import type { FolderTreeRepository } from '../folder-tree/folder-tree.repository';
-import { IMAGE_VARIANT_MIME_TYPE } from './files.constants';
+import { IMAGE_VARIANT_MIME_TYPE, ImageVariant } from './files.constants';
 import { ImageUploadedEvent } from './files.events';
 import type { FilesRepository } from './files.repository';
 import { FilesService } from './files.service';

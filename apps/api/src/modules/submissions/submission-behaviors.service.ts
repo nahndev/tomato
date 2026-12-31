@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { WidgetBehaviorType } from "@tomato/constants";
 import { SubmissionIdempotencyKey, SubmissionRefer } from "@tomato/protocol";
 import { SubmissionDependenciesService } from "../submission-dependencies/submission-dependencies.service";
+import { WidgetBehaviorType } from "../template-versions/template-versions.constants";
 import type { Widget } from "../template-versions/template-versions.types";
 import type { ApplyChangesContext } from "./apply-changes-context";
 import { SubmissionsRepository } from "./submissions.repository";

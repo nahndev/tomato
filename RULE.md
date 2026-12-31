@@ -25,15 +25,17 @@
 
 - Name: `@tomato/<name>`
 - `apps` → `packages` (one-way). `packages` **must not** import `apps`.
-- `constants`, `protocol` **must not** depend on any framework.
+- `protocol` **must not** depend on any framework.
 - `@tomato/protocol` holds only the shared meaning between apps: a format, key or Json column rule that every app must apply the same way (see `packages/protocol/README.md`). It is not a utils package:
   - MUST NOT add generic helpers, display formatting (dates, bytes, labels), records, request/response types or a rule only one app needs to know (count the apps that share the meaning, not the ones importing the code: a Json column written by web and validated by api is shared).
   - MUST NOT import apps, Prisma, NestJS, React or any runtime-specific API; only plain values in, plain values out.
   - MUST keep every rule implementable in another language: update the **Spec** in `packages/protocol/README.md` with each change.
   - MUST make each key (a string other apps build or read) a stateless class named after it (`SubmissionRefer`, file `submission-refer.ts`) with `static format(parts)` and `static parse(value)` (`<Key>Parts | null`, round-trips `format`); consumers MUST NOT `split` / `join` a key themselves.
   - MUST name the other functions `normalize<Name>` / `generate<Name>`, and classes over a stored value `<Owner><Column>s` (`BoardAgendaSettings` for `agenda_setting`: named after the meaning, never `Json...`; plural to stay apart from the app's record type); one folder per domain.
-  - MUST keep `src/index.ts` as the only `index.ts`, re-exporting every file directly (`export * from './<domain>/<name>';`, sorted); domain folders have no `index.ts`.
+  - MUST keep `src/index.ts` as the only `index.ts`, re-exporting every file except the constants directly (`export * from './<domain>/<name>';`, sorted); domain folders have no `index.ts`.
   - MUST keep every class stateless: static methods only (no constructor, instance or fields), the stored value passed as the first argument, a new value returned instead of mutating it.
+  - MUST keep its own constants in `<domain>/<domain>.constants.ts`, not exported from `src/index.ts`; their values are part of the **Spec**.
+- There is no shared constants package: every app and package declares only the constants it uses, even when another app declares the same one. Keep the values in sync by hand when a contract changes.
 - There is no shared types package: every app declares the types it uses (envelopes, request/response, Json column shapes) in its own code, even when another app declares the same shape. Keep both sides in sync by hand when a contract changes.
 - Records (entities, view models) stay in the app that owns them: backends use the Prisma-generated types (no serialization mappers), web declares its own in `<module>.types.ts`.
 - `ui`, `tailwind-config` are for web only.
@@ -46,8 +48,8 @@
   - a value whose meaning it cannot show by itself (e.g. `MAX_PAGE_SIZE = 100`)
   - a configuration value
   - a fixed set of values, such as statuses, roles, ...
-- MUST put shared constants in `@tomato/constants`
 - MUST put module-specific constants in `<module>.constants.ts`
+- MUST put constants used by several modules of an app in `shared/constants/<name>.constants.ts` (web), or in the module that owns them, `common/` when none does (NestJS)
 
 - MUST NOT use a constant for a normal descriptive string (label, description, ...), even when it is repeated
 - MUST NOT use a constant for a value that already shows its content (e.g. `ZERO = 0`)
@@ -64,7 +66,7 @@
 
 ## Error rules
 
-- MUST use error codes from `@tomato/constants` for returned errors
+- MUST use error codes from the `ErrorCode` of the app for returned errors
 - MUST use custom error instead general error
 
 - MUST NOT hard-code error messages for backend

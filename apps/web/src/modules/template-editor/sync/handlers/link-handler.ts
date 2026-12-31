@@ -1,11 +1,7 @@
+import { LinkDeleteAction, LinkTargetType, WidgetType } from "@/shared/constants/template.constants";
 import { OnSyncEvent, SyncHandler, type SyncDoc } from "@/shared/lib/sync";
 import type { LinkTarget, WidgetLink } from "@/shared/types/template.types";
-import {
-  LinkDeleteAction,
-  LinkTargetType,
-  TemplateDocKey,
-  WidgetType,
-} from "@tomato/constants";
+import { TemplateDocKey } from "../../template-editor.constants";
 import { WidgetPropertyChangedEvent, WidgetRemovedEvent } from "../sync.events";
 import { WidgetHandler } from "./widget-handler";
 

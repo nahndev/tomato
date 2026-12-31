@@ -1,8 +1,7 @@
-import { BoardView } from "@tomato/constants";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import type { Board, BoardAgendaSettingInput, BoardColumn, BoardSummary } from "../board.types";
 import { apiClient } from "@/shared/lib/api-client";
-import { BOARD_LIST_PAGE_SIZE } from "../board.constants";
+import { BOARD_LIST_PAGE_SIZE, BoardView } from "../board.constants";
 import type { CreateBoardInput, UpdateBoardInput } from "../board.schemas";
 
 const BOARDS_URL = "/boards";

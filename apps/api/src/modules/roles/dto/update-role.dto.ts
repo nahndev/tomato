@@ -1,7 +1,7 @@
 import { ApiPropertyOptional, PartialType } from "@nestjs/swagger";
-import { ROLE_DESCRIPTION_MAX_LENGTH, RoleStatus } from "@tomato/constants";
 import { IsIn, IsOptional, IsString, MaxLength, ValidateIf } from "class-validator";
 import { IsHexColor, Trim } from "../../../common";
+import { ROLE_DESCRIPTION_MAX_LENGTH, RoleStatus } from "../roles.constants";
 import { CreateRoleDto } from "./create-role.dto";
 
 export class UpdateRoleDto extends PartialType(CreateRoleDto) {

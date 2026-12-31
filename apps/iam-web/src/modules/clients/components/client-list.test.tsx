@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ClientType } from "@tomato/constants";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ClientType } from "../clients.constants";
 import type { Client } from "../clients.types";
 import { createClient, listClients } from "../services/clients.service";
 import { ClientList } from "./client-list";

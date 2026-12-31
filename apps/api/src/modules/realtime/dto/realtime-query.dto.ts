@@ -1,8 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { REALTIME_ROOMS_SEPARATOR } from '@tomato/constants';
 import { Transform } from 'class-transformer';
 import { ArrayNotEmpty, IsArray, Matches } from 'class-validator';
-import { REALTIME_ROOM_PATTERN } from '../realtime.constants';
+import { REALTIME_ROOM_PATTERN, REALTIME_ROOMS_SEPARATOR } from '../realtime.constants';
 
 export class RealtimeQueryDto {
   @ApiProperty({ type: String, example: 'submission:<uuid>,template:<uuid>' })

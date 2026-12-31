@@ -2,9 +2,9 @@
 
 import { useMe } from "@/modules/auth";
 import { FormField } from "@/shared/components/form-field";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { ErrorCode } from "@tomato/constants";
 import { Button, toast, Typography } from "@tomato/ui";
 import { type FormEvent, useState } from "react";
 import { accountKeys } from "../account.keys";

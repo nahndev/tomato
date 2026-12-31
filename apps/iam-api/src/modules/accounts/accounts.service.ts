@@ -1,6 +1,5 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AccountRole, AccountStatus } from '@tomato/constants';
 import {
   PrismaErrorCode,
   generateSecret,
@@ -12,7 +11,7 @@ import {
 import type { PaginatedResponse } from '../../common';
 import type { Env } from '../../config.schema';
 import { OauthPayloadsRepository } from '../oauth-payloads/oauth-payloads.repository';
-import { PASSWORD_LINK_MAX_AGE_MS } from './accounts.constants';
+import { AccountRole, AccountStatus, PASSWORD_LINK_MAX_AGE_MS } from './accounts.constants';
 import { AccountsRepository } from './accounts.repository';
 import type { PasswordLink, SafeAccount } from './accounts.types';
 import type { CreateAccountDto } from './dto/create-account.dto';

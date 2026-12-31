@@ -1,10 +1,10 @@
-import { STORAGE_FILE_MAX_SIZE } from "@tomato/constants";
 import { Button, cn, Typography } from "@tomato/ui";
 import { TriangleAlertIcon, UploadIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { useDropzone, type Accept, type FileRejection } from "react-dropzone";
 import { useFileSelection } from "../../hooks/use-file-selection";
 import { useFolderTree } from "../../hooks/use-folder-tree";
+import { STORAGE_FILE_MAX_SIZE } from "../../storage.constants";
 import type {
   FileBrowserItem,
   FileBrowserTreeNode,

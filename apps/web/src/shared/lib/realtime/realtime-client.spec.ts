@@ -1,5 +1,5 @@
-import { RealtimeEvent } from "@tomato/constants";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RealtimeEvent } from "./realtime.constants";
 
 class FakeEventSource extends EventTarget {
   static instances: FakeEventSource[] = [];

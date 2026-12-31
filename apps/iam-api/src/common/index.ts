@@ -1,4 +1,5 @@
 export * from './common.constants';
+export * from './error-code.constants';
 export * from './crypto';
 export * from './http-exception.filter';
 export * from './too-many-requests.exception';

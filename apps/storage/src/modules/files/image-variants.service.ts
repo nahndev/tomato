@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ImageVariant } from '@tomato/constants';
 import sharp from 'sharp';
-import { IMAGE_VARIANT_SIZES } from './files.constants';
+import { IMAGE_VARIANT_SIZES, ImageVariant } from './files.constants';
 import { FilesStorage } from './files.storage';
 
 @Injectable()

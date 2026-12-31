@@ -1,6 +1,6 @@
-import { GroupType } from "@tomato/constants";
 import { Button, Typography } from "@tomato/ui";
 import { Building2Icon, UserIcon } from "lucide-react";
+import { GroupType } from "../../storage.constants";
 import type { StorageGroup } from "../../storage.types";
 
 interface GroupSidebarProps {

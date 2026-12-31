@@ -1,4 +1,4 @@
-import type { WidgetType } from "@tomato/constants";
+import type { WidgetType } from "@/shared/constants/template.constants";
 import type { WidgetProperties } from "@/shared/types/template.types";
 import type { ComponentType } from "react";
 

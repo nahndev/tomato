@@ -1,5 +1,4 @@
-import type { PermissionResource } from "@tomato/constants";
-import type { PermissionFlag } from "./permissions.constants";
+import type { PermissionFlag, PermissionResource } from "./permissions.constants";
 
 export interface PermissionResourceRef {
   type: PermissionResource;

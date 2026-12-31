@@ -1,6 +1,6 @@
 "use client";
 
-import { RecipientType } from "@tomato/constants";
+import { RecipientType } from "@/shared/constants/template.constants";
 import type { Recipient } from "@/shared/types/template.types";
 import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Typography } from "@tomato/ui";
 import { PlusIcon, Trash2Icon } from "lucide-react";

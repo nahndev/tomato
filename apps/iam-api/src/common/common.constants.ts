@@ -1,5 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
+import { ErrorCode } from './error-code.constants';
+
+export const PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MAX_LENGTH = 200;
 
 export const HttpStatusErrorCode: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ErrorCode.VALIDATION_FAILED,

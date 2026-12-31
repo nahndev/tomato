@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
-import { AVATAR_MAX_SIZE } from '@tomato/constants';
 import type { PaginatedResponse } from '../../common';
 import { StorageFileClient, detectImageType } from '../../common';
 import { DepartmentsService } from '../departments/departments.service';
@@ -7,6 +6,7 @@ import type { CreateUserDto } from './dto/create-user.dto';
 import type { ListAllUsersQueryDto } from './dto/list-all-users-query.dto';
 import type { ListUsersQueryDto } from './dto/list-users-query.dto';
 import type { UpdateUserDto } from './dto/update-user.dto';
+import { AVATAR_MAX_SIZE } from './users.constants';
 import { UsersRepository } from './users.repository';
 import type { UserSetting, UserWithRelations } from './users.types';
 

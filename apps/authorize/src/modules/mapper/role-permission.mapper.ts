@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { PermissionAction, PermissionResource } from "@tomato/constants";
-import { ItemRelation, SpiceDbObject } from "../spicedb/spicedb.constants";
+import { ItemRelation, PermissionAction, SpiceDbObject } from "../spicedb/spicedb.constants";
 import type { SpiceDbRef, SpiceDbRelationship } from "../spicedb/spicedb.types";
+import { PermissionResource } from "./mapper.constants";
 import { rolePermissionRowSchema } from "./mapper.schemas";
 import type { RelationshipMapper } from "./relationship-mapper.types";
 

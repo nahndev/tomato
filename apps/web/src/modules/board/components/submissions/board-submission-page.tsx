@@ -1,9 +1,9 @@
 "use client";
 
 import { PageLayout } from "@/modules/system";
-import { BoardView } from "@tomato/constants";
 import { Spinner } from "@tomato/ui";
 import { notFound } from "next/navigation";
+import { BoardView } from "../../board.constants";
 import { useBoard } from "../../hooks/use-board";
 import { BoardSubmissions } from "./board-submissions";
 

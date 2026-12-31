@@ -1,11 +1,11 @@
 "use client";
 
-import { BoardView } from "@tomato/constants";
 import { DataState, toast, Typography } from "@tomato/ui";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { getSubmissionPath } from "@/modules/submission-dependency";
 import { PageActionPortal } from "@/modules/system";
+import { BoardView } from "../../board.constants";
 import { useBoardSubmissions } from "../../hooks/use-board-submissions";
 import { BoardAgendaView } from "../views/board-agenda-view";
 import { BoardTableView } from "../views/board-table-view";

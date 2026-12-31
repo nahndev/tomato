@@ -1,7 +1,7 @@
 "use client";
 
 import { UserFilePicker } from "@/modules/file";
-import { GroupType, ImageVariant } from "@tomato/constants";
+import { GroupType, ImageVariant } from "@/shared/constants/storage.constants";
 import { Avatar } from "@tomato/storage-ui";
 import { useState } from "react";
 import { AVATAR_PICKER_OPTIONS } from "../user.constants";

@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import type { Session, Widget } from "@/shared/types/template.types";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";

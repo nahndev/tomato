@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { ImageVariant } from '@tomato/constants';
 import { IsIn, IsOptional } from 'class-validator';
+import { ImageVariant } from '../files.constants';
 
 export class FileContentQueryDto {
   @ApiPropertyOptional({

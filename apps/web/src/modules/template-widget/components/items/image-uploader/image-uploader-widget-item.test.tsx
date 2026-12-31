@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ImageUploaderWidgetItem } from "./image-uploader-widget-item";

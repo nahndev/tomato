@@ -1,3 +1,15 @@
+export const SubmissionDocKey = {
+  VALUES: "values",
+  META: "meta",
+} as const;
+export type SubmissionDocKey = (typeof SubmissionDocKey)[keyof typeof SubmissionDocKey];
+
+export const SubmissionDocMetaKey = {
+  TITLE: "title",
+  UPDATED: "updated",
+} as const;
+export type SubmissionDocMetaKey = (typeof SubmissionDocMetaKey)[keyof typeof SubmissionDocMetaKey];
+
 export const SUBMISSION_SHORT_ID_LENGTH = 8;
 export const MAX_BREADCRUMB_ANCESTORS = 3;
 export const CHILDREN_MENU_CLOSE_DELAY_MS = 200;

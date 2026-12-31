@@ -1,8 +1,8 @@
-import type { PermissionAction } from "@tomato/constants";
 import { Checkbox, Label, Typography } from "@tomato/ui";
 import { PERMISSION_ACTIONS, PermissionFlag } from "../permissions.constants";
 import type { RolePermission } from "../permissions.types";
 import type { Role } from "@/modules/roles";
+import type { PermissionAction } from "../permissions.constants";
 
 interface RolePermissionSetupProps {
   role: Role;

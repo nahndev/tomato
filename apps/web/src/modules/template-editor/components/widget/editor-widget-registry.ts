@@ -1,5 +1,5 @@
-import { WidgetType } from "@tomato/constants";
 import { WidgetComponents, type WidgetComponentRegistry } from "@/modules/template-widget";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { EditorCanvasWidgetItem } from "./editor-canvas-widget-item";
 import { EditorMixedViewWidgetItem } from "./editor-mixed-view-widget-item";
 import { EditorRepeatViewWidgetItem } from "./editor-repeat-view-widget-item";

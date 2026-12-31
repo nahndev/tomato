@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SubmissionDocKey } from '@tomato/constants';
 import type { SubmissionValueEntries } from './submission.types';
 import { SubmissionDocumentName } from '@tomato/protocol';
 import type * as Y from 'yjs';
 import { SubmissionApiClient } from './submission-api.client';
+import { SubmissionDocKey } from './submission.constants';
 
 /** The Yjs item behind a map key; its clock changes every time the key is written. */
 interface YMapInternals {

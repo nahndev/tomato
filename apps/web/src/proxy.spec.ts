@@ -1,4 +1,4 @@
-import { SESSION_COOKIE } from "@tomato/constants";
+import { SESSION_COOKIE } from "@/shared/constants/auth.constants";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { proxy } from "./proxy";

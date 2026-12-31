@@ -1,5 +1,19 @@
-import { ImageMimeType, ImageVariant } from '@tomato/constants';
 import type { Prisma } from '../../generated/prisma/client';
+
+export const STORAGE_FILE_MAX_SIZE = 20 * 1024 * 1024;
+
+export const ImageMimeType = {
+  PNG: 'image/png',
+  JPEG: 'image/jpeg',
+  WEBP: 'image/webp',
+} as const;
+export type ImageMimeType = (typeof ImageMimeType)[keyof typeof ImageMimeType];
+
+export const ImageVariant = {
+  SMALL: 'small',
+  MEDIUM: 'medium',
+} as const;
+export type ImageVariant = (typeof ImageVariant)[keyof typeof ImageVariant];
 
 export const FILE_UPLOAD_FIELD = 'file';
 export const FILE_DOWNLOAD_DISPOSITION = 'attachment';

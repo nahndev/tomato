@@ -1,6 +1,6 @@
-import { MapLayerType } from '@tomato/constants';
 import type { MapLayer, MapPoint, MapValue } from './maps.types';
 import type { AnyMapLayerDto, MapValueDto } from './dto/map-value.dto';
+import { MapLayerType } from './maps.constants';
 
 export function toMapValue({ frame, layers, viewport }: MapValueDto): MapValue {
   const { transform } = viewport;

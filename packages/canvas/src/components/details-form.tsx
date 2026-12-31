@@ -1,8 +1,8 @@
 "use client";
 
-import { MAP_PIN_DESCRIPTION_MAX_LENGTH, MAP_PIN_LABEL_MAX_LENGTH } from "@tomato/constants";
 import { Input, Textarea } from "@tomato/ui";
 import { useState } from "react";
+import { MAP_PIN_DESCRIPTION_MAX_LENGTH, MAP_PIN_LABEL_MAX_LENGTH } from "../canvas.constants";
 import type { CanvasLayerDetails } from "../canvas.types";
 
 interface DetailsFormProps {

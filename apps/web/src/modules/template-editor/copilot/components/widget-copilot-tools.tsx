@@ -1,10 +1,10 @@
 "use client";
 
 import { useAgentContext, useFrontendTool } from "@copilotkit/react-core/v2";
-import type { WidgetType } from "@tomato/constants";
 import { generateId } from "@tomato/protocol";
 import { z } from "zod";
 import { WidgetItemList, WidgetItems } from "@/modules/template-widget";
+import type { WidgetType } from "@/shared/constants/template.constants";
 import { useTemplateSnapshot } from "../../components/provider/template-snapshot-provider";
 import { useSessionActions } from "../../sync/hooks/use-session-actions";
 import { useWidgetActions } from "../../sync/hooks/use-widget-actions";

@@ -1,8 +1,8 @@
 import { Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Server } from '@hocuspocus/server';
-import { ErrorCode } from '@tomato/constants';
 import type * as Y from 'yjs';
+import { ErrorCode } from '../../common';
 import type { Env } from '../../config.schema';
 import { DOCUMENT_STORE_DEBOUNCE_MS, DOCUMENT_STORE_MAX_DEBOUNCE_MS } from './collab.constants';
 import { SubmissionService } from '../submission/submission.service';

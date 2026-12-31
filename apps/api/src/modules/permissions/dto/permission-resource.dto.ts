@@ -1,7 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { PermissionResource } from "@tomato/constants";
 import { IsIn, Matches } from "class-validator";
-import { PERMISSION_RESOURCE_ID_PATTERN } from "../permissions.constants";
+import { PERMISSION_RESOURCE_ID_PATTERN, PermissionResource } from "../permissions.constants";
 
 export class PermissionResourceDto {
   @ApiProperty({ enum: Object.values(PermissionResource) })

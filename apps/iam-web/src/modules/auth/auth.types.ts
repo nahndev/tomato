@@ -1,4 +1,4 @@
-import type { AccountRole, AccountStatus } from "@tomato/constants";
+import type { AccountRole, AccountStatus } from "@/shared/constants/account.constants";
 
 export interface Account {
   id: string;

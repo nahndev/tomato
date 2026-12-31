@@ -1,8 +1,8 @@
-import { TemplateDocKey, WidgetType } from "@tomato/constants";
 import type { Widget, WidgetProperties } from "@/shared/types/template.types";
 import { OnSyncEvent, SyncHandler, type SyncDoc } from "@/shared/lib/sync";
 import { WidgetItems } from "@/modules/template-widget";
-import { CONTENT_SESSION_KEYS } from "../../template-editor.constants";
+import { WidgetType } from "@/shared/constants/template.constants";
+import { CONTENT_SESSION_KEYS, TemplateDocKey } from "../../template-editor.constants";
 import {
   WidgetAddedEvent,
   WidgetPropertyChangedEvent,

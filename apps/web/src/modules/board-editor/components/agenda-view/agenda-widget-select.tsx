@@ -1,6 +1,6 @@
 "use client";
 
-import type { WidgetType } from "@tomato/constants";
+import type { WidgetType } from "@/shared/constants/template.constants";
 import {
   Select,
   SelectContent,

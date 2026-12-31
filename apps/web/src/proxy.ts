@@ -1,4 +1,4 @@
-import { SESSION_COOKIE } from "@tomato/constants";
+import { SESSION_COOKIE } from "@/shared/constants/auth.constants";
 import { type NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {

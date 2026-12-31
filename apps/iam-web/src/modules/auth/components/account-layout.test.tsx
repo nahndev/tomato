@@ -1,6 +1,7 @@
+import { AccountRole } from "@/shared/constants/account.constants";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { startLogin } from "@/shared/lib/login-url";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AccountRole, ErrorCode } from "@tomato/constants";
 import { render, screen, waitFor } from "@testing-library/react";
 import { AxiosError, type AxiosResponse } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";

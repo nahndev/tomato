@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { WidgetType } from '@tomato/constants';
 import type { EventBusService } from '@tomato/events';
 import type { TemplateSnapshot } from '../template-versions/template-versions.types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SubmissionDependenciesService } from '../submission-dependencies/submission-dependencies.service';
+import { WidgetType } from '../template-versions/template-versions.constants';
 import { SubmissionBehaviorsService } from './submission-behaviors.service';
 import { SubmissionMetaService } from './submission-meta.service';
 import { SubmissionValuesService } from './submission-values.service';

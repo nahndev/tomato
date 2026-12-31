@@ -1,6 +1,6 @@
 "use client";
 
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { Checkbox, Label, Typography } from "@tomato/ui";
 import type { TemplateSnapshot } from "@/shared/types/template.types";
 import type { PropertyFieldProps } from "../../../../template-editor.types";

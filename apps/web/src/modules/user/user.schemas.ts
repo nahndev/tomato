@@ -1,11 +1,11 @@
+import { z } from "zod";
 import {
   USER_ADDRESS_FIELD_MAX_LENGTH,
   USER_ADDRESS_MAX_COUNT,
   USER_EID_MAX_LENGTH,
   USER_POSTAL_CODE_MAX_LENGTH,
   USER_TEL_PATTERN,
-} from "@tomato/constants";
-import { z } from "zod";
+} from "./user.constants";
 
 const NAME_MAX_LENGTH = 100;
 

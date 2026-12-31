@@ -1,8 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
 import type { ApiErrorResponse } from '../api.types';
 import type { Response } from 'express';
 import { HttpStatusErrorCode } from '../common.constants';
+import { ErrorCode } from '../error-code.constants';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {

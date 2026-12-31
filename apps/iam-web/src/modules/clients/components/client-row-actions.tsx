@@ -1,4 +1,3 @@
-import { ClientType } from "@tomato/constants";
 import {
   Button,
   ConfirmDialog,
@@ -10,6 +9,7 @@ import {
 } from "@tomato/ui";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
+import { ClientType } from "../clients.constants";
 import type { Client } from "../clients.types";
 
 interface ClientRowActionsProps {

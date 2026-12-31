@@ -1,4 +1,4 @@
-import { SessionConditionType } from "@tomato/constants";
+import { SessionConditionType } from "@/shared/constants/template.constants";
 import { describe, expect, it } from "vitest";
 import { evaluateSessionCondition } from "./session-condition";
 

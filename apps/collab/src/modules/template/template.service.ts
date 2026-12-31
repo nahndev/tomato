@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { TemplateDocKey, type WidgetBehaviorType } from '@tomato/constants';
 import type { GridLayout, Session, TemplateSnapshot, Widget, WidgetLink } from './template.types';
 import { TemplateDocumentName } from '@tomato/protocol';
 import type * as Y from 'yjs';
 import { CollabGateway } from '../collab/collab.gateway';
+import { TemplateDocKey, type WidgetBehaviorType } from './template.constants';
 
 export function toTemplateSnapshot(doc: Y.Doc): TemplateSnapshot {
   return {

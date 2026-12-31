@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { GroupType } from '@tomato/constants';
 import { PrismaService } from '../../common';
 import type { Group as GroupEntity, Prisma } from '../../generated/prisma/client';
 import { ROOT_FOLDER_NAME } from '../folders/folders.constants';
+import type { GroupType } from './groups.constants';
 import type { GroupWithRootFolder } from './groups.types';
 
 // `user` sorts after `department`, so a user's own group opens first.

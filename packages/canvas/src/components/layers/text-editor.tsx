@@ -1,9 +1,8 @@
 "use client";
 
-import { MAP_TEXT_MAX_LENGTH } from "@tomato/constants";
 import { cn } from "@tomato/ui";
 import { useState, type KeyboardEvent } from "react";
-import { CanvasLayerType } from "../../canvas.constants";
+import { CanvasLayerType, MAP_TEXT_MAX_LENGTH } from "../../canvas.constants";
 import type { CanvasTextLayer } from "../../canvas.types";
 import { useCanvas, useCanvasStore, useCanvasValue } from "../state-provider";
 import { textStyle } from "./text-layer";

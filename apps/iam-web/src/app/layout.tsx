@@ -1,10 +1,11 @@
 import { QueryProvider } from "@/shared/providers/query-provider";
-import { DEFAULT_THEME } from "@tomato/constants";
 import { Toaster } from "@tomato/ui";
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
+
+const DEFAULT_THEME = "tomato";
 
 const roboto = Roboto({
   subsets: ["latin", "vietnamese"],

@@ -1,11 +1,11 @@
 "use client";
 
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
-import { ClientType, ErrorCode } from "@tomato/constants";
 import { Button, DataState, DataTable, toast, Typography, type DataTableColumn } from "@tomato/ui";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { ClientColumn } from "../clients.constants";
+import { ClientColumn, ClientType } from "../clients.constants";
 import type { Client, ClientCredentials, CreateClientInput } from "../clients.types";
 import { useClients } from "../hooks/use-clients";
 import { renewClientSecret } from "../services/clients.service";

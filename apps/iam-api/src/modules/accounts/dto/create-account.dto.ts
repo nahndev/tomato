@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AccountRole } from '@tomato/constants';
 import { IsIn } from 'class-validator';
 import { IsAccountEmail, IsUndefinable } from '../../../common';
+import { AccountRole } from '../accounts.constants';
 
 export class CreateAccountDto {
   @ApiProperty({ format: 'email' })

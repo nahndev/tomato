@@ -1,8 +1,8 @@
 import { COLUMN_WIDTH, CONTAINER_MIN_HEIGHT, GRID_COLUMNS } from "@tomato/grid";
-import { LinkTargetType, SessionConditionType } from "@tomato/constants";
 import * as R from "remeda";
 import type { GridLayout, Session, SessionCondition, TemplateSnapshot, Widget } from "@/shared/types/template.types";
 import { DEFAULT_LAYOUT, WidgetItemList, sortOptions } from "@/modules/template-widget";
+import { LinkTargetType, SessionConditionType } from "@/shared/constants/template.constants";
 import { WIDGET_PROPERTY_KEYS } from "../../template-editor.constants";
 import type { WidgetPropertyKey } from "../../template-editor.types";
 import { richTextStateToText } from "./rich-text";

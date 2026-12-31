@@ -1,8 +1,8 @@
 import { BadRequestException, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
-import { AVATAR_MAX_SIZE } from '@tomato/constants';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { DepartmentsService } from '../departments/departments.service';
 import type { StorageFileClient } from '../../common';
+import { AVATAR_MAX_SIZE } from './users.constants';
 import type { UsersRepository } from './users.repository';
 import { UsersService } from './users.service';
 import type { UserListFilter, UserUpdateData, UserWithRelations } from './users.types';

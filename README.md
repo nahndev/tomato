@@ -48,7 +48,6 @@
 │           ├── common/         # guard, filter, interceptor, pipe (HttpExceptionFilter, ZodValidationPipe)
 │           └── main.ts
 ├── packages/
-│   ├── constants/              # shared constants (error code, ...)
 │   ├── events/                 # Nest domain events (EventsModule, EventBusService, @OnDomainEvent)
 │   ├── protocol/               # rules every app follows the same way (formats, keys, Json columns)
 │   ├── ui/                     # shared UI components (shadcn/ui)
@@ -98,7 +97,6 @@ Usually only a part of the project is needed. Each command runs in its own termi
 
 ## 4. Shared Packages
 
-- `@tomato/constants`: constants, error codes
 - `@tomato/protocol`: the shared meaning between apps: id/color/room/document/refer formats and Json column operations, framework- and language-independent; spec and what belongs there in [packages/protocol/README.md](packages/protocol/README.md)
 - `@tomato/config`: env validation (zod) + `@nestjs/config` module for Nest apps (api, collab, copilot, authorize, storage, iam-api)
 - `@tomato/events`: in-process domain events for Nest apps: `EventsModule` (global), `EventBusService.emit(new SomethingEvent())`, `@OnDomainEvent(SomethingEvent)`; events extend `DomainEvent` and are routed by class name (unique per app)
@@ -173,14 +171,14 @@ Each tone, role or semantic, has 14 values: `--<tone>` (solid), `-foreground`, `
 
 **Themes**
 
-- One palette = one theme. Add one: copy `twilight.css`, rename its selectors, replace the values, `@import` it in `theme/themes/index.css`, add the name to `Theme` (`@tomato/constants`), run `pnpm lint`.
+- One palette = one theme. Add one: copy `twilight.css`, rename its selectors, replace the values, `@import` it in `theme/themes/index.css`, add the name to `Theme` (`apps/web/src/modules/theme/theme.constants.ts`), run `pnpm lint`.
 - Generate one from a 3-5 color palette: `/theme` (or `pnpm --filter @tomato/tailwind-config theme <name> <hex>...`).
 - Selectors: light `[data-theme="<name>"]`; dark `[data-theme="<name>"].dark, .dark [data-theme="<name>"]`. Switch with `data-theme` on `<html>` or any element (nested scopes work); put `dark` on `<html>` or an ancestor of the `data-theme` element.
 - `pnpm lint` fails when a token is missing, a value is not a hex color, or text contrast is below 4.5:1 (control outline below 3:1); focus rings below 3:1 are warnings. Semantic tones are also checked against every theme's surfaces.
 
 ## 5. Error Handling
 
-- The `ErrorCode` object is declared in `@tomato/constants`. The api returns only `code`; display messages are defined by each app per `code` (no hard-coded messages in the api or shared packages).
+- The `ErrorCode` object is declared by each app (`common/error-code.constants.ts`, `shared/constants/error-code.constants.ts` in web and iam-web); keep the codes the same. The api returns only `code`; display messages are defined by each app per `code` (no hard-coded messages in the api or shared packages).
 - The api returns errors as `ApiErrorResponse` (`common/api.types.ts`; the web declares the same shape in `shared/types/api.types.ts`): `{ error: { code, details? } }`, produced by `HttpExceptionFilter`. Currently `code` is derived from the HTTP status (`HttpStatusErrorCode`).
 - Api validates input with DTO classes (`class-validator`) via the global `ValidationPipe` (`createValidationPipe`); validation errors are in `error.details` (`{ field: string[] }`). Web defines its own zod schemas when needed.
 - Web: `shared/lib/api-client.ts` exports the axios instance `apiClient` and `getApiError(error)` to read `ApiError` from an axios error.

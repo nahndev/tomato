@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { DisplayBucket, ValueType } from '@tomato/constants';
 import { PrismaService } from '../../common';
 import type { Prisma } from '../../generated/prisma/client';
+import { ValueType } from '../boards/boards.constants';
 import {
+  DisplayBucket,
   LATEST_TEMPLATE_VERSION_INCLUDE,
   SUBMISSION_CLOCKS_INCLUDE,
   SUBMISSION_CREATOR_SELECT,

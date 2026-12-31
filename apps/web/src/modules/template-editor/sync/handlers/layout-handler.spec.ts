@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { describe, expect, it, vi } from "vitest";
 import { SyncDoc } from "@/shared/lib/sync";
 import { LayoutUpdatedEvent } from "../sync.events";

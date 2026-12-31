@@ -1,6 +1,7 @@
-import { TemplateDocKey, type WidgetBehaviorType } from "@tomato/constants";
+import { type WidgetBehaviorType } from "@/shared/constants/template.constants";
 import type { GridLayout, Session, TemplateSnapshot, Widget, WidgetLink } from "@/shared/types/template.types";
 import type * as Y from "yjs";
+import { TemplateDocKey } from "../template-editor.constants";
 
 export function readTemplateSnapshot(doc: Y.Doc): TemplateSnapshot {
   return {

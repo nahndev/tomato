@@ -1,9 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { DisplayType, ValueType } from '@tomato/constants';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PaginationQueryDto } from '../../../common';
 import type { SubmissionsService } from '../../submissions/submissions.service';
 import type { SubmissionFilter } from '../../submissions/submissions.types';
+import { DisplayType, ValueType } from '../boards.constants';
 import type { BoardsService } from '../boards.service';
 import type { BoardColumn, BoardEntity } from '../boards.types';
 import type { BoardTableRepository } from './board-table.repository';

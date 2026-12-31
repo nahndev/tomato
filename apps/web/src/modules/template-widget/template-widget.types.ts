@@ -1,4 +1,4 @@
-import type { WidgetGroup, WidgetType } from "@tomato/constants";
+import type { WidgetGroup, WidgetType } from "@/shared/constants/template.constants";
 import type { GridLayout, Widget, WidgetProperties } from "@/shared/types/template.types";
 import type { ComponentType } from "react";
 import type { ReferStepStatus } from "./template-widget.constants";

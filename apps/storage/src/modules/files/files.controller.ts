@@ -18,7 +18,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { STORAGE_FILE_MAX_SIZE } from '@tomato/constants';
 import type { Response } from 'express';
 import { CreateFileDto } from './dto/create-file.dto';
 import { FileContentQueryDto } from './dto/file-content-query.dto';
@@ -29,6 +28,7 @@ import {
   FILE_DOWNLOAD_DISPOSITION,
   FILE_REVALIDATE_CACHE_CONTROL,
   FILE_UPLOAD_FIELD,
+  STORAGE_FILE_MAX_SIZE,
 } from './files.constants';
 import { FilesService } from './files.service';
 import type { FileEntity, UploadedStorageFile } from './files.types';

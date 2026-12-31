@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { RealtimeEvent, RealtimeRoom } from '@tomato/constants';
 import { RealtimeRoomName } from '@tomato/protocol';
 import { OnDomainEvent } from '@tomato/events';
+import { RealtimeEvent, RealtimeRoom } from '../realtime/realtime.constants';
 import { RealtimeService } from '../realtime/realtime.service';
 import { SubmissionDependenciesChangedEvent } from './submission-dependencies.events';
 import type { SubmissionListChangedPayload } from '../submissions/submissions.types';

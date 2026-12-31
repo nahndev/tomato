@@ -1,4 +1,31 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { WidgetType } from '../template-versions/template-versions.constants';
+
+export const DisplayBucket = {
+  ENTITY: 'entity',
+  DATE: 'date',
+  TEXT: 'text',
+} as const;
+export type DisplayBucket = (typeof DisplayBucket)[keyof typeof DisplayBucket];
+
+export const SubmissionDocMetaKey = {
+  TITLE: 'title',
+  UPDATED: 'updated',
+} as const;
+export type SubmissionDocMetaKey = (typeof SubmissionDocMetaKey)[keyof typeof SubmissionDocMetaKey];
+
+/** A widget of these types can give its value as the title of the submission (`isSubmissionTitle`). */
+export const SUBMISSION_TITLE_WIDGET_TYPES: readonly WidgetType[] = [
+  WidgetType.TEXT,
+  WidgetType.TEXT_AREA,
+  WidgetType.NUMBER,
+  WidgetType.DATE,
+  WidgetType.DATETIME,
+  WidgetType.TIME,
+  WidgetType.SELECT,
+  WidgetType.CHECKBOX,
+  WidgetType.RADIO,
+];
 
 export const SUBMISSION_TITLE_MAX_LENGTH = 200;
 export const SUBMISSION_INCLUDE = { templateVersion: { select: { templateId: true } } } satisfies Prisma.SubmissionInclude;

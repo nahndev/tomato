@@ -1,3 +1,11 @@
+export const RoleStatus = {
+  ACTIVE: "active",
+  INACTIVE: "inactive",
+} as const;
+export type RoleStatus = (typeof RoleStatus)[keyof typeof RoleStatus];
+
+export const ROLE_DESCRIPTION_MAX_LENGTH = 500;
+
 export const ROLE_LIST_PAGE_SIZE = 100;
 export const ROLE_AUTO_SAVE_DELAY = 800;
 export const ROLE_DRAWER_WIDTH = 720;

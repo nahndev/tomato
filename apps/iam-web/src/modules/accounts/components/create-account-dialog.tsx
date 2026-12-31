@@ -2,8 +2,9 @@
 
 import type { Account } from "@/modules/auth";
 import { FormField } from "@/shared/components/form-field";
+import { AccountRole } from "@/shared/constants/account.constants";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
-import { AccountRole, ErrorCode } from "@tomato/constants";
 import {
   Button,
   Checkbox,

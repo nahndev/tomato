@@ -1,7 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
-import { ErrorCode, SubmissionDocMetaKey } from '@tomato/constants';
+import { ErrorCode } from '../../common';
 import type { Template } from '../../generated/prisma/client';
 import type { TemplateSnapshot, TemplateVersionEntity } from '../template-versions/template-versions.types';
+import { SubmissionDocMetaKey } from './submissions.constants';
 import type { SubmissionClocksEntity, SubmissionCreator } from './submissions.types';
 
 type ApplyChangesSource = Pick<SubmissionClocksEntity, 'createdAt' | 'updatedAt'> &

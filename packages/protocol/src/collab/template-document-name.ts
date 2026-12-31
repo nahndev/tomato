@@ -1,4 +1,4 @@
-import { TEMPLATE_DOCUMENT_PREFIX } from '@tomato/constants';
+import { TEMPLATE_DOCUMENT_PREFIX } from './collab.constants';
 
 export interface TemplateDocumentNameParts {
   templateId: string;

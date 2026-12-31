@@ -1,8 +1,7 @@
 "use client";
 
-import { DEFAULT_THEME, Theme } from "@tomato/constants";
 import { useCallback, useSyncExternalStore } from "react";
-import { THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "../theme.constants";
+import { DEFAULT_THEME, Theme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "../theme.constants";
 import { resolveTheme } from "../theme.utils";
 
 function subscribe(onChange: () => void) {

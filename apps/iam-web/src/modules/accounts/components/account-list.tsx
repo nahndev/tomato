@@ -1,8 +1,9 @@
 "use client";
 
 import { type Account, useMe } from "@/modules/auth";
+import { AccountRole, AccountStatus } from "@/shared/constants/account.constants";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
-import { AccountRole, AccountStatus, ErrorCode } from "@tomato/constants";
 import { Badge, Button, DataState, DataTable, Input, toast, Typography, type DataTableColumn } from "@tomato/ui";
 import { useEffect, useState } from "react";
 import { AccountColumn, SEARCH_DELAY_MS } from "../accounts.constants";

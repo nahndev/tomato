@@ -1,6 +1,5 @@
-import { MapPinIcon } from "@tomato/constants";
 import { describe, expect, it } from "vitest";
-import { PIN_ICONS } from "../canvas.constants";
+import { MapPinIcon, PIN_ICONS } from "../canvas.constants";
 import { getPinIcon } from "./pin-icon.utils";
 
 describe("getPinIcon", () => {

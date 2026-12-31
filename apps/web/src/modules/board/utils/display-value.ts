@@ -1,4 +1,5 @@
-import { DisplayBucket, ValueType } from "@tomato/constants";
+import { ValueType } from "@/shared/constants/board.constants";
+import { DisplayBucket } from "../board.constants";
 import type { Submission, SubmissionDisplayValue } from "../board.types";
 
 export function parseLabel(value: SubmissionDisplayValue | undefined): string | null {

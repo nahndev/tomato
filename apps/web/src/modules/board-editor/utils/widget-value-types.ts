@@ -1,4 +1,5 @@
-import type { DisplayType, ValueType, WidgetType } from "@tomato/constants";
+import type { DisplayType, ValueType } from "@/shared/constants/board.constants";
+import type { WidgetType } from "@/shared/constants/template.constants";
 import { WIDGET_VALUE_TYPES } from "../constants/widget-value-types.constants";
 
 export function getValueTypes(type: WidgetType): ValueType[] {

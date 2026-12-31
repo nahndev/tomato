@@ -1,6 +1,6 @@
-import { TODO_TAG_NAME_MAX_LENGTH } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import { normalizeTodoTagName } from './todo-tag-name';
+import { TODO_TAG_NAME_MAX_LENGTH } from './todo.constants';
 
 describe('normalizeTodoTagName', () => {
   it.each([

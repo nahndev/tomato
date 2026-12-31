@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonActionType } from "@tomato/constants";
+import { ButtonActionType } from "@/shared/constants/template.constants";
 import type { ButtonAction } from "@/shared/types/template.types";
 import { Button, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Typography } from "@tomato/ui";
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, Trash2Icon } from "lucide-react";

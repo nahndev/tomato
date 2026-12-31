@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
 import { BoardAgendaSettings, BoardTableSettings } from '@tomato/protocol';
 import type { PaginatedResponse } from '../../common';
 import type { PaginationQueryDto } from '../../common';
+import { ErrorCode } from '../../common';
 import type { CreateBoardDto } from './dto/create-board.dto';
 import type { UpdateBoardDto } from './dto/update-board.dto';
 import { BoardsRepository } from './boards.repository';

@@ -1,6 +1,5 @@
 "use client";
 
-import { SessionConditionType, WidgetType } from "@tomato/constants";
 import type { SessionCondition } from "@/shared/types/template.types";
 import {
   AlertDialog,
@@ -30,6 +29,7 @@ import {
 import { Settings2Icon } from "lucide-react";
 import { useState } from "react";
 import { WidgetItems } from "@/modules/template-widget";
+import { SessionConditionType, WidgetType } from "@/shared/constants/template.constants";
 import { useSessionSnapshot } from "../../hooks/use-session-snapshot";
 import { useTemplateSnapshot } from "../provider/template-snapshot-provider";
 import { useTopLevelSessions } from "../../hooks/use-top-level-sessions";

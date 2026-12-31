@@ -16,7 +16,7 @@ Add code here only when **all** of these are true:
 | --- | --- |
 | Records that only look the same (an entity in api, a view model in web) | Each app declares its own (`RULE.md` → Packages) |
 | Request/response types, DTOs, zod schemas | Each app |
-| Constants (prefixes, separators, enums) | `@tomato/constants`; the functions here read them |
+| Constants an app uses outside these functions | Each app declares its own |
 | Display formatting (`describeTimeAgo`, `formatBytes`, labels, locale text) | The app or package that renders it (`apps/web/src/shared/lib`, `@tomato/storage-ui`) |
 | Generic helpers (`isDefined`, array/string utilities) | Inline, or the consumer's own `utils/` |
 | A rule only one app needs to know (count the apps that share the meaning, not the importers: a Json column web writes and api validates is shared) | That app |
@@ -27,12 +27,13 @@ Add code here only when **all** of these are true:
 src/
 ├── index.ts            # export * from './<domain>/<name>'; every file, sorted
 ├── <domain>/           # id, color, realtime, collab, submission, board, ...
+│   ├── <domain>.constants.ts  # its prefixes, separators, limits; not exported
 │   ├── <name>.ts       # one key / value per file
 │   └── <name>.spec.ts  # every rule has a test
 ```
 
 - One folder per domain the contract belongs to; files follow `RULE.md` naming (`kebab-case`).
-- `src/index.ts` is the only `index.ts`: it re-exports every file (`export * from './<domain>/<name>';`), no code, no renames. Domain folders have no `index.ts`. Consumers import only from `@tomato/protocol`.
+- `src/index.ts` is the only `index.ts`: it re-exports every file (`export * from './<domain>/<name>';`) except the constants, no code, no renames. Domain folders have no `index.ts`. Consumers import only from `@tomato/protocol`.
 - A key (a string other apps build or read: a name, room, refer, idempotency key) is a **stateless** class named after the key, singular (`SubmissionRefer`, like `UUID` or Google's `TopicName` with its `format` / `parse`), in `<key-name>.ts`:
   - `<Key>Parts`: the interface of its parts.
   - `static format(parts: <Key>Parts): string`.
@@ -45,7 +46,7 @@ src/
 
 ## Spec
 
-`<x>` is a placeholder, quoted strings are literal. Constants come from `@tomato/constants`.
+`<x>` is a placeholder, quoted strings are literal. Constants are declared in `<domain>/<domain>.constants.ts`, internal to the package.
 
 ### id: `generateId`
 

@@ -1,20 +1,4 @@
 import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
-import {
-  MAP_FRAME_MAX_SIZE,
-  MAP_FRAME_MIN_SIZE,
-  MAP_IMAGE_RECT_MAX,
-  MAP_LAYER_ID_MAX_LENGTH,
-  MAP_LAYER_MAX_COUNT,
-  MAP_PIN_DESCRIPTION_MAX_LENGTH,
-  MAP_PIN_LABEL_MAX_LENGTH,
-  MAP_TEXT_MAX_FONT_SIZE,
-  MAP_TEXT_MAX_LENGTH,
-  MAP_TEXT_MIN_FONT_SIZE,
-  MAP_ZONE_MAX_POINTS,
-  MAP_ZONE_MIN_POINTS,
-  MapLayerType,
-  MapPinIcon,
-} from '@tomato/constants';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -39,10 +23,24 @@ import {
 } from 'class-validator';
 import { IsHexColor, Trim } from '../../../common';
 import {
+  MAP_FRAME_MAX_SIZE,
+  MAP_FRAME_MIN_SIZE,
   MAP_IMAGE_POSITION_MAX,
   MAP_IMAGE_POSITION_MIN,
+  MAP_IMAGE_RECT_MAX,
+  MAP_LAYER_ID_MAX_LENGTH,
+  MAP_LAYER_MAX_COUNT,
   MAP_PIN_COORDINATE_MAX,
   MAP_PIN_COORDINATE_MIN,
+  MAP_PIN_DESCRIPTION_MAX_LENGTH,
+  MAP_PIN_LABEL_MAX_LENGTH,
+  MAP_TEXT_MAX_FONT_SIZE,
+  MAP_TEXT_MAX_LENGTH,
+  MAP_TEXT_MIN_FONT_SIZE,
+  MAP_ZONE_MAX_POINTS,
+  MAP_ZONE_MIN_POINTS,
+  MapLayerType,
+  MapPinIcon,
 } from '../maps.constants';
 
 const FINITE = { allowNaN: false, allowInfinity: false };

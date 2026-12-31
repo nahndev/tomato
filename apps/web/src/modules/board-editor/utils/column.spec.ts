@@ -1,4 +1,4 @@
-import { DisplayType, ValueType } from "@tomato/constants";
+import { DisplayType, ValueType } from "@/shared/constants/board.constants";
 import { describe, expect, it } from "vitest";
 import type { ColumnDraft } from "../board-editor.types";
 import { createColumn, prepareColumns, setColumnItem } from "./column";

@@ -18,7 +18,7 @@ const COMMIT_TYPES = [
   'ci',
   'revert',
 ];
-const FRAMEWORK_FREE_PACKAGES = ['constants', 'types', 'utils'];
+const FRAMEWORK_FREE_PACKAGES = ['protocol'];
 const FRAMEWORK_IMPORT = /^(react|react-dom|next|@nestjs|@prisma|express)(\/|$)/;
 const WEB_ONLY_IMPORT = /^@tomato\/(ui|tailwind-config)(\/|$)/;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -103,7 +103,7 @@ function checkContent(file, source, out) {
       if (WEB_ONLY_IMPORT.test(spec)) out.push(`${file}: "${spec}" is for web only`);
     }
     if (!isTest && /new\s+\w*Exception\(\s*['"`]/.test(code)) {
-      out.push(`${file}: do not hard-code error messages; use error codes from @tomato/constants`);
+      out.push(`${file}: do not hard-code error messages; use ErrorCode from common`);
     }
     if (/\.controller\.ts$/.test(file)) {
       if (specs.some((s) => /\.repository$/.test(s)) || /\b(PrismaService|PrismaClient)\b/.test(code)) {

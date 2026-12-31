@@ -2,10 +2,10 @@
 
 import { useRoles } from "@/modules/roles";
 import { getApiError } from "@/shared/lib/api-client";
-import { ErrorCode } from "@tomato/constants";
 import { Checkbox, DataState, Input, Label, toast, Typography } from "@tomato/ui";
 import { useId, useState, type ComponentProps } from "react";
 import { AutoSaveIndicator } from "@/shared/components/auto-save-indicator";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { useAutoSave } from "@/shared/hooks/use-auto-save";
 import { USER_AUTO_SAVE_DELAY } from "../user.constants";
 import {

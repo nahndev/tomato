@@ -1,7 +1,7 @@
 "use client";
 
-import { ValueType, type DisplayType } from "@tomato/constants";
 import type { BoardColumnItem, BoardTemplate } from "@/modules/board";
+import { ValueType, type DisplayType } from "@/shared/constants/board.constants";
 import {
   Select,
   SelectContent,

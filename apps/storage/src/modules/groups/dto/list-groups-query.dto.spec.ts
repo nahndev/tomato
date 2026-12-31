@@ -1,8 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { GroupType } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import { createValidationPipe } from '../../../common';
-import { GROUP_LIMIT_MAX_DEPTH } from '../groups.constants';
+import { GROUP_LIMIT_MAX_DEPTH, GroupType } from '../groups.constants';
 import { ListGroupsQueryDto } from './list-groups-query.dto';
 
 const UUID = '0190f3a0-0000-7000-8000-000000000000';

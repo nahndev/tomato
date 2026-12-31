@@ -1,6 +1,6 @@
-import { USER_ADDRESS_MAX_COUNT } from "@tomato/constants";
 import { Button, Input, Typography } from "@tomato/ui";
 import { PlusIcon, Trash2Icon } from "lucide-react";
+import { USER_ADDRESS_MAX_COUNT } from "../user.constants";
 import type { UserAddressDraft } from "../user.schemas";
 
 const EMPTY_ADDRESS: UserAddressDraft = { street: "", city: "", postalCode: "", country: "" };

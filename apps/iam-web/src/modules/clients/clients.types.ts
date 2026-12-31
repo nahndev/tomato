@@ -1,4 +1,4 @@
-import type { ClientType } from "@tomato/constants";
+import type { ClientType } from "./clients.constants";
 
 export interface Client {
   id: string;

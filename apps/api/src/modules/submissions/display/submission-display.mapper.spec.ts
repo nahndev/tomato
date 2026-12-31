@@ -1,6 +1,6 @@
-import { WidgetType } from '@tomato/constants';
 import type { TemplateSnapshot, Widget } from '../../template-versions/template-versions.types';
 import { describe, expect, it } from 'vitest';
+import { WidgetType } from '../../template-versions/template-versions.constants';
 import { ApplyChangesContext } from '../apply-changes-context';
 import { buildDisplayDoc, resolveTitle } from './submission-display.mapper';
 

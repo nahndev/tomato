@@ -1,4 +1,4 @@
-import { ButtonConditionType, WidgetType } from "@tomato/constants";
+import { ButtonConditionType, WidgetType } from "@/shared/constants/template.constants";
 import { describe, expect, it } from "vitest";
 import { getMockOption, getMockWidget } from "../../testing/template.factory";
 import { richTextStateToText } from "./rich-text";

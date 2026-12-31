@@ -15,7 +15,7 @@ Input: a list of 3-5 hex colors from a palette, and a theme name (ask if missing
    pnpm --filter @tomato/tailwind-config theme <name> <hex> <hex> <hex> [<hex>] [<hex>]
    ```
 
-2. It writes `theme/themes/<name>.css`, imports it in `theme/themes/index.css`, adds the name to `Theme` in `@tomato/constants`, then runs the theme lint.
+2. It writes `theme/themes/<name>.css`, imports it in `theme/themes/index.css`, adds the name to `Theme` in `apps/web/src/modules/theme/theme.constants.ts`, then runs the theme lint.
 3. Show the user the role picks it printed; if one looks wrong, rerun with an override.
 
 ## What it does

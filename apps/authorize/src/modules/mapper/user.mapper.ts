@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { PERMISSION_RESOURCE_ALL } from '@tomato/constants';
 import { isInsertOperation } from '../cdc/cdc.types';
 import { SpiceDbObject, SpiceDbRelation } from '../spicedb/spicedb.constants';
 import type { SpiceDbRelationship } from '../spicedb/spicedb.types';
+import { PERMISSION_RESOURCE_ALL } from './mapper.constants';
 import { userRowSchema } from './mapper.schemas';
 import type { RelationshipMapper } from './relationship-mapper.types';
 

@@ -1,7 +1,7 @@
-import { SubmissionDependencyType } from "@tomato/constants";
 import { describe, expect, it } from "vitest";
 import { SubmissionTreeNodeKind } from "../submission.constants";
 import type { SubmissionDependency } from "@/modules/submission-dependency";
+import { SubmissionDependencyType } from "@/shared/constants/submission.constants";
 import type { SubmissionTreeNode } from "../submission.types";
 import { Graph } from "./graph";
 

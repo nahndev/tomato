@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { SESSION_COOKIE } from '@tomato/constants';
 import type { Request } from 'express';
 import { Strategy } from 'passport-custom';
 import { SessionsService } from '../sessions/sessions.service';
-import { AuthStrategy } from './auth.constants';
+import { AuthStrategy, SESSION_COOKIE } from './auth.constants';
 import type { SessionUser } from './auth.types';
 import { getCookie } from './auth.utils';
 

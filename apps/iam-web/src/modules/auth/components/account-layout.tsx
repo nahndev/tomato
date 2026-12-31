@@ -1,9 +1,10 @@
 "use client";
 
 import { BrandMark } from "@/shared/components/brand-mark";
+import { AccountRole } from "@/shared/constants/account.constants";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
 import { startLogin } from "@/shared/lib/login-url";
-import { AccountRole, ErrorCode } from "@tomato/constants";
 import { Button, cn, Spinner, Typography } from "@tomato/ui";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";

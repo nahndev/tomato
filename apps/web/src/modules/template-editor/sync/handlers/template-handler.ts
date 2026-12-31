@@ -1,5 +1,5 @@
-import { TemplateDocKey, TemplateDocMetaKey } from "@tomato/constants";
 import { SyncHandler, type SyncDoc } from "@/shared/lib/sync";
+import { TemplateDocKey, TemplateDocMetaKey } from "../../template-editor.constants";
 import { TemplateNameChangedEvent } from "../sync.events";
 
 @SyncHandler()

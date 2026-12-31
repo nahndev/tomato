@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { INTERNAL_KEY_HEADER } from '@tomato/constants';
 import type { Request } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { Strategy } from 'passport-custom';
 import type { Env } from '../../config';
-import { AuthStrategy } from './auth.constants';
+import { AuthStrategy, INTERNAL_KEY_HEADER } from './auth.constants';
 
 function isSameSecret(value: string | undefined, secret: string) {
   if (!value || value.length !== secret.length) return false;

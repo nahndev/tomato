@@ -1,4 +1,4 @@
-import type { DisplayType, ValueType } from "@tomato/constants";
+import type { DisplayType, ValueType } from "@/shared/constants/board.constants";
 import type { TemplateSnapshot, Widget } from "@/shared/types/template.types";
 import { getValueTypeDisplayTypes, getValueTypes } from "./widget-value-types";
 

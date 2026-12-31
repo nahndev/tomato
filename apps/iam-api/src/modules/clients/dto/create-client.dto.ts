@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLIENT_NAME_MAX_LENGTH, ClientType } from '@tomato/constants';
 import { ArrayMinSize, IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { IsUndefinable, Trim } from '../../../common';
+import { CLIENT_NAME_MAX_LENGTH, ClientType } from '../clients.constants';
 import { IsClientUris } from './is-client-uris.decorator';
 
 export class CreateClientDto {

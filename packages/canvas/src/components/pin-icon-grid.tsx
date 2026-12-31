@@ -1,8 +1,8 @@
 "use client";
 
-import type { MapPinIcon } from "@tomato/constants";
 import { DropdownMenuItem } from "@tomato/ui";
 import { PIN_ICONS } from "../canvas.constants";
+import type { MapPinIcon } from "../canvas.constants";
 
 interface PinIconGridProps {
   value: string;

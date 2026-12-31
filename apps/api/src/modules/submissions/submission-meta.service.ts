@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { SubmissionDocMetaKey } from '@tomato/constants';
 import type { MetaChanges } from './value-changes';
 import type { ApplyChangesContext } from './apply-changes-context';
+import { SubmissionDocMetaKey } from './submissions.constants';
 
 @Injectable()
 export class SubmissionMetaService {

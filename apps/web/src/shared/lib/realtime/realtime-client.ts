@@ -1,5 +1,4 @@
-import { REALTIME_ROOMS_SEPARATOR, RealtimeEvent } from "@tomato/constants";
-import { REALTIME_URL } from "./realtime.constants";
+import { REALTIME_ROOMS_SEPARATOR, REALTIME_URL, RealtimeEvent } from "./realtime.constants";
 
 type Listener = (payload: unknown) => void;
 

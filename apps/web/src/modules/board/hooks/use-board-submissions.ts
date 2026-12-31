@@ -1,11 +1,12 @@
 "use client";
 
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BoardView, RealtimeEvent, RealtimeRoom } from "@tomato/constants";
 import { RealtimeRoomName } from "@tomato/protocol";
 import { useMemo } from "react";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import { useRealtimeEvent, useRealtimeRooms } from "@/shared/lib/realtime";
+import { RealtimeEvent, RealtimeRoom } from "@/shared/lib/realtime/realtime.constants";
+import { BoardView } from "../board.constants";
 import { boardKeys } from "../board.keys";
 import type { Board, BoardAgendaRange, Submission, SubmissionListChanged, SubmissionValues } from "../board.types";
 import type { CreateSubmissionInput } from "../board.schemas";

@@ -1,7 +1,7 @@
 import type { PaginatedResponse, StorageGroupLimit } from "./storage.types";
-import type { ImageVariant } from "@tomato/constants";
 import type { AxiosInstance } from "axios";
 import { FILES_CHUNK_SIZE, GROUPS_PAGE_SIZE } from "./storage.constants";
+import type { ImageVariant } from "./storage.constants";
 import type { StorageFile, StorageFolder, StorageFolderTree, StorageGroup } from "./storage.types";
 
 export type StorageApi = ReturnType<typeof createStorageApi>;

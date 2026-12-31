@@ -1,5 +1,5 @@
-import type { DisplayType } from "@tomato/constants";
 import type { BoardAgendaSettingInput, BoardColumn, BoardTemplate } from "@/modules/board";
+import type { DisplayType } from "@/shared/constants/board.constants";
 
 export type ColumnDraft = Omit<BoardColumn, "type"> & { type: DisplayType | null };
 

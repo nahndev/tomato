@@ -9,9 +9,9 @@ Argument: `<name>` — package name in `kebab-case`; the package is published in
 
 ## Before creating
 
-- Create a package only when it has **≥ 2 consumers**. Otherwise put the code in an existing package (`constants`, `protocol`, `ui`) or in a module. `protocol` takes only shared formats/keys/Json column rules (see `packages/protocol/README.md`), never generic helpers.
+- Create a package only when it has **≥ 2 consumers**. Otherwise put the code in an existing package (`protocol`, `ui`) or in a module. `protocol` takes only shared formats/keys/Json column rules (see `packages/protocol/README.md`), never generic helpers.
 - `packages` **must not** import `apps`.
-- `constants`, `protocol`-like packages **must not** depend on any framework. `ui`-like packages (React) are for web only.
+- `protocol`-like packages **must not** depend on any framework. `ui`-like packages (React) are for web only.
 
 ## Steps
 

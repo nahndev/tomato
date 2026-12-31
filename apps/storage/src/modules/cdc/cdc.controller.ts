@@ -1,6 +1,6 @@
 import { Controller } from '@nestjs/common';
 import { EventPattern, Payload } from '@nestjs/microservices';
-import { GroupType } from '@tomato/constants';
+import { GroupType } from '../groups/groups.constants';
 import { CdcService } from './cdc.service';
 
 @Controller()

@@ -2,10 +2,10 @@ import { type CanActivate, Controller, type ExecutionContext, Get, UnauthorizedE
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import type { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { INTERNAL_KEY_HEADER, SESSION_COOKIE } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../../config';
 import type { SessionsService } from '../sessions/sessions.service';
+import { INTERNAL_KEY_HEADER, SESSION_COOKIE } from './auth.constants';
 import type { AuthRequest } from './auth.types';
 import { InternalStrategy } from './internal.strategy';
 import { IsInternal } from './is-internal.decorator';

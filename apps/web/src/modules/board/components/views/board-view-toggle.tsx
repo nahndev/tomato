@@ -1,6 +1,6 @@
-import { BoardView } from "@tomato/constants";
 import { Button } from "@tomato/ui";
 import { CalendarDaysIcon, TableIcon } from "lucide-react";
+import { BoardView } from "../../board.constants";
 
 interface BoardViewToggleProps {
   value: BoardView;

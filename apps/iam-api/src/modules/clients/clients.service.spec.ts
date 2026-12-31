@@ -1,8 +1,8 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { ClientType } from '@tomato/constants';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashSecret } from '../../common';
 import type { OauthPayloadsRepository } from '../oauth-payloads/oauth-payloads.repository';
+import { ClientType } from './clients.constants';
 import type { ClientsRepository } from './clients.repository';
 import { ClientsService } from './clients.service';
 

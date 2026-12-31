@@ -1,9 +1,8 @@
-import { TemplateDocKey } from "@tomato/constants";
 import { generateKeyBetween } from "fractional-indexing";
 import * as R from "remeda";
 import type { Session, SessionProperties } from "@/shared/types/template.types";
 import { SyncHandler, type SyncDoc } from "@/shared/lib/sync";
-import { DEFAULT_SESSION_ID } from "../../template-editor.constants";
+import { DEFAULT_SESSION_ID, TemplateDocKey } from "../../template-editor.constants";
 import { SessionAddedEvent, SessionRemovedEvent, SessionUpdatedEvent } from "../sync.events";
 import { LayoutHandler } from "./layout-handler";
 import { WidgetHandler } from "./widget-handler";

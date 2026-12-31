@@ -1,5 +1,4 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { PERMISSION_RESOURCE_ALL, PermissionResource } from "@tomato/constants";
 import type { PaginatedResponse } from "../../common";
 import type { RolePermission } from "../../generated/prisma/client";
 import type { PaginationQueryDto } from "../../common";
@@ -10,6 +9,7 @@ import { UsersService } from "../users/users.service";
 import type { CreatePermissionDto } from "./dto/create-permission.dto";
 import type { PermissionResourceDto } from "./dto/permission-resource.dto";
 import type { UpdatePermissionDto } from "./dto/update-permission.dto";
+import { PERMISSION_RESOURCE_ALL, PermissionResource } from "./permissions.constants";
 import { PermissionsRepository } from "./permissions.repository";
 import type { PermissionFilter } from "./permissions.types";
 

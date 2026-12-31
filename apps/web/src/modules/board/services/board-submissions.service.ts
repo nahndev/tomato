@@ -1,9 +1,8 @@
-import { BoardView } from "@tomato/constants";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import type { CreateSubmissionInput } from "../board.schemas";
 import type { BoardAgendaRange, Submission } from "../board.types";
 import { apiClient } from "@/shared/lib/api-client";
-import { SUBMISSION_LIST_PAGE_SIZE } from "../board.constants";
+import { BoardView, SUBMISSION_LIST_PAGE_SIZE } from "../board.constants";
 import { getBoardViewUrl } from "./boards.service";
 
 const SUBMISSIONS_URL = "/submissions";

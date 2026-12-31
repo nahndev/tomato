@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { GroupType } from '@tomato/constants';
+import type { GroupType } from '../groups/groups.constants';
 import { GroupsService } from '../groups/groups.service';
 import { CdcOperation } from './cdc.constants';
 import { groupEventSchema } from './cdc.types';

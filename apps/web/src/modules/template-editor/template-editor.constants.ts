@@ -1,7 +1,24 @@
-import { WidgetBehaviorType, WidgetType } from "@tomato/constants";
 import { REFER_LINK_WIDGET_TYPES, REPEAT_LINK_WIDGET_TYPES } from "@/modules/template-widget";
+import { WidgetBehaviorType, WidgetType } from "@/shared/constants/template.constants";
 import type { WidgetProperties } from "@/shared/types/template.types";
 import type { WidgetPropertyKey, WidgetPropertyKeys } from "./template-editor.types";
+
+export const TemplateDocKey = {
+  NAME: "name",
+  META: "meta",
+  WIDGETS: "widgets",
+  SESSIONS: "sessions",
+  LAYOUTS: "layouts",
+  WIDGET_TO_SESSION: "widgetToSession",
+  LINKS: "links",
+  BEHAVIORS: "behaviors",
+} as const;
+export type TemplateDocKey = (typeof TemplateDocKey)[keyof typeof TemplateDocKey];
+
+export const TemplateDocMetaKey = {
+  READY: "ready",
+} as const;
+export type TemplateDocMetaKey = (typeof TemplateDocMetaKey)[keyof typeof TemplateDocMetaKey];
 
 export const TemplateMode = {
   VIEW: "view",

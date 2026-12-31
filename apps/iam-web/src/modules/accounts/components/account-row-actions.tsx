@@ -1,5 +1,5 @@
 import type { Account } from "@/modules/auth";
-import { AccountRole, AccountStatus } from "@tomato/constants";
+import { AccountRole, AccountStatus } from "@/shared/constants/account.constants";
 import {
   Button,
   ConfirmDialog,

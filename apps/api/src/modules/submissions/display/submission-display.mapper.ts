@@ -1,8 +1,9 @@
-import { DisplayBucket, SUBMISSION_TITLE_WIDGET_TYPES, ValueType, WidgetType } from '@tomato/constants';
+import { ValueType } from '../../boards/boards.constants';
+import { WidgetType } from '../../template-versions/template-versions.constants';
 import type { SubmissionDisplayDoc, SubmissionDisplayValue } from '../submissions.types';
 import type { Widget } from '../../template-versions/template-versions.types';
 import type { ApplyChangesContext } from '../apply-changes-context';
-import { SUBMISSION_TITLE_MAX_LENGTH } from '../submissions.constants';
+import { DisplayBucket, SUBMISSION_TITLE_MAX_LENGTH, SUBMISSION_TITLE_WIDGET_TYPES } from '../submissions.constants';
 
 type ValueMap = SubmissionDisplayValue;
 type PropertyMaps = Partial<Record<ValueType, ValueMap>>;

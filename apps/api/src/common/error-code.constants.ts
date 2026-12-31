@@ -7,5 +7,4 @@ export const ErrorCode = {
   CONFLICT: 'CONFLICT',
   TOO_MANY_REQUESTS: 'TOO_MANY_REQUESTS',
 } as const;
-
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

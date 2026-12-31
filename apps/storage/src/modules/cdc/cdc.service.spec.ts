@@ -1,5 +1,5 @@
-import { GroupType } from '@tomato/constants';
 import { describe, expect, it, vi } from 'vitest';
+import { GroupType } from '../groups/groups.constants';
 import type { GroupsService } from '../groups/groups.service';
 import { CdcOperation } from './cdc.constants';
 import { CdcService } from './cdc.service';

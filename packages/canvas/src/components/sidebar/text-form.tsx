@@ -1,9 +1,8 @@
 "use client";
 
-import { MAP_TEXT_MAX_LENGTH } from "@tomato/constants";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea, Typography } from "@tomato/ui";
 import { useState } from "react";
-import { TEXT_FONT_SIZES } from "../../canvas.constants";
+import { MAP_TEXT_MAX_LENGTH, TEXT_FONT_SIZES } from "../../canvas.constants";
 import type { CanvasTextLayer } from "../../canvas.types";
 import { useCanvasValue } from "../state-provider";
 

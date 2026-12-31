@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { GroupType } from '@tomato/constants';
 import type { PaginatedResponse } from '../../common';
 import type { ListGroupsQueryDto } from './dto/list-groups-query.dto';
+import type { GroupType } from './groups.constants';
 import { GroupsRepository } from './groups.repository';
 import type { GroupWithRootFolder } from './groups.types';
 

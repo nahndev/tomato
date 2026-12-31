@@ -1,8 +1,8 @@
 "use client";
 
 import { FormHeading } from "@/shared/components/form-heading";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
-import { ErrorCode } from "@tomato/constants";
 import { Button, Typography } from "@tomato/ui";
 import { type FormEvent, useState } from "react";
 import { newPasswordSchema } from "../account.schemas";

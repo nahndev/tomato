@@ -14,9 +14,9 @@ model Account {
   email        String         @unique
   /// argon2id; null until the account sets its first password.
   passwordHash String?        @map("password_hash")
-  /// `AccountStatus` (`@tomato/constants`).
+  /// `AccountStatus` (`accounts.constants.ts`).
   status       String         @default("active")
-  /// `AccountRole` (`@tomato/constants`).
+  /// `AccountRole` (`accounts.constants.ts`).
   role         String         @default("member")
   tokens       AccountToken[]
   createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { INTERNAL_KEY_HEADER } from '@tomato/constants';
 import { ConfigService } from '@nestjs/config';
 import type { SubmissionValueEntries } from './submission.types';
 import type { Env } from '../../config.schema';
+import { INTERNAL_KEY_HEADER } from './submission.constants';
 
 @Injectable()
 export class SubmissionApiClient {

@@ -1,4 +1,4 @@
-import { TODO_TAG_NAME_MAX_LENGTH, TODO_TAG_PREFIX } from '@tomato/constants';
+import { TODO_TAG_NAME_MAX_LENGTH, TODO_TAG_PREFIX } from './todo.constants';
 
 const NAME_PATTERN = /^[\p{L}\p{N}_-]+$/u;
 

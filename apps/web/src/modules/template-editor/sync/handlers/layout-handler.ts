@@ -1,9 +1,9 @@
-import { TemplateDocKey } from "@tomato/constants";
 import { LayoutIdx } from "@tomato/grid";
 import type { GridLayout } from "@/shared/types/template.types";
 import { generateKeyBetween } from "fractional-indexing";
 import { OnSyncEvent, SyncHandler, type SyncDoc } from "@/shared/lib/sync";
 import { DEFAULT_LAYOUT, WidgetItems } from "@/modules/template-widget";
+import { TemplateDocKey } from "../../template-editor.constants";
 import { LayoutUpdatedEvent, WidgetAddedEvent, WidgetRemovedEvent } from "../sync.events";
 import { SessionHandler } from "./session-handler";
 

@@ -1,4 +1,4 @@
-import type { ImageVariant } from "@tomato/constants";
+import type { ImageVariant } from "@/shared/constants/storage.constants";
 import { STORAGE_API_BASE_URL } from "./file.constants";
 
 export function getFileContentUrl(fileId: string, variant?: ImageVariant): string {

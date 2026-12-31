@@ -1,5 +1,5 @@
-import { ButtonConditionType, WidgetType } from "@tomato/constants";
 import { SessionValidationProvider, TemplateDataProvider } from "@/modules/template-data";
+import { ButtonConditionType, WidgetType } from "@/shared/constants/template.constants";
 import type { Widget } from "@/shared/types/template.types";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";

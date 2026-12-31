@@ -1,7 +1,7 @@
 "use client";
 
-import { LinkTargetType } from "@tomato/constants";
 import { useWidget, useWidgetLink } from "@/modules/template-data";
+import { LinkTargetType } from "@/shared/constants/template.constants";
 import type { ReactNode } from "react";
 import { useRepeatTabs } from "./use-repeat-tabs";
 import type { FieldComponentProps, ViewTab } from "../../../template-widget.types";

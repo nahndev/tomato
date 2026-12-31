@@ -8,13 +8,13 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AxiosInstance } from "axios";
-import { GroupType } from "@tomato/constants";
 import type { StorageGroupLimit } from "../../storage.types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createStorageApi, type StorageApi } from "../../storage.api";
 import type { FileBrowserOptions, StorageFile, StorageFolderTree, StorageGroup } from "../../storage.types";
 import { FileBrowser } from "./file-browser";
 import { StoreProviderMissingError } from "@tomato/store-context";
+import { GroupType } from "../../storage.constants";
 import { FileBrowserProvider } from "./file-browser-provider";
 
 vi.mock("../../storage.api");

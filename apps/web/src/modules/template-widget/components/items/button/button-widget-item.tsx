@@ -1,8 +1,8 @@
 "use client";
 
 import { useSession } from "@/modules/auth";
+import { ButtonActionType } from "@/shared/constants/template.constants";
 import type { ButtonAction } from "@/shared/types/template.types";
-import { ButtonActionType } from "@tomato/constants";
 import { Typography } from "@tomato/ui";
 import { CooldownButton } from "@tomato/ui/client";
 import { useMemo } from "react";

@@ -1,7 +1,7 @@
 "use client";
 
-import { ButtonConditionType } from "@tomato/constants";
 import { BUTTON_CONDITION_ITEMS, LOCKED_BUTTON_CONDITIONS } from "@/modules/template-widget";
+import { ButtonConditionType } from "@/shared/constants/template.constants";
 import { Checkbox, Label, Typography } from "@tomato/ui";
 import type { PropertyFieldProps } from "../../../../template-editor.types";
 

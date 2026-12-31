@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
 import type { ApiErrorResponse } from './api.types';
 import type { Response } from 'express';
+import { ErrorCode } from './error-code.constants';
 
 const HttpStatusErrorCode: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ErrorCode.VALIDATION_FAILED,

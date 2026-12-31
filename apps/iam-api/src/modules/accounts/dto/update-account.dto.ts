@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { AccountRole, AccountStatus } from '@tomato/constants';
 import { IsIn } from 'class-validator';
 import { IsUndefinable } from '../../../common';
+import { AccountRole, AccountStatus } from '../accounts.constants';
 
 export class UpdateAccountDto {
   @ApiPropertyOptional({ enum: AccountStatus })

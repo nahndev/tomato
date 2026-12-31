@@ -1,9 +1,9 @@
-import { MapPinIcon } from "@tomato/constants";
 import type { CSSProperties } from "react";
 import type { CanvasPin } from "../canvas.types";
 import { getPinIcon } from "../utils/pin-icon.utils";
 
 import { Typography } from "@tomato/ui";
+import { MapPinIcon } from "../canvas.constants";
 interface PinMarkerProps {
   pin: CanvasPin;
   isSelected?: boolean;

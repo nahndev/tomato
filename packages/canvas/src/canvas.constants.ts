@@ -1,4 +1,3 @@
-import { MapPinIcon } from "@tomato/constants";
 import {
   AccessibilityIcon,
   CameraIcon,
@@ -19,6 +18,32 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { FramePreset } from "./canvas.types";
+
+export const MAP_PIN_LABEL_MAX_LENGTH = 100;
+export const MAP_PIN_DESCRIPTION_MAX_LENGTH = 1000;
+export const MAP_ZONE_MIN_POINTS = 3;
+export const MAP_TEXT_MAX_LENGTH = 1000;
+
+/** Icons a pin layer can show. */
+export const MapPinIcon = {
+  MAP_PIN: "map-pin",
+  FLAG: "flag",
+  STAR: "star",
+  HEART: "heart",
+  HOUSE: "house",
+  DOOR: "door",
+  INFO: "info",
+  HELP: "help",
+  WARNING: "warning",
+  CAMERA: "camera",
+  COFFEE: "coffee",
+  FOOD: "food",
+  PARKING: "parking",
+  ACCESSIBLE: "accessible",
+  PHONE: "phone",
+  WIFI: "wifi",
+} as const;
+export type MapPinIcon = (typeof MapPinIcon)[keyof typeof MapPinIcon];
 
 /** Zoom is relative to the scale that fits the content in the viewport. */
 export const MIN_ZOOM = 0.5;

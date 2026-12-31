@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import type { SubmissionApiClient } from './submission-api.client';
-import { SubmissionDocKey } from '@tomato/constants';
+import { SubmissionDocKey } from './submission.constants';
 import { SubmissionService, extractEntries } from './submission.service';
 
 const SUBMISSION_ID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';

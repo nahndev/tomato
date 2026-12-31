@@ -8,7 +8,7 @@ import type {
   SessionNestedType,
   WidgetBehaviorType,
   WidgetType,
-} from "@tomato/constants";
+} from "@/shared/constants/template.constants";
 
 export interface RichTextState {
   root: Record<string, unknown>;

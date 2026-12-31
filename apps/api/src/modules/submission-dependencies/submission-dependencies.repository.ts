@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SubmissionDependencyType } from '@tomato/constants';
 import { PrismaErrorCode, PrismaService, isPrismaError } from '../../common';
+import { SubmissionDependencyType } from './submission-dependencies.constants';
 import type { SubmissionGraph, SubmissionGraphNode } from './submission-dependencies.types';
 
 @Injectable()

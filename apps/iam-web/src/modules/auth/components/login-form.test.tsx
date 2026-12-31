@@ -1,4 +1,4 @@
-import { ErrorCode } from "@tomato/constants";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AxiosError, type AxiosResponse } from "axios";

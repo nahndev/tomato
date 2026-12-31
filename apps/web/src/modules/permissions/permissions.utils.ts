@@ -1,7 +1,4 @@
-import {
-  PERMISSION_RESOURCE_ALL,
-  type PermissionResource,
-} from "@tomato/constants";
+import { PERMISSION_RESOURCE_ALL, type PermissionResource } from "./permissions.constants";
 import type { PermissionResourceRef } from "./permissions.types";
 
 export function toResourceRef(

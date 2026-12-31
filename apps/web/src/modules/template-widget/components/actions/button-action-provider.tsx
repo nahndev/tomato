@@ -1,6 +1,6 @@
 "use client";
 
-import { ButtonActionType } from "@tomato/constants";
+import { ButtonActionType } from "@/shared/constants/template.constants";
 import type { ButtonAction } from "@/shared/types/template.types";
 import { createStoreContext } from "@tomato/store-context";
 

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const themesDir = join(root, "theme/themes");
-const constantsFile = join(root, "../constants/src/theme.constants.ts");
+const constantsFile = join(root, "../../apps/web/src/modules/theme/theme.constants.ts");
 const ROLES = ["primary", "accent", "neutral"];
 const FIXED = ["background", "foreground", "overlay"];
 
@@ -205,7 +205,7 @@ function main() {
 
   const key = name.toUpperCase().replace(/-/g, "_");
   const constants = readFileSync(constantsFile, "utf8");
-  if (!constants.includes(`'${name}'`)) writeFileSync(constantsFile, constants.replace("} as const;", `  ${key}: '${name}',\n} as const;`));
+  if (!constants.includes(`"${name}"`)) writeFileSync(constantsFile, constants.replace("} as const;", `  ${key}: "${name}",\n} as const;`));
 
   for (const role of ROLES) console.log(`${role.padEnd(9)} ${roles[role].hex}`);
   try {

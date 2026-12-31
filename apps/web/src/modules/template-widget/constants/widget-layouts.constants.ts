@@ -1,4 +1,4 @@
-import { WidgetType } from "@tomato/constants";
+import { WidgetType } from "@/shared/constants/template.constants";
 import type { GridLayout } from "@/shared/types/template.types";
 
 export const DEFAULT_LAYOUT: GridLayout = { column: 0, span: 2, idx: "a" };

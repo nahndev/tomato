@@ -1,6 +1,6 @@
-import { GroupType } from '@tomato/constants';
 import { describe, expect, it, vi } from 'vitest';
 import type { ListGroupsQueryDto } from './dto/list-groups-query.dto';
+import { GroupType } from './groups.constants';
 import type { GroupsRepository } from './groups.repository';
 import { GroupsService } from './groups.service';
 

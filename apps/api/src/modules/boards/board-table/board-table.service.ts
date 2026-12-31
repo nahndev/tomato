@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
 import { BoardTableSettings } from '@tomato/protocol';
 import type { PaginatedResponse, PaginationQueryDto } from '../../../common';
+import { ErrorCode } from '../../../common';
 import { SubmissionsService } from '../../submissions/submissions.service';
 import type { SubmissionEntity } from '../../submissions/submissions.types';
 import { BoardsService } from '../boards.service';

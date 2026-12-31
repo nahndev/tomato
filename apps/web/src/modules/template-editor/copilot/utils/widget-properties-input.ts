@@ -1,4 +1,4 @@
-import { ButtonActionType, ButtonConditionType, RecipientType } from "@tomato/constants";
+import { ButtonActionType, ButtonConditionType, RecipientType } from "@/shared/constants/template.constants";
 import { generateId } from "@tomato/protocol";
 import type { ButtonAction, OptionItem, Widget, WidgetProperties } from "@/shared/types/template.types";
 import { generateKeyBetween } from "fractional-indexing";

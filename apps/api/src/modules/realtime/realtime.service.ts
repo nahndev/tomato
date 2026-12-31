@@ -1,7 +1,7 @@
 import { Injectable, type MessageEvent } from '@nestjs/common';
-import type { RealtimeEvent } from '@tomato/constants';
 import { filter, interval, map, merge, type Observable, Subject } from 'rxjs';
 import { REALTIME_HEARTBEAT_EVENT, REALTIME_HEARTBEAT_MS } from './realtime.constants';
+import type { RealtimeEvent } from './realtime.constants';
 
 interface RealtimeMessage {
   room: string;

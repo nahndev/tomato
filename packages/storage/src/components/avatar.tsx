@@ -1,6 +1,6 @@
 import { AvatarFallback, AvatarImage, Spinner, Avatar as UiAvatar } from "@tomato/ui";
-import { ImageVariant } from "@tomato/constants";
 import { useState, type ReactNode } from "react";
+import { ImageVariant } from "../storage.constants";
 import { useStorageApi } from "./file-browser/file-browser-provider";
 
 interface AvatarProps {

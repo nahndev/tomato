@@ -1,7 +1,7 @@
 "use client";
 
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { ColorPicker } from "@tomato/color";
-import { ErrorCode } from "@tomato/constants";
 import { normalizeHexColor, normalizeTodoTagName } from "@tomato/protocol";
 import { Input, toast } from "@tomato/ui";
 import { type FormEvent, useState } from "react";

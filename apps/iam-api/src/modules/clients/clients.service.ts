@@ -1,9 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ClientType } from '@tomato/constants';
 import { randomUUID } from 'node:crypto';
 import { generateSecret, hashSecret } from '../../common';
 import type { OauthClient } from '../../generated/prisma/client';
 import { OauthPayloadsRepository } from '../oauth-payloads/oauth-payloads.repository';
+import { ClientType } from './clients.constants';
 import { ClientsRepository } from './clients.repository';
 import type { Client, ClientSecret, CreatedClient } from './clients.types';
 import type { CreateClientDto } from './dto/create-client.dto';

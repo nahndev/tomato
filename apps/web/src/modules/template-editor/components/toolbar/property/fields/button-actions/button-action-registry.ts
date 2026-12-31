@@ -1,4 +1,4 @@
-import { ButtonActionType } from "@tomato/constants";
+import { ButtonActionType } from "@/shared/constants/template.constants";
 import type { ButtonAction, LinkAction, MailAction } from "@/shared/types/template.types";
 import type { ComponentType } from "react";
 import { MailActionSetup } from "./mail-action-setup";

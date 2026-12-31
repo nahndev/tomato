@@ -1,6 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
-import { CLIENT_URI_MAX_COUNT, CLIENT_URI_MAX_LENGTH } from '@tomato/constants';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsString, MaxLength, registerDecorator } from 'class-validator';
+import { CLIENT_URI_MAX_COUNT, CLIENT_URI_MAX_LENGTH } from '../clients.constants';
 
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 

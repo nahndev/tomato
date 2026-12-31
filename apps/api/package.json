@@ -40,7 +40,6 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@tomato/config": "workspace:*",
-    "@tomato/constants": "workspace:*",
     "@tomato/events": "workspace:*",
     "@tomato/protocol": "workspace:*",
     "class-transformer": "^0.5.1",

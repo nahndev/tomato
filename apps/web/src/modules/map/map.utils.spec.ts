@@ -1,7 +1,7 @@
 import { getFileContentUrl } from "@/modules/file";
 import { CanvasLayerType } from "@tomato/canvas";
-import { MAP_FRAME_DEFAULT_SIZE, MapLayerType } from "@tomato/constants";
 import { describe, expect, it } from "vitest";
+import { MAP_FRAME_DEFAULT_SIZE, MapLayerType } from "./map.constants";
 import type { MapLayer, MapValue } from "./map.types";
 import { fromCanvasValue, shouldSaveNow, toCanvasValue } from "./map.utils";
 

@@ -1,10 +1,10 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { ImageVariant } from '@tomato/constants';
 import { EventBusService } from '@tomato/events';
 import { NAME_MAX_LENGTH, NAME_MIN_LENGTH } from '../../common';
 import { FolderTreeRepository } from '../folder-tree/folder-tree.repository';
 import type { UpdateFileDto } from './dto/update-file.dto';
 import { IMAGE_VARIANT_MIME_TYPE, SCALABLE_IMAGE_TYPES } from './files.constants';
+import type { ImageVariant } from './files.constants';
 import { ImageUploadedEvent } from './files.events';
 import { FilesRepository } from './files.repository';
 import { FilesStorage } from './files.storage';

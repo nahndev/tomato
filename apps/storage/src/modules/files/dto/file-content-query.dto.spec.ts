@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { ImageVariant } from '@tomato/constants';
 import { describe, expect, it } from 'vitest';
 import { createValidationPipe } from '../../../common';
+import { ImageVariant } from '../files.constants';
 import { FileContentQueryDto } from './file-content-query.dto';
 
 function parse(query: Record<string, unknown>): Promise<FileContentQueryDto> {

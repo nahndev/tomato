@@ -5,8 +5,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ErrorCode } from '@tomato/constants';
 import type { PaginatedResponse } from '../../common';
+import { ErrorCode } from '../../common';
 import type { Todo } from '../../generated/prisma/client';
 import type { SessionUser } from '../auth/auth.types';
 import { DepartmentsService } from '../departments/departments.service';

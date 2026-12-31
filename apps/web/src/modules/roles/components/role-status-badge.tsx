@@ -1,5 +1,5 @@
-import { RoleStatus } from "@tomato/constants";
 import { Badge, Typography } from "@tomato/ui";
+import { RoleStatus } from "../roles.constants";
 
 export function RoleStatusBadge({ status }: { status: RoleStatus }) {
   return status === RoleStatus.ACTIVE ? (

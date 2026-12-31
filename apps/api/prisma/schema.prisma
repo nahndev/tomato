@@ -101,7 +101,7 @@ model SubmissionDependency {
   source         Submission @relation("SubmissionDependencySource", fields: [sourceId], references: [id], onDelete: Cascade)
   targetId       String     @map("target_id") @db.Uuid
   target         Submission @relation("SubmissionDependencyTarget", fields: [targetId], references: [id], onDelete: Cascade)
-  /// `SubmissionDependencyType` (`@tomato/constants`).
+  /// `SubmissionDependencyType` (`submission-dependencies.constants.ts`).
   type           String
   refer          String?
   idempotencyKey String?    @map("idempotency_key")

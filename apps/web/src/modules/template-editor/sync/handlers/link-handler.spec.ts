@@ -1,4 +1,4 @@
-import { LinkDeleteAction, LinkTargetType, WidgetType } from "@tomato/constants";
+import { LinkDeleteAction, LinkTargetType, WidgetType } from "@/shared/constants/template.constants";
 import { describe, expect, it } from "vitest";
 import { SyncDoc } from "@/shared/lib/sync";
 import { LayoutHandler } from "./layout-handler";

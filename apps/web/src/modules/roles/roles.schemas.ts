@@ -1,6 +1,6 @@
-import { ROLE_DESCRIPTION_MAX_LENGTH, RoleStatus } from "@tomato/constants";
 import { normalizeHexColor } from "@tomato/protocol";
 import { z } from "zod";
+import { ROLE_DESCRIPTION_MAX_LENGTH, RoleStatus } from "./roles.constants";
 
 const emptyToNull = (value: string) => value || null;
 

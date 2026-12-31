@@ -1,4 +1,4 @@
-import { WidgetBehaviorType, WidgetType } from "@tomato/constants";
+import { WidgetBehaviorType, WidgetType } from "@/shared/constants/template.constants";
 import { describe, expect, it } from "vitest";
 import { SyncDoc } from "@/shared/lib/sync";
 import { BehaviorHandler } from "./behavior-handler";

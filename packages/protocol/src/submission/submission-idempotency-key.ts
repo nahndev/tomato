@@ -1,5 +1,5 @@
-import { SUBMISSION_REFER_SEPARATOR } from '@tomato/constants';
 import { SubmissionRefer } from './submission-refer';
+import { SUBMISSION_REFER_SEPARATOR } from './submission.constants';
 
 export interface SubmissionIdempotencyKeyParts {
   refer: string;

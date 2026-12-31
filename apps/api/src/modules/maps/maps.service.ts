@@ -1,11 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
-import { MAP_IMAGE_MAX_SIZE, MapLayerType } from '@tomato/constants';
 import type { MapValue } from './maps.types';
 import type { PaginatedResponse } from '../../common';
 import { StorageFileClient, detectImageType, type PaginationQueryDto } from '../../common';
 import type { CreateMapDto } from './dto/create-map.dto';
 import type { UpdateMapDto } from './dto/update-map.dto';
-import { EMPTY_MAP_VALUE } from './maps.constants';
+import { EMPTY_MAP_VALUE, MAP_IMAGE_MAX_SIZE, MapLayerType } from './maps.constants';
 import { toMapValue } from './maps.mapper';
 import { MapsRepository } from './maps.repository';
 import type { MapEntity } from './maps.types';

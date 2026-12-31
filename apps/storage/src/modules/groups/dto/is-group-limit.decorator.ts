@@ -1,6 +1,5 @@
-import { GroupType } from '@tomato/constants';
 import { ValidateBy, buildMessage, isUUID } from 'class-validator';
-import { GROUP_LIMIT_MAX_DEPTH } from '../groups.constants';
+import { GROUP_LIMIT_MAX_DEPTH, GroupType } from '../groups.constants';
 
 type ValueGuard = (value: unknown) => boolean;
 

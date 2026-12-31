@@ -1,7 +1,7 @@
 "use client";
 
-import { ButtonConditionType } from "@tomato/constants";
 import { useSessionIssues, useSessionValidity } from "@/modules/template-data";
+import { ButtonConditionType } from "@/shared/constants/template.constants";
 import type { Widget } from "@/shared/types/template.types";
 import { useMemo } from "react";
 import { LOCKED_BUTTON_CONDITIONS } from "../template-widget.constants";

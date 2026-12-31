@@ -1,10 +1,9 @@
 import { BadRequestException, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
-import { MAP_IMAGE_MAX_SIZE } from '@tomato/constants';
 import type { MapEntity, MapValue } from './maps.types';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { StorageFileClient } from '../../common';
 import type { MapValueDto } from './dto/map-value.dto';
-import { EMPTY_MAP_VALUE } from './maps.constants';
+import { EMPTY_MAP_VALUE, MAP_IMAGE_MAX_SIZE } from './maps.constants';
 import type { MapsRepository } from './maps.repository';
 import { MapsService } from './maps.service';
 

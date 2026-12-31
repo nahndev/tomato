@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorCode } from "@tomato/constants";
+import { ErrorCode } from "@/shared/constants/error-code.constants";
 import {
   Button,
   Dialog,

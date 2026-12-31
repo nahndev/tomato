@@ -1,4 +1,4 @@
-import { WidgetGroup, WidgetType } from "@tomato/constants";
+import { WidgetGroup, WidgetType } from "@/shared/constants/template.constants";
 import { EditorIconKey } from "../template-widget.icons";
 import type { WidgetItemDefinition, WidgetItemRegistry } from "../template-widget.types";
 import { DEFAULT_LAYOUTS } from "./widget-layouts.constants";

@@ -1,13 +1,13 @@
 "use client";
 
 import { HocuspocusProvider } from "@hocuspocus/provider";
-import { SubmissionDocKey, SubmissionDocMetaKey } from "@tomato/constants";
 import { Spinner } from "@tomato/ui";
 import { SubmissionDocumentName } from "@tomato/protocol";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { COLLAB_URL } from "@/shared/lib/collab-url";
 import { createStoreContext } from "@tomato/store-context";
+import { SubmissionDocKey, SubmissionDocMetaKey } from "../submission.constants";
 
 const SubmissionDocStore = createStoreContext<{ doc: Y.Doc; isConnected: boolean }>("SubmissionDoc");
 

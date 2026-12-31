@@ -1,4 +1,5 @@
 export * from './common.constants';
+export * from './error-code.constants';
 export * from './http-exception.filter';
 export * from './dto/pagination-query.dto';
 export * from './validation/is-name.decorator';

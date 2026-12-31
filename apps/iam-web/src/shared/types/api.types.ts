@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@tomato/constants";
+import type { ErrorCode } from "@/shared/constants/error-code.constants";
 
 export interface ApiError {
   code: ErrorCode;

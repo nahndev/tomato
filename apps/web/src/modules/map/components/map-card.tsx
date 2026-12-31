@@ -1,5 +1,5 @@
 import { getFileContentUrl } from "@/modules/file";
-import { ImageVariant } from "@tomato/constants";
+import { ImageVariant } from "@/shared/constants/storage.constants";
 import { Picture } from "@tomato/storage-ui";
 import { Button, ConfirmDialog } from "@tomato/ui";
 import { MapIcon, PencilIcon, Trash2Icon } from "lucide-react";

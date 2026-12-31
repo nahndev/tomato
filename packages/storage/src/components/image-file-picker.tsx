@@ -1,4 +1,3 @@
-import { ImageVariant } from "@tomato/constants";
 import {
   Button,
   Dialog,
@@ -14,6 +13,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
+import { ImageVariant } from "../storage.constants";
 import type {
   FileBrowserOptions,
   StorageFile,

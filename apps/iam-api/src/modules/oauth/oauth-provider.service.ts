@@ -1,11 +1,10 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ErrorCode } from '@tomato/constants';
 import type { NextFunction, Request, Response } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { Provider, errors } from 'oidc-provider';
 import type { Configuration, KoaContextWithOIDC } from 'oidc-provider';
-import { GLOBAL_PREFIX, hashSecret } from '../../common';
+import { ErrorCode, GLOBAL_PREFIX, hashSecret } from '../../common';
 import type { Env } from '../../config.schema';
 import { AccountsService } from '../accounts/accounts.service';
 import { ClientsRepository } from '../clients/clients.repository';

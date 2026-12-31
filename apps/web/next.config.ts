@@ -1,5 +1,5 @@
-import { STORAGE_FILE_MAX_SIZE } from "@tomato/constants";
 import type { NextConfig } from "next";
+import { STORAGE_FILE_MAX_SIZE } from "./src/shared/constants/storage.constants";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
 const COPILOT_URL = process.env.COPILOT_URL ?? "http://localhost:3004";

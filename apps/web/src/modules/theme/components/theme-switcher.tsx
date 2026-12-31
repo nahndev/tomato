@@ -1,6 +1,5 @@
 "use client";
 
-import { Theme } from "@tomato/constants";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +11,7 @@ import {
 } from "@tomato/ui";
 import { PaletteIcon } from "lucide-react";
 import { useTheme } from "../hooks/use-theme";
-import { THEME_LABELS } from "../theme.constants";
+import { Theme, THEME_LABELS } from "../theme.constants";
 
 interface ThemeSwitcherProps {
   initialTheme?: Theme;

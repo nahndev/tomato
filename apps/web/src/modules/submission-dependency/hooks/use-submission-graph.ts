@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { RealtimeEvent, RealtimeRoom } from "@tomato/constants";
 import { RealtimeRoomName } from "@tomato/protocol";
 import { useMemo } from "react";
 import { useRealtimeEvent, useRealtimeRooms } from "@/shared/lib/realtime";
+import { RealtimeEvent, RealtimeRoom } from "@/shared/lib/realtime/realtime.constants";
 import { getSubmissionGraph } from "../services/submission-dependency.service";
 import { submissionDependencyKeys } from "../submission-dependency.keys";
 import type { SubmissionGraph, SubmissionGraphChange, SubmissionSummary } from "../submission-dependency.types";

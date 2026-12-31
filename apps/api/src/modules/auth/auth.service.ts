@@ -1,13 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { LoginError } from '@tomato/constants';
 import { z } from 'zod';
 import type { Env } from '../../config';
 import { IamClient } from '../sessions/iam.client';
 import { SessionsService } from '../sessions/sessions.service';
 import { UsersService } from '../users/users.service';
 import type { UserSetting, UserWithRelations } from '../users/users.types';
-import { NEXT_MAX_LENGTH, RETRY_STATE_PREFIX } from './auth.constants';
+import { LoginError, NEXT_MAX_LENGTH, RETRY_STATE_PREFIX } from './auth.constants';
 import type { FinishedLogin, LogoutResult, SessionUser, StartedLogin } from './auth.types';
 import type { LoginQueryDto } from './dto/login-query.dto';
 

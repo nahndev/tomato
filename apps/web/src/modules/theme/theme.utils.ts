@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, Theme } from "@tomato/constants";
+import { DEFAULT_THEME, Theme } from "./theme.constants";
 
 export function resolveTheme(value: string | undefined): Theme {
   return Object.values(Theme).find((theme) => theme === value) ?? DEFAULT_THEME;

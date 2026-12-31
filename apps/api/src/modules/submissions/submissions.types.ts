@@ -1,6 +1,6 @@
-import type { DisplayBucket } from '@tomato/constants';
 import type { Submission, Template, User } from '../../generated/prisma/client';
 import type { TemplateVersionEntity } from '../template-versions/template-versions.types';
+import type { DisplayBucket } from './submissions.constants';
 
 export type SubmissionDisplayValue = Partial<Record<DisplayBucket, unknown>>;
 

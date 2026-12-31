@@ -1,5 +1,5 @@
-import type { MapPinIcon } from "@tomato/constants";
 import { DEFAULT_PIN_ICON, PIN_ICONS } from "../canvas.constants";
+import type { MapPinIcon } from "../canvas.constants";
 
 /** The map pin for missing or unknown icons. */
 export function getPinIcon(icon?: string): (typeof PIN_ICONS)[MapPinIcon] {

@@ -1,10 +1,10 @@
 import type { ConfigService } from '@nestjs/config';
-import { ImageVariant } from '@tomato/constants';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Env } from '../../config.schema';
+import { ImageVariant } from './files.constants';
 import { FilesStorage } from './files.storage';
 
 describe('FilesStorage', () => {

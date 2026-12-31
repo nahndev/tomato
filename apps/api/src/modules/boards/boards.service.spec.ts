@@ -1,7 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { DisplayType, ValueType } from '@tomato/constants';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { TemplateSnapshot } from '../template-versions/template-versions.types';
+import { DisplayType, ValueType } from './boards.constants';
 import type { BoardsRepository } from './boards.repository';
 import { BoardsService } from './boards.service';
 import type { BoardColumn, BoardEntity, BoardWriteData } from './boards.types';

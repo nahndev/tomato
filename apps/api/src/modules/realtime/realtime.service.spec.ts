@@ -1,7 +1,6 @@
 import type { MessageEvent } from '@nestjs/common';
-import { RealtimeEvent } from '@tomato/constants';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { REALTIME_HEARTBEAT_EVENT, REALTIME_HEARTBEAT_MS } from './realtime.constants';
+import { REALTIME_HEARTBEAT_EVENT, REALTIME_HEARTBEAT_MS, RealtimeEvent } from './realtime.constants';
 import { RealtimeService } from './realtime.service';
 
 describe('RealtimeService', () => {

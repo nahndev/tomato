@@ -1,5 +1,5 @@
-import { LoginError } from "@tomato/constants";
 import { Button, Typography } from "@tomato/ui";
+import { LoginError } from "../auth.constants";
 import { getLoginUrl } from "../services/auth.service";
 
 interface LoginRedirectProps {

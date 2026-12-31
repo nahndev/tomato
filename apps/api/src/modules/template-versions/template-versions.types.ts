@@ -1,3 +1,4 @@
+import type { TemplateVersion } from '../../generated/prisma/client';
 import type {
   ButtonActionType,
   ButtonConditionType,
@@ -8,8 +9,7 @@ import type {
   SessionNestedType,
   WidgetBehaviorType,
   WidgetType,
-} from '@tomato/constants';
-import type { TemplateVersion } from '../../generated/prisma/client';
+} from './template-versions.constants';
 
 export interface RichTextState {
   root: Record<string, unknown>;

@@ -1,4 +1,4 @@
-import { SUBMISSION_DOCUMENT_PREFIX } from '@tomato/constants';
+import { SUBMISSION_DOCUMENT_PREFIX } from './collab.constants';
 
 export interface SubmissionDocumentNameParts {
   submissionId: string;

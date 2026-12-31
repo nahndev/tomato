@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { USER_ADDRESS_FIELD_MAX_LENGTH, USER_POSTAL_CODE_MAX_LENGTH } from '@tomato/constants';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { Trim } from '../../../common';
+import { USER_ADDRESS_FIELD_MAX_LENGTH, USER_POSTAL_CODE_MAX_LENGTH } from '../users.constants';
 
 export class UserAddressDto {
   @ApiProperty({ minLength: 1, maxLength: USER_ADDRESS_FIELD_MAX_LENGTH })

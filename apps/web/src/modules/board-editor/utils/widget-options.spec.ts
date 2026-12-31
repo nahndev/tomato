@@ -1,6 +1,7 @@
-import { DisplayType, ValueType, WidgetType } from "@tomato/constants";
+import { DisplayType, ValueType } from "@/shared/constants/board.constants";
 import type { TemplateSnapshot, Widget } from "@/shared/types/template.types";
 import { describe, expect, it } from "vitest";
+import { WidgetType } from "@/shared/constants/template.constants";
 import { formatOptionKey, groupBySession, groupWidgetOptions, parseOptionKey, UNGROUPED_SESSION } from "./widget-options";
 import { getCommonDisplayTypes } from "./widget-value-types";
 

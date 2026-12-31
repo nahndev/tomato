@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { TODO_TAG_NAME_MAX_LENGTH } from '@tomato/constants';
 import { normalizeTodoTagName } from '@tomato/protocol';
 import { Transform } from 'class-transformer';
 import { createValidator, IsHexColor } from '../../../common';
+import { TODO_TAG_NAME_MAX_LENGTH } from '../todos.constants';
 
 const IsTodoTagName = createValidator('isTodoTagName', (value) => normalizeTodoTagName(value) !== null);
 
