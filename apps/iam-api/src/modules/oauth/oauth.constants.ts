@@ -26,9 +26,9 @@ export const SESSION_EXTEND_INTERVAL = 15 * 60;
 export const SESSION_COOKIE_MAX_AGE_MS = 400 * 24 * 60 * 60 * 1000;
 
 export const OauthCookie = {
-  SESSION: 'tomato_iam_session',
-  INTERACTION: 'tomato_iam_interaction',
-  RESUME: 'tomato_iam_resume',
+  SESSION: 'iam_session',
+  INTERACTION: 'iam_interaction',
+  RESUME: 'iam_resume',
 } as const;
 
 /** The session cookie and its signature. */

@@ -16,7 +16,7 @@ async function bootstrap() {
   app.setGlobalPrefix(GLOBAL_PREFIX);
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalPipes(createValidationPipe());
-  const swaggerConfig = new DocumentBuilder().setTitle('Tomato IAM API').setVersion('1.0').build();
+  const swaggerConfig = new DocumentBuilder().setTitle('IAM API').setVersion('1.0').build();
   SwaggerModule.setup(SWAGGER_PATH, app, SwaggerModule.createDocument(app, swaggerConfig), { useGlobalPrefix: true });
   await app.listen(app.get<ConfigService<Env, true>>(ConfigService).get('IAM_PORT', { infer: true }));
 }

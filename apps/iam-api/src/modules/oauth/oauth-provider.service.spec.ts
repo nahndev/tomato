@@ -221,7 +221,7 @@ describe('OauthProviderService', () => {
     const { body } = await logIn();
     const getExpiries = () =>
       setCookies
-        .filter((cookie) => /^tomato_iam_session(\.sig)?=/.test(cookie))
+        .filter((cookie) => /^iam_session(\.sig)?=/.test(cookie))
         .map((cookie) => (Date.parse(/expires=([^;]+)/.exec(cookie)?.[1] ?? '') - Date.now()) / 86_400_000);
     expect(getExpiries().length).toBeGreaterThanOrEqual(2);
     for (const days of getExpiries()) expect(days).toBeCloseTo(400, 1);
