@@ -1,0 +1,54 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Copy of the departments of `apps/api`, written only by the CDC sync.
+model Department {
+  id        String    @id @db.Uuid
+  name      String
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  users     User[]
+
+  @@map("departments")
+}
+
+model User {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  departmentId String     @map("department_id") @db.Uuid
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  eid          String?
+  name         String
+  familyName   String?    @map("family_name")
+  /// Trimmed and lower-case.
+  email        String     @unique
+  tel          String?
+  /// `sub` of the IAM account; set by the first login with the same email.
+  accountId    String?    @unique @map("account_id")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([departmentId, eid])
+  @@map("users")
+}
+
+/// Belongs to an IAM account, which may have no HRM user.
+model Session {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  tokenHash       String   @unique @map("token_hash")
+  accountId       String   @map("account_id")
+  email           String
+  /// Encrypted refresh token of IAM.
+  tokens          String
+  accessExpiresAt DateTime @map("access_expires_at") @db.Timestamptz(3)
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("sessions")
+}

@@ -1,0 +1,25 @@
+export interface SessionTokensData {
+  tokens: string;
+  accessExpiresAt: Date;
+}
+
+export interface IamTokens {
+  refreshToken: string;
+  accessExpiresAt: Date;
+}
+
+export interface IamIdentity {
+  accountId: string;
+  email: string;
+}
+
+export interface IamLoginOptions {
+  isSwitchingAccount: boolean;
+  statePrefix?: string;
+}
+
+export interface IamLoginChecks {
+  state: string;
+  nonce: string;
+  codeVerifier: string;
+}

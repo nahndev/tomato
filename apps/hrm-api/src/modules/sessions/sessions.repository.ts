@@ -1,0 +1,42 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../common';
+import type { Session } from '../../generated/prisma/client';
+import { REFRESH_TRANSACTION } from './sessions.constants';
+import type { IamIdentity, SessionTokensData } from './sessions.types';
+
+@Injectable()
+export class SessionsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Also drops the expired sessions. */
+  async create(data: SessionTokensData & IamIdentity & { tokenHash: string; expiresAt: Date }): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.session.deleteMany({ where: { expiresAt: { lte: new Date() } } }),
+      this.prisma.session.create({ data }),
+    ]);
+  }
+
+  findActive(tokenHash: string): Promise<Session | null> {
+    return this.prisma.session.findUnique({ where: { tokenHash, expiresAt: { gt: new Date() } } });
+  }
+
+  /**
+   * Locks the row while `renew` runs, as a refresh token works only once.
+   * Deletes the session when it returns null; returns whether the session remains.
+   */
+  renew(id: string, renew: (session: Session) => Promise<SessionTokensData | null>): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${id}::uuid FOR UPDATE`;
+      const session = await tx.session.findUnique({ where: { id } });
+      if (!session) return false;
+      const data = await renew(session);
+      if (data) await tx.session.update({ where: { id }, data });
+      else await tx.session.delete({ where: { id } });
+      return data !== null;
+    }, REFRESH_TRANSACTION);
+  }
+
+  async delete(tokenHash: string): Promise<void> {
+    await this.prisma.session.deleteMany({ where: { tokenHash } });
+  }
+}
