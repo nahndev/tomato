@@ -6,8 +6,9 @@ The root `Makefile` wraps these: `make setup`, `make db-init`, `make cdc snapsho
 
 | Command                                 | Purpose                                                                                                |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `scripts/setup.sh`                      | First-time setup: install, create missing env files, start Docker services, apply migrations           |
+| `scripts/setup.sh`                      | First-time setup: install, create missing env files, start Docker services, apply migrations, seed IAM |
 | `scripts/db-init.sh`                    | Apply `docker/postgres/init.sql` to an existing volume; ignore "already exists" errors                 |
+| `scripts/iam-keys.mjs <env file>`       | Generate the empty IAM keys of an env file; existing values are kept                                   |
 | `scripts/cdc.sh status`                 | Show the Debezium connector status                                                                     |
 | `scripts/cdc.sh register`               | Create or update the connector from `docker/debezium/tomato-connector.json`                            |
 | `scripts/cdc.sh snapshot [table...]`    | Replay existing rows as `r` events, see [docs/cdc.md](../docs/cdc.md#incremental-snapshot)             |

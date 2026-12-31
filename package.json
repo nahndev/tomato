@@ -8,15 +8,23 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "main:dev": "turbo run dev --filter=@tomato/web --filter=@tomato/api --filter=@tomato/collab",
+    "iam:dev": "turbo run dev --filter=@tomato/iam-web --filter=@tomato/iam-api",
+    "storage:dev": "turbo run dev --filter=@tomato/storage",
+    "copilot:dev": "turbo run dev --filter=@tomato/copilot",
+    "authorize:dev": "turbo run dev --filter=@tomato/authorize",
+    "packages:dev": "turbo run dev --filter='./packages/*'",
     "build": "turbo run build",
     "start": "turbo run start",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "generate": "pnpm --filter @tomato/api --filter @tomato/storage generate",
+    "generate": "pnpm --filter @tomato/api --filter @tomato/storage --filter @tomato/iam-api generate",
     "migrate": "pnpm --filter @tomato/api migrate",
     "migrate:storage": "pnpm --filter @tomato/storage migrate",
-    "db:seed": "pnpm --filter @tomato/api db:seed"
+    "migrate:iam": "pnpm --filter @tomato/iam-api migrate",
+    "db:seed": "pnpm --filter @tomato/api db:seed",
+    "db:seed:iam": "pnpm --filter @tomato/iam-api db:seed"
   },
   "devDependencies": {
     "turbo": "^2.11.9",
