@@ -35,6 +35,7 @@ export interface User {
   setting: UserSetting;
   addresses: UserAddress[];
   roles: UserRole[];
+  jobs: { job: { id: string; name: string } }[];
   createdAt: string;
   updatedAt: string;
 }

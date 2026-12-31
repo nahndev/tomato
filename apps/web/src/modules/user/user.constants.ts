@@ -32,5 +32,6 @@ export const UserColumn = {
   EMAIL: "email",
   TEL: "tel",
   ROLES: "roles",
+  JOBS: "jobs",
 } as const;
 export type UserColumn = (typeof UserColumn)[keyof typeof UserColumn];

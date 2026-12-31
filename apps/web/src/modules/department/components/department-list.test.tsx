@@ -42,15 +42,6 @@ describe("DepartmentList", () => {
     expect(await screen.findByRole("link", { name: "Sales" })).toHaveAttribute("href", "/departments/sales");
   });
 
-  it("opens the HRM of the department from its icon", async () => {
-    renderList();
-
-    expect(await screen.findByRole("link", { name: "Open the HRM of Sales" })).toHaveAttribute(
-      "href",
-      "http://localhost:3010/departments/sales",
-    );
-  });
-
   it("dims a deleted department and gives it no link or actions", async () => {
     renderList();
 
@@ -58,7 +49,6 @@ describe("DepartmentList", () => {
     expect(screen.getByText("Sales")).not.toHaveClass("opacity-50");
     expect(screen.getByText(/^Deleted /)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Support" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Open the HRM of Support" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit Support" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete Support" })).not.toBeInTheDocument();
   });

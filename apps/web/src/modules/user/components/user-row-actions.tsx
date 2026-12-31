@@ -20,7 +20,7 @@ export function UserRowActions({ user, onEdit, onDelete }: UserRowActionsProps) 
       </UserFormDialog>
       <ConfirmDialog
         title={`Delete “${user.name}”?`}
-        description="This action cannot be undone."
+        description="Their certifications are deleted too. This action cannot be undone."
         destructive="Delete"
         onDestructive={() => onDelete(user.id)}
       >

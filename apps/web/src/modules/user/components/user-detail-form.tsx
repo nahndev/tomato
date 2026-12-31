@@ -1,8 +1,10 @@
 "use client";
 
+import { useAllJobs } from "@/modules/job";
 import { useRoles } from "@/modules/roles";
 import { getApiError } from "@/shared/lib/api-client";
 import { Checkbox, DataState, Input, Label, toast, Typography } from "@tomato/ui";
+import { VirtualMultiSelect } from "@tomato/ui/client";
 import { useId, useState, type ComponentProps } from "react";
 import { AutoSaveIndicator } from "@/shared/components/auto-save-indicator";
 import { ErrorCode } from "@/shared/constants/error-code.constants";
@@ -28,6 +30,7 @@ function toDraft(user: User): UserDetailDraft {
       postalCode: address.postalCode ?? "",
     })),
     roleIds: user.roles.map(({ roleId }) => roleId),
+    jobIds: user.jobs.map(({ job }) => job.id),
   };
 }
 
@@ -56,6 +59,8 @@ interface UserDetailFormProps {
 
 export function UserDetailForm({ user, onSubmit }: UserDetailFormProps) {
   const roles = useRoles(user.departmentId);
+  const jobs = useAllJobs(user.departmentId);
+  const jobsId = useId();
   const [draft, setDraft] = useState(() => toDraft(user));
 
   const parsed = userDetailSchema.safeParse(draft);
@@ -143,6 +148,27 @@ export function UserDetailForm({ user, onSubmit }: UserDetailFormProps) {
         </fieldset>
         <fieldset className="grid gap-3">
           <legend className="mb-3 text-sm font-semibold"><Typography>Other</Typography></legend>
+          <div className="grid justify-items-start gap-2">
+            <Label htmlFor={jobsId}><Typography>Jobs</Typography></Label>
+            <DataState
+              isLoading={jobs.isLoading}
+              hasError={jobs.hasError}
+              isEmpty={jobs.jobs.length === 0}
+              errorMessage="Could not load the jobs."
+              emptyMessage="This department has no jobs yet."
+              loadingClassName="justify-start py-0"
+            >
+              <VirtualMultiSelect
+                id={jobsId}
+                options={jobs.jobs.map(({ id, name }) => ({ value: id, label: name }))}
+                value={draft.jobIds}
+                onValueChange={(jobIds) => setDraft({ ...draft, jobIds })}
+                placeholder="Choose jobs"
+                searchPlaceholder="Search jobs"
+                className="w-full max-w-md"
+              />
+            </DataState>
+          </div>
           <div className="grid gap-2">
             <Typography as="p" className="text-sm font-medium">Role</Typography>
             <DataState

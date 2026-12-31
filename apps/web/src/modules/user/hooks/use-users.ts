@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { certificationKeys } from "@/modules/certification";
 import type { PaginatedResponse } from "@/shared/types/api.types";
 import { userKeys } from "../user.keys";
 import type { UserDetailInput, UserInput } from "../user.schemas";
@@ -14,6 +15,7 @@ export function useUsers(departmentId: string, roleId?: string) {
       queryClient.invalidateQueries({ queryKey: userKeys.all(departmentId), exact: true }),
       queryClient.invalidateQueries({ queryKey: userKeys.byRole(departmentId) }),
       queryClient.invalidateQueries({ queryKey: userKeys.directory }),
+      queryClient.invalidateQueries({ queryKey: certificationKeys.all(departmentId) }),
     ]);
   const cacheUser = (user: User) => queryClient.setQueryData(userKeys.detail(departmentId, user.id), user);
 

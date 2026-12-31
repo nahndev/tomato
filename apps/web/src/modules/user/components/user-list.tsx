@@ -24,6 +24,7 @@ const COLUMNS: DataTableColumn[] = [
   { id: UserColumn.EMAIL, label: "EMAIL", size: { width: 3 } },
   { id: UserColumn.TEL, label: "TEL", size: { width: 2 } },
   { id: UserColumn.ROLES, label: "ROLES", size: { width: 2 } },
+  { id: UserColumn.JOBS, label: "JOBS", size: { width: 2 } },
 ];
 
 interface UserListCellProps {
@@ -41,6 +42,13 @@ function UserListCell({ column, user, roleId }: UserListCellProps) {
     return (
       <Typography className="truncate text-muted-foreground">
         {user.roles.map(({ role }) => role.name).join(", ")}
+      </Typography>
+    );
+
+  if (column.id === UserColumn.JOBS)
+    return (
+      <Typography className="truncate text-muted-foreground">
+        {user.jobs.map(({ job }) => job.name).join(", ")}
       </Typography>
     );
 

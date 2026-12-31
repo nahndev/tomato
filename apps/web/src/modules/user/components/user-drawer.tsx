@@ -1,5 +1,6 @@
 "use client";
 
+import { UserCertifications } from "@/modules/certification";
 import { DataState, Tabs, TabsContent, TabsList, TabsTrigger, Typography } from "@tomato/ui";
 import {
   Drawer,
@@ -56,6 +57,7 @@ function UserDetailContent({
         <div className="border-b border-border px-6 pt-3 pb-1">
           <TabsList variant="line">
             <TabsTrigger value="information"><Typography>Information</Typography></TabsTrigger>
+            <TabsTrigger value="certifications"><Typography>Certifications</Typography></TabsTrigger>
             <TabsTrigger value="credential"><Typography>Credential</Typography></TabsTrigger>
             <TabsTrigger value="storage"><Typography>Storage</Typography></TabsTrigger>
           </TabsList>
@@ -77,6 +79,9 @@ function UserDetailContent({
               onSubmit={(input) => onSubmit(userId, input)}
             />
           </div>
+        </TabsContent>
+        <TabsContent value="certifications" className="min-h-0 overflow-y-auto p-6">
+          <UserCertifications departmentId={departmentId} userId={userId} />
         </TabsContent>
         <TabsContent
           value="credential"

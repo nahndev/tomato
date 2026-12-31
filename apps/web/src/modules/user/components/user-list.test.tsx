@@ -32,6 +32,7 @@ const USER: User = {
     { roleId: MANAGER.id, role: MANAGER },
     { roleId: STAFF.id, role: STAFF },
   ],
+  jobs: [{ job: { id: "nurse", name: "Nurse" } }],
   createdAt: DATE,
   updatedAt: DATE,
 };
@@ -58,7 +59,7 @@ describe("UserList", () => {
     });
   });
 
-  it("shows avatar and full name, email, tel and role names in that order", async () => {
+  it("shows avatar and full name, email, tel, role and job names in that order", async () => {
     renderList();
 
     const cells = within((await screen.findByText("Ann Lee")).closest("[role=row]")!).getAllByRole("cell");
@@ -67,6 +68,7 @@ describe("UserList", () => {
     expect(cells[1]).toHaveTextContent("ann@example.com");
     expect(cells[2]).toHaveTextContent("+84 123 456");
     expect(cells[3]).toHaveTextContent("Manager, Staff");
+    expect(cells[4]).toHaveTextContent("Nurse");
   });
 
   it("colors the ring with the first role", async () => {

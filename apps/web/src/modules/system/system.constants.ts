@@ -1,6 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  AwardIcon,
+  BadgeCheckIcon,
   BookIcon,
+  BriefcaseIcon,
   Building2Icon,
   CalendarDaysIcon,
   FileTextIcon,
@@ -15,7 +18,10 @@ import {
 } from "lucide-react";
 
 export const NavIcon = {
+  AWARD: "award",
+  BADGE_CHECK: "badge-check",
   BOOK: "book",
+  BRIEFCASE: "briefcase",
   BUILDING: "building-2",
   CALENDAR_DAYS: "calendar-days",
   FILE_TEXT: "file-text",
@@ -31,7 +37,10 @@ export const NavIcon = {
 export type NavIcon = (typeof NavIcon)[keyof typeof NavIcon];
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
+  [NavIcon.AWARD]: AwardIcon,
+  [NavIcon.BADGE_CHECK]: BadgeCheckIcon,
   [NavIcon.BOOK]: BookIcon,
+  [NavIcon.BRIEFCASE]: BriefcaseIcon,
   [NavIcon.BUILDING]: Building2Icon,
   [NavIcon.CALENDAR_DAYS]: CalendarDaysIcon,
   [NavIcon.FILE_TEXT]: FileTextIcon,

@@ -34,6 +34,7 @@ export const userDetailSchema = userSchema.extend({
     .transform(emptyToNull),
   addresses: z.array(userAddressSchema).max(USER_ADDRESS_MAX_COUNT),
   roleIds: z.array(z.string()),
+  jobIds: z.array(z.string()),
 });
 
 export type UserInput = z.infer<typeof userSchema>;
