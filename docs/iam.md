@@ -41,22 +41,22 @@ The account pages of `iam-web` use the `iam-web` client with `response_type=none
 
 ## Login of the web
 
-`apps/api` is the client `tomato-web`; IAM tokens never reach the browser, except the ID token in the logout URL.
+`apps/api` is the client `tomato-web`; IAM tokens never reach the browser.
 
 1. Without a session, `proxy.ts` opens `/login?next=<page>`, which opens `GET /rest/core/auth/login?next=`.
 2. The api keeps the nonce, PKCE verifier and `next` in a `tomato_login_<state>` cookie (1 hour) and redirects to IAM.
 3. `GET /auth/callback` exchanges the code, finds the user and opens a session (`tomato_session` cookie), then opens `next`. Only pages of `WEB_URL` are accepted.
 
 - **User**: found by `users.account_id`. The first login links the user with the same email if it has no account yet; the email is never used afterwards. Without a user → `/login?error=no-access`; any other failure → `/login?error=failed`.
-- **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM tokens, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out. It lasts 30 days from its last refresh, like the IAM session it extends; the cookie lasts 400 days, as only the stored session decides.
+- **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM refresh token, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out. It lasts 30 days from its last refresh, like the IAM session it extends; the cookie lasts 400 days, as only the stored session decides.
 - **Refresh**: when the access token has expired, the next request refreshes it, once for parallel requests. A refusal ends the session (`401`); IAM unreachable → `503` and the session is kept. Open event streams check their session every minute.
-- **Logout**: `POST /auth/logout` deletes the session and returns `{ redirectTo }`, the IAM logout page, to open in the browser.
+- **Logout**: `POST /auth/logout` ends the session of the web only; IAM and the other apps stay logged in. It sets the `tomato_logged_out` cookie, so `/login` waits for a click instead of logging in again at once; the next login clears it. `Log in` does not ask for the password while the IAM session is alive, `Use another account` does. To log out of IAM, use `/account`.
 
 To add a person: create the account in `/admin/accounts` and pass on its link, and create the user with the same email in the department workspace. Until the first login, changing the user's email changes which account gets linked.
 
 When the callback misses its cookie (the web was opened on `127.0.0.1` instead of `localhost`, or the login took over an hour), the api starts the login again once, on `WEB_URL`, and opens `/system`.
 
-`<WEB_URL>/rest/core/auth/callback` and `<WEB_URL>/` must be registered in the client.
+`<WEB_URL>/rest/core/auth/callback` must be registered in the client.
 
 ## Clients
 
