@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common';
 import type { OauthPayload, Prisma } from '../../generated/prisma/client';
-import { SESSION_MODEL } from './oauth-payloads.constants';
+import { GRANT_MODEL, SESSION_MODEL } from './oauth-payloads.constants';
 import type { AccountSession, SavedPayload } from './oauth-payloads.types';
 
 const isLive = (): Prisma.OauthPayloadWhereInput => ({ OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] });
@@ -27,6 +27,21 @@ export class OauthPayloadsRepository {
     return this.prisma.oauthPayload.findFirst({ where: { model: SESSION_MODEL, sessionUid: uid, ...isLive() } });
   }
 
+  /** Updates live rows only, so it cannot bring back a session revoked at the same time. */
+  async extendSession(uid: string, grantId: string | null, expiresAt: Date): Promise<void> {
+    const now = new Date();
+    // `oidc-provider` checks the `exp` of the payload.
+    const exp = Math.floor(expiresAt.getTime() / 1000);
+    await this.prisma.$executeRaw`
+      UPDATE oauth_payloads SET
+        payload = jsonb_set(payload, '{exp}', to_jsonb(${exp}::bigint)),
+        expires_at = ${expiresAt}::timestamptz,
+        updated_at = ${now}::timestamptz
+      WHERE expires_at > ${now}::timestamptz
+        AND ((model = ${SESSION_MODEL} AND session_uid = ${uid}) OR (model = ${GRANT_MODEL} AND id = ${grantId}))
+    `;
+  }
+
   /** False when it was already consumed. */
   async consume(model: string, id: string): Promise<boolean> {
     const { count } = await this.prisma.oauthPayload.updateMany({
@@ -49,7 +64,7 @@ export class OauthPayloadsRepository {
       where: { model: SESSION_MODEL, accountId, sessionUid: { not: null }, ...isLive() },
       orderBy: { updatedAt: 'desc' },
     });
-    // Refreshing a token does not touch its session, so look at every row of the session.
+    // A token can be issued without touching its session, so look at every row of the session.
     const usages = await this.prisma.oauthPayload.groupBy({
       by: ['sessionUid'],
       where: { sessionUid: { in: sessions.flatMap(({ sessionUid }) => sessionUid ?? []) } },

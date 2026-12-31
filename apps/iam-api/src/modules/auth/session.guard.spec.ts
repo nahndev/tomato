@@ -13,10 +13,11 @@ import { SessionGuard } from './session.guard';
 
 describe('SessionGuard', () => {
   const findSession = vi.fn();
+  const touchSession = vi.fn();
   const findActive = vi.fn();
   const guard = new SessionGuard(
     new Reflector(),
-    { findSession } as unknown as OauthProviderService,
+    { findSession, touchSession } as unknown as OauthProviderService,
     { findActive } as unknown as AccountsService,
   );
 
@@ -31,6 +32,7 @@ describe('SessionGuard', () => {
   }
 
   beforeEach(() => {
+    touchSession.mockReset();
     findSession.mockResolvedValue({ accountId: 'a', uid: 'session-1' });
     findActive.mockResolvedValue({ id: 'a', role: AccountRole.MEMBER });
   });
@@ -39,6 +41,7 @@ describe('SessionGuard', () => {
     const { request, result } = call(MeController, 'get');
     expect(await result).toBe(true);
     expect(request.current).toEqual({ account: { id: 'a', role: AccountRole.MEMBER }, sessionUid: 'session-1' });
+    expect(touchSession).toHaveBeenCalledWith({ accountId: 'a', uid: 'session-1' });
   });
 
   it('refuses a request without a session, or whose account is disabled', async () => {
@@ -46,6 +49,7 @@ describe('SessionGuard', () => {
     await expect(call(MeController, 'get').result).rejects.toBeInstanceOf(UnauthorizedException);
     findSession.mockResolvedValue(null);
     await expect(call(MeController, 'get').result).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(touchSession).not.toHaveBeenCalled();
   });
 
   it.each(['list', 'create', 'update', 'createPasswordLink'])('keeps accounts.%s for admins', async (handler) => {

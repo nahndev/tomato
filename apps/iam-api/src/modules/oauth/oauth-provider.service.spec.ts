@@ -3,17 +3,17 @@ import express from 'express';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashSecret } from '../../common';
 import type { Env } from '../../config.schema';
 import type { OauthPayload } from '../../generated/prisma/client';
 import type { AccountsService } from '../accounts/accounts.service';
 import type { ClientsRepository } from '../clients/clients.repository';
-import { SESSION_MODEL } from '../oauth-payloads/oauth-payloads.constants';
+import { GRANT_MODEL, SESSION_MODEL } from '../oauth-payloads/oauth-payloads.constants';
 import type { OauthPayloadsRepository } from '../oauth-payloads/oauth-payloads.repository';
 import type { SavedPayload } from '../oauth-payloads/oauth-payloads.types';
 import { OauthProviderService } from './oauth-provider.service';
-import { OauthResponseType } from './oauth.constants';
+import { OauthResponseType, OauthTtl, SESSION_EXTEND_INTERVAL } from './oauth.constants';
 
 const ISSUER = 'http://iam.test';
 const REDIRECT_URI = 'http://web.test/callback';
@@ -44,7 +44,9 @@ describe('OauthProviderService', () => {
   const deleteWhere = (isMatching: (row: SavedPayload) => boolean) => {
     for (const [key, row] of rows) if (isMatching(row)) rows.delete(key);
   };
+  const extendSession = vi.fn<OauthPayloadsRepository['extendSession']>();
   const payloads = {
+    extendSession,
     save: async (row) => void rows.set(`${row.model}:${row.id}`, { ...row, consumedAt: null }),
     find: async (model, id) => (rows.get(`${model}:${id}`) as unknown as OauthPayload) ?? null,
     findSession: async (uid) =>
@@ -71,6 +73,7 @@ describe('OauthProviderService', () => {
   let server: Server;
   let origin: string;
   let cookies: Map<string, string>;
+  let setCookies: string[];
 
   beforeAll(async () => {
     const app = express();
@@ -88,15 +91,23 @@ describe('OauthProviderService', () => {
   beforeEach(() => {
     rows.clear();
     cookies = new Map();
+    setCookies = [];
+    extendSession.mockReset();
   });
 
-  async function open(url: string, method = 'GET') {
+  async function open(url: string, method = 'GET', body?: URLSearchParams) {
     const { pathname, search } = new URL(url, ISSUER);
     const cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
-    const response = await fetch(`${origin}${pathname}${search}`, { method, redirect: 'manual', headers: { cookie } });
+    const response = await fetch(`${origin}${pathname}${search}`, {
+      method,
+      body,
+      redirect: 'manual',
+      headers: { cookie },
+    });
     for (const header of response.headers.getSetCookie()) {
       const [, name, value] = /^([^=]+)=([^;]*)/.exec(header) ?? [];
       cookies.set(name, value);
+      setCookies.push(header);
     }
     return { status: response.status, location: response.headers.get('location') ?? '', text: await response.text() };
   }
@@ -172,5 +183,54 @@ describe('OauthProviderService', () => {
     const { body } = await logIn();
     deleteWhere((row) => row.model === SESSION_MODEL);
     expect((await refresh(body.refresh_token)).body.error).toBe('invalid_grant');
+  });
+
+  it('extends the session and its grant on a refresh', async () => {
+    const { body } = await logIn();
+    expect(extendSession).not.toHaveBeenCalled();
+    const session = [...rows.values()].find((row) => row.model === SESSION_MODEL && row.accountId);
+    const grant = [...rows.values()].find((row) => row.model === GRANT_MODEL);
+
+    await refresh(body.refresh_token);
+    expect(extendSession).toHaveBeenCalledExactlyOnceWith(session?.sessionUid, grant?.id, expect.any(Date));
+    const days = (extendSession.mock.calls[0][2].getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeCloseTo(30, 2);
+
+    await refresh(body.refresh_token);
+    expect(extendSession).toHaveBeenCalledOnce();
+  });
+
+  it('returns the new tokens when the session cannot be extended', async () => {
+    const { body } = await logIn();
+    extendSession.mockRejectedValue(new Error('database down'));
+    const refreshed = await refresh(body.refresh_token);
+    expect(refreshed.status).toBe(200);
+    expect(refreshed.body.refresh_token).toBeTruthy();
+  });
+
+  it('extends the session of the account pages at most once per interval', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const session = { accountId: 'user-1', uid: 'session-1' };
+    await service.touchSession({ ...session, exp: now + OauthTtl.SESSION });
+    expect(extendSession).not.toHaveBeenCalled();
+    await service.touchSession({ ...session, exp: now + OauthTtl.SESSION - SESSION_EXTEND_INTERVAL });
+    expect(extendSession).toHaveBeenCalledExactlyOnceWith('session-1', null, expect.any(Date));
+  });
+
+  it('keeps the session cookies longer than the session, unless they are cleared', async () => {
+    const { body } = await logIn();
+    const getExpiries = () =>
+      setCookies
+        .filter((cookie) => /^tomato_iam_session(\.sig)?=/.test(cookie))
+        .map((cookie) => (Date.parse(/expires=([^;]+)/.exec(cookie)?.[1] ?? '') - Date.now()) / 86_400_000);
+    expect(getExpiries().length).toBeGreaterThanOrEqual(2);
+    for (const days of getExpiries()) expect(days).toBeCloseTo(400, 1);
+
+    const { text } = await open(`/oauth/logout?id_token_hint=${body.id_token}`);
+    const xsrf = /name="xsrf" value="([^"]+)"/.exec(text)?.[1] ?? '';
+    setCookies = [];
+    await open('/oauth/logout/confirm', 'POST', new URLSearchParams({ xsrf, logout: 'yes' }));
+    expect(getExpiries().length).toBeGreaterThan(0);
+    for (const days of getExpiries()) expect(days).toBeLessThan(0);
   });
 });

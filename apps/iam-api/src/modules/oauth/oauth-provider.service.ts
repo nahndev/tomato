@@ -10,7 +10,17 @@ import { AccountsService } from '../accounts/accounts.service';
 import { ClientsRepository } from '../clients/clients.repository';
 import { OauthPayloadsRepository } from '../oauth-payloads/oauth-payloads.repository';
 import { ClientAdapter, PayloadAdapter } from './oauth-adapters';
-import { OAUTH_PATHS, OauthCookie, OauthResponseType, OauthTtl } from './oauth.constants';
+import {
+  CLEARED_COOKIE_EXPIRES,
+  OAUTH_PATHS,
+  OauthCookie,
+  OauthResponseType,
+  OauthTtl,
+  SESSION_COOKIE_MAX_AGE_MS,
+  SESSION_COOKIE_PATTERN,
+  SESSION_EXTEND_INTERVAL,
+} from './oauth.constants';
+import type { ProviderSession } from './oauth.types';
 
 @Injectable()
 export class OauthProviderService {
@@ -30,6 +40,12 @@ export class OauthProviderService {
     this.provider.Client.prototype.compareClientSecret = function (secret: string) {
       return timingSafeEqual(Buffer.from(hashSecret(secret)), Buffer.from(this.clientSecret ?? hashSecret('')));
     };
+    this.provider.use(async (ctx, next) => {
+      await next();
+      this.keepSessionCookies(ctx);
+      const refreshed = ctx.status === 200 ? ctx.oidc?.entities.RotatedRefreshToken : undefined;
+      if (refreshed?.sessionUid) await this.extendSession(refreshed.sessionUid, refreshed.grantId);
+    });
     this.provider.on('server_error', (_ctx, error) => this.logger.error(error));
   }
 
@@ -46,9 +62,15 @@ export class OauthProviderService {
     };
   }
 
-  async findSession(request: Request, response: Response): Promise<{ accountId: string; uid: string } | null> {
+  async findSession(request: Request, response: Response): Promise<ProviderSession | null> {
     const session = await this.provider.Session.get(this.provider.createContext(request, response));
-    return session.accountId ? { accountId: session.accountId, uid: session.uid } : null;
+    return session.accountId ? { accountId: session.accountId, uid: session.uid, exp: session.exp } : null;
+  }
+
+  /** Counts a request of `iam-web` as a use of the session. */
+  async touchSession({ uid, exp }: ProviderSession): Promise<void> {
+    const extendedAt = exp - OauthTtl.SESSION;
+    if (Date.now() / 1000 - extendedAt >= SESSION_EXTEND_INTERVAL) await this.extendSession(uid);
   }
 
   /** Throws when the browser has no login in progress. */
@@ -69,6 +91,30 @@ export class OauthProviderService {
       response,
       { login: { accountId, remember: true } },
       { mergeWithLastSubmission: false },
+    );
+  }
+
+  // Never throws: the old refresh token is already used, so the client must get the new one.
+  private async extendSession(uid: string, grantId: string | null = null): Promise<void> {
+    try {
+      await this.payloads.extendSession(uid, grantId, new Date(Date.now() + OauthTtl.SESSION * 1000));
+    } catch (error) {
+      this.logger.error(error);
+    }
+  }
+
+  // The provider expires them with the session, but a refresh by an app extends only the stored one.
+  private keepSessionCookies(ctx: Pick<KoaContextWithOIDC, 'response' | 'set'>): void {
+    const cookies = [ctx.response.get('set-cookie') as string | string[]].flat().filter(Boolean);
+    if (!cookies.length) return;
+    const expires = `expires=${new Date(Date.now() + SESSION_COOKIE_MAX_AGE_MS).toUTCString()}`;
+    ctx.set(
+      'set-cookie',
+      cookies.map((cookie) =>
+        SESSION_COOKIE_PATTERN.test(cookie) && !cookie.includes(CLEARED_COOKIE_EXPIRES)
+          ? cookie.replace(/expires=[^;]+/, expires)
+          : cookie,
+      ),
     );
   }
 

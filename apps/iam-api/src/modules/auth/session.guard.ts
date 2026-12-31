@@ -27,6 +27,7 @@ export class SessionGuard implements CanActivate {
     const session = await this.oauthProvider.findSession(request, context.switchToHttp().getResponse<Response>());
     const account = session && (await this.accountsService.findActive(session.accountId));
     if (!account) throw new UnauthorizedException();
+    await this.oauthProvider.touchSession(session);
     if (this.hasFlag(context, IS_ADMIN_KEY) && account.role !== AccountRole.ADMIN) throw new ForbiddenException();
     request.current = { account, sessionUid: session.uid };
     return true;
