@@ -46,6 +46,11 @@ export const widgetPropertiesInputSchema = z.object({
     .array(z.enum(ButtonConditionType))
     .optional()
     .describe("Button widgets: conditions that must hold for the button to be enabled. Replaces the list."),
+  isOnce: z
+    .boolean()
+    .optional()
+    .describe("Button widgets: disable the button for everyone after its first click in a submission."),
+  isShowHistory: z.boolean().optional().describe("Button widgets: list who clicked the button and when, below it."),
   compact: z.boolean().optional().describe("Break widgets: render with less height."),
   textStyle: styleInputSchema.optional(),
   containerStyle: styleInputSchema.optional(),

@@ -52,6 +52,8 @@ export interface WidgetProperties {
   url?: string;
   actions?: ButtonAction[];
   conditions?: ButtonConditions;
+  isShowHistory?: boolean;
+  isOnce?: boolean;
   compact?: boolean;
   textStyle?: StyleProperties;
   containerStyle?: StyleProperties;

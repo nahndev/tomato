@@ -10,6 +10,11 @@ export interface FieldComponentProps<TValue = unknown> {
   onChange?: (value: TValue) => void;
 }
 
+export interface ButtonClick {
+  userId: string | null;
+  clickedAt: number;
+}
+
 export interface WidgetItemDefinition {
   type: WidgetType;
   label: string;
