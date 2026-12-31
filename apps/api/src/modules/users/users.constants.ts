@@ -17,4 +17,5 @@ export const USER_INCLUDE = {
     select: { roleId: true, role: { select: { name: true, color: true } } },
     orderBy: { role: { name: 'asc' } },
   },
+  jobs: { select: { job: { select: { id: true, name: true } } }, orderBy: { job: { name: 'asc' } } },
 } satisfies Prisma.UserInclude;

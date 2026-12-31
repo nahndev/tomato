@@ -21,6 +21,13 @@ export class DepartmentsService {
     return entity;
   }
 
+  /** For what a deleted department no longer accepts. */
+  async getActive(id: string): Promise<Department> {
+    const entity = await this.get(id);
+    if (entity.deletedAt) throw new NotFoundException();
+    return entity;
+  }
+
   async create(dto: CreateDepartmentDto): Promise<Department> {
     return this.repository.create({ name: dto.name });
   }

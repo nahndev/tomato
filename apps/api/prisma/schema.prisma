@@ -116,16 +116,18 @@ model SubmissionDependency {
 }
 
 model Department {
-  id        String     @id @default(uuid(7)) @db.Uuid
-  name      String
-  users     User[]
-  roles     Role[]
-  documents Document[]
-  todos     Todo[]
-  todoTags  TodoTag[]
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
-  deletedAt DateTime?  @map("deleted_at")
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  name               String
+  users              User[]
+  roles              Role[]
+  documents          Document[]
+  todos              Todo[]
+  todoTags           TodoTag[]
+  jobs               Job[]
+  certificationTypes CertificationType[]
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  deletedAt          DateTime?           @map("deleted_at")
 
   @@map("departments")
 }
@@ -147,26 +149,28 @@ model Session {
 }
 
 model User {
-  id           String        @id @default(uuid(7)) @db.Uuid
-  departmentId String        @map("department_id") @db.Uuid
-  department   Department    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  eid          String?
-  name         String
-  familyName   String?       @map("family_name")
-  email        String        @unique
+  id             String          @id @default(uuid(7)) @db.Uuid
+  departmentId   String          @map("department_id") @db.Uuid
+  department     Department      @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  eid            String?
+  name           String
+  familyName     String?         @map("family_name")
+  email          String          @unique
   /// `sub` of the IAM account, in any format; set by the first login with the same email.
-  accountId    String?       @unique @map("account_id")
-  sessions     Session[]
-  tel          String?
-  avatarFileId String?       @map("avatar_file_id") @db.Uuid
+  accountId      String?         @unique @map("account_id")
+  sessions       Session[]
+  tel            String?
+  avatarFileId   String?         @map("avatar_file_id") @db.Uuid
   /// `UserSetting` (`users.types.ts`).
-  setting      Json          @default("{}")
-  addresses    UserAddress[]
-  roles        UserRole[]
-  todos        Todo[]
-  submissions  Submission[]
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
+  setting        Json            @default("{}")
+  addresses      UserAddress[]
+  roles          UserRole[]
+  todos          Todo[]
+  submissions    Submission[]
+  jobs           UserJob[]
+  certifications Certification[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
 
   @@unique([departmentId, eid])
   @@index([departmentId])
@@ -185,6 +189,74 @@ model UserAddress {
 
   @@index([userId])
   @@map("user_addresses")
+}
+
+/// The name is unique in its department, ignoring case: index only in the migration.
+model Job {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  departmentId String     @map("department_id") @db.Uuid
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name         String
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  users        UserJob[]
+
+  @@map("jobs")
+}
+
+model UserJob {
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId  String @map("job_id") @db.Uuid
+  job    Job    @relation(fields: [jobId], references: [id], onDelete: Restrict)
+
+  @@id([userId, jobId])
+  @@index([jobId])
+  @@map("user_jobs")
+}
+
+/// The name is unique in its department, ignoring case: index only in the migration.
+model CertificationType {
+  id               String          @id @default(uuid(7)) @db.Uuid
+  departmentId     String          @map("department_id") @db.Uuid
+  department       Department      @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name             String
+  expiringSoonDays Int             @default(30) @map("expiring_soon_days")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  certifications   Certification[]
+
+  @@map("certification_types")
+}
+
+/// `status` is the approval only; the validity (active, expired...) is computed when read.
+model Certification {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  typeId       String            @map("type_id") @db.Uuid
+  type         CertificationType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  number       String?
+  issuer       String?
+  issuedOn     DateTime          @map("issued_on") @db.Date
+  /// Last valid day.
+  expiresOn    DateTime?         @map("expires_on") @db.Date
+  status       String            @default("draft")
+  rejectReason String?           @map("reject_reason")
+  revokeReason String?           @map("revoke_reason")
+  /// `*By`: email of the user, to stay readable once they are deleted.
+  submittedAt  DateTime?         @map("submitted_at")
+  submittedBy  String?           @map("submitted_by")
+  reviewedAt   DateTime?         @map("reviewed_at")
+  reviewedBy   String?           @map("reviewed_by")
+  revokedAt    DateTime?         @map("revoked_at")
+  revokedBy    String?           @map("revoked_by")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([typeId])
+  @@map("certifications")
 }
 
 model UserRole {

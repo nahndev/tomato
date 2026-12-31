@@ -13,6 +13,7 @@ export interface UserUpdateData {
   setting?: UserSetting;
   addresses?: Pick<UserAddress, 'street' | 'city' | 'postalCode' | 'country'>[];
   roleIds?: string[];
+  jobIds?: string[];
 }
 
 export interface UserListFilter {

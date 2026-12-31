@@ -72,6 +72,7 @@ describe('DepartmentsService', () => {
     const created = await service.create({ name: 'Sales' });
     await service.remove(created.id);
     await expect(service.get(created.id)).resolves.toMatchObject({ name: 'Sales', deletedAt: expect.any(Date) });
+    await expect(service.getActive(created.id)).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.update(created.id, { name: 'Support' })).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.remove(created.id)).rejects.toBeInstanceOf(NotFoundException);
   });

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeExce
 import type { PaginatedResponse } from '../../common';
 import { StorageFileClient, detectImageType } from '../../common';
 import { DepartmentsService } from '../departments/departments.service';
+import { JobsService } from '../jobs/jobs.service';
 import type { CreateUserDto } from './dto/create-user.dto';
 import type { ListAllUsersQueryDto } from './dto/list-all-users-query.dto';
 import type { ListUsersQueryDto } from './dto/list-users-query.dto';
@@ -16,6 +17,7 @@ export class UsersService {
     private readonly repository: UsersRepository,
     private readonly departmentsService: DepartmentsService,
     private readonly storageFiles: StorageFileClient,
+    private readonly jobsService: JobsService,
   ) {}
 
   async list(departmentId: string, { page, pageSize, roleId }: ListUsersQueryDto): Promise<PaginatedResponse<UserWithRelations>> {
@@ -53,6 +55,7 @@ export class UsersService {
       const count = await this.repository.countRoles(departmentId, dto.roleIds);
       if (count !== dto.roleIds.length) throw new NotFoundException();
     }
+    if (dto.jobIds?.length) await this.jobsService.assertAllExist(departmentId, dto.jobIds);
     const entity = await this.repository.update(departmentId, id, {
       eid: dto.eid,
       name: dto.name,
@@ -66,6 +69,7 @@ export class UsersService {
         country,
       })),
       roleIds: dto.roleIds,
+      jobIds: dto.jobIds,
     });
     if (!entity) throw new NotFoundException();
     return entity;

@@ -13,8 +13,11 @@ import { SubmissionsModule } from './modules/submissions/submissions.module';
 import { TemplateCategoriesModule } from './modules/template-categories/template-categories.module';
 import { TemplateVersionsModule } from './modules/template-versions/template-versions.module';
 import { TemplatesModule } from './modules/templates/templates.module';
+import { CertificationTypesModule } from './modules/certification-types/certification-types.module';
+import { CertificationsModule } from './modules/certifications/certifications.module';
 import { DepartmentsModule } from './modules/departments/departments.module';
 import { DocumentsModule } from './modules/documents/documents.module';
+import { JobsModule } from './modules/jobs/jobs.module';
 import { MapsModule } from './modules/maps/maps.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -42,6 +45,9 @@ import { UsersModule } from './modules/users/users.module';
     RolesModule,
     PermissionsModule,
     UsersModule,
+    JobsModule,
+    CertificationTypesModule,
+    CertificationsModule,
     TodosModule,
   ],
 })

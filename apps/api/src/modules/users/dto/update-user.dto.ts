@@ -52,4 +52,11 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ArrayUnique()
   @IsUUID('all', { each: true })
   roleIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('all', { each: true })
+  jobIds?: string[];
 }

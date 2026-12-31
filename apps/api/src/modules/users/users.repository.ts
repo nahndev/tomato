@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaErrorCode, PrismaService, isPrismaError } from '../../common';
 import { USER_INCLUDE } from './users.constants';
 import type { UserListFilter, UserUpdateData, UserWithRelations } from './users.types';
@@ -54,14 +54,14 @@ export class UsersRepository {
     try {
       return await this.prisma.user.create({ data: { ...data, departmentId }, include: USER_INCLUDE });
     } catch (error) {
-      throw this.toConflict(error);
+      throw this.toHttpError(error);
     }
   }
 
   async update(
     departmentId: string,
     id: string,
-    { addresses, roleIds, setting, ...fields }: UserUpdateData,
+    { addresses, roleIds, jobIds, setting, ...fields }: UserUpdateData,
   ): Promise<UserWithRelations | null> {
     try {
       return await this.prisma.user.update({
@@ -81,11 +81,15 @@ export class UsersRepository {
             deleteMany: { roleId: { notIn: roleIds } },
             createMany: { data: roleIds.map((roleId) => ({ roleId })), skipDuplicates: true },
           },
+          jobs: jobIds && {
+            deleteMany: { jobId: { notIn: jobIds } },
+            createMany: { data: jobIds.map((jobId) => ({ jobId })), skipDuplicates: true },
+          },
         },
       });
     } catch (error) {
       if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) return null;
-      throw this.toConflict(error);
+      throw this.toHttpError(error);
     }
   }
 
@@ -94,7 +98,10 @@ export class UsersRepository {
     return count > 0;
   }
 
-  private toConflict(error: unknown): unknown {
-    return isPrismaError(error, PrismaErrorCode.UNIQUE_VIOLATION) ? new ConflictException() : error;
+  private toHttpError(error: unknown): unknown {
+    if (isPrismaError(error, PrismaErrorCode.UNIQUE_VIOLATION)) return new ConflictException();
+    // A role or job deleted after it was checked.
+    if (isPrismaError(error, PrismaErrorCode.FOREIGN_KEY_VIOLATION)) return new NotFoundException();
+    return error;
   }
 }
