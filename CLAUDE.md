@@ -9,7 +9,7 @@ Next.js + NestJS monorepo (pnpm workspaces + Turborepo), TypeScript, Zod, Prisma
 ## Commands
 
 - `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (run through Turborepo)
-- One part only: `pnpm main:dev` (web, api, collab), `iam:dev`, `hrm:dev`, `storage:dev`, `copilot:dev`, `authorize:dev`, `packages:dev` (watch the packages)
+- One part only: `pnpm main:dev` (web, api, collab), `iam:dev`, `storage:dev`, `copilot:dev`, `authorize:dev`, `packages:dev` (watch the packages)
 
 ## Reference (read when needed)
 

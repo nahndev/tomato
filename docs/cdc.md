@@ -1,11 +1,10 @@
 # CDC (change data capture)
 
-PostgreSQL changes are streamed to Kafka by Debezium; `apps/authorize` consumes them to keep SpiceDB in sync (see [authorize.md](authorize.md)), `apps/storage` to keep storage groups in sync (see [storage.md](storage.md)), and `apps/hrm-api` to keep its departments in sync (see [hrm.md](hrm.md)).
+PostgreSQL changes are streamed to Kafka by Debezium; `apps/authorize` consumes them to keep SpiceDB in sync (see [authorize.md](authorize.md)) and `apps/storage` to keep storage groups in sync (see [storage.md](storage.md)).
 
 ```
 postgres (wal_level=logical) → debezium (Kafka Connect) → kafka ┬→ apps/authorize → spicedb
-                                                                ├→ apps/storage → storage database
-                                                                └→ apps/hrm-api → hrm database
+                                                                └→ apps/storage → storage database
 ```
 
 ## Setup
@@ -21,7 +20,6 @@ postgres (wal_level=logical) → debezium (Kafka Connect) → kafka ┬→ apps/
 - publication `tomato_cdc` (`FOR ALL TABLES`, so tables added later are captured without changes)
 - database `spicedb` (SpiceDB datastore)
 - database `storage` (`apps/storage`)
-- database `hrm` (`apps/hrm-api`)
 
 Existing volume (init scripts do not rerun): recreate the container so `wal_level` applies, then run the script by hand (ignore the "already exists" errors):
 

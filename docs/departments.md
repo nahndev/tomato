@@ -20,9 +20,9 @@ A department is a named organisation node.
 
 Validation errors → `400 VALIDATION_FAILED`; unknown ids → `404 NOT_FOUND`.
 
-A delete only sets `deleted_at`: the users, roles, documents and todos stay, and `GET /departments/:id` still returns the department. Editing or deleting it again → `404 NOT_FOUND`. There is no restore.
+A delete only sets `deleted_at`: the users, jobs, certifications, roles, documents and todos stay, and `GET /departments/:id` still returns the department. Editing or deleting it again → `404 NOT_FOUND`. There is no restore.
 
 ## Web
 
-- `modules/department`: `/system/departments` (search, create, edit, delete). Listed in the system sidebar. A row opens the workspace; its edit button opens a drawer (`?department=<id>`) that auto-saves, and its HRM icon opens the department in the [HRM](hrm.md) (`NEXT_PUBLIC_HRM_URL`). Deleted departments are dimmed, without link or actions, and are not offered in the template editor unless already selected.
-- `modules/department-workspace`: `/department/{slug}` (`slug` = department id) with its own sidebar: a `Menu` group (`user` / `documents` / `roles` / `permissions` / `todos`, see `users.md`, `documents.md`, `roles.md`, `permissions.md`, `todos.md`). Department names in the list link to it.
+- `modules/department`: `/system/departments` (search, create, edit, delete). Listed in the system sidebar. A row opens the workspace; its edit button opens a drawer (`?department=<id>`) that auto-saves. Deleted departments are dimmed, without link or actions, and are not offered in the template editor unless already selected.
+- `modules/department-workspace`: `/department/{slug}` (`slug` = department id) with its own sidebar: a `Menu` group (`user` / `jobs` / `certification-types` / `certifications` / `documents` / `roles` / `permissions` / `todos`, see `users.md`, `certifications.md`, `documents.md`, `roles.md`, `permissions.md`, `todos.md`). Department names in the list link to it.

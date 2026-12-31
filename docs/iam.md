@@ -123,6 +123,6 @@ Passwords have 12 to 200 characters.
 
 `pnpm db:seed:iam` reads the `SEED_*` variables. It creates the admin account, whose password it never changes afterwards, and always updates the built-in `iam-web` client. It knows no other app. Change `SEED_ADMIN_PASSWORD` outside of development.
 
-`pnpm register:web` registers the web in development, from `WEB_URL`, `IAM_CLIENT_ID` and `IAM_CLIENT_SECRET` of `apps/api/.env`. It keeps an existing client: edit it in `/admin/clients`. In production, create the client in `/admin/clients` and copy its ID and secret to the api. `pnpm register:hrm` does the same for the HRM, from `apps/hrm-api/.env`, see [hrm.md](hrm.md#login). They run `client:register` of `iam-api`, which registers any confidential client from the `CLIENT_*` variables.
+`pnpm register:web` registers the web in development, from `WEB_URL`, `IAM_CLIENT_ID` and `IAM_CLIENT_SECRET` of `apps/api/.env`. It keeps an existing client: edit it in `/admin/clients`. In production, create the client in `/admin/clients` and copy its ID and secret to the api. It runs `client:register` of `iam-api`, which registers any confidential client from the `CLIENT_*` variables.
 
 `NEXT_PUBLIC_IAM_NAME` of `iam-web` is the name shown on its pages; `NEXT_PUBLIC_ACCOUNT_URL` of the web is the account page its menu opens. Both are read at build time.
