@@ -97,20 +97,3 @@ export function useSubmissionValues() {
 
   return { values, setValue };
 }
-
-/** `initialTitle` is the title given at creation: it is only in the database until the document has its own. */
-export function useSubmissionTitle(initialTitle: string) {
-  const { doc, entries: meta } = useDocMap(SubmissionDocKey.META);
-  const title = meta[SubmissionDocMetaKey.TITLE];
-
-  const setTitle = useCallback(
-    (next: string) =>
-      doc.transact(() => {
-        doc.getMap<unknown>(SubmissionDocKey.META).set(SubmissionDocMetaKey.TITLE, next);
-        markUpdated(doc);
-      }),
-    [doc],
-  );
-
-  return { title: typeof title === "string" ? title : initialTitle, setTitle };
-}

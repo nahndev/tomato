@@ -78,3 +78,33 @@ describe("Graph.toTree", () => {
     expect(shape(tree)).toEqual([["a", NODE, 0, [["b", NODE, 1, [["c", NODE, 2, [["b", REFER, 3]]]]]]]]);
   });
 });
+
+describe("Graph.getPath", () => {
+  const getPath = (ids: string[], edges: SubmissionDependency[], id: string) =>
+    new Graph({ nodes: ids.map((nodeId) => ({ id: nodeId, title: "" })), edges }).getPath(id).map((node) => node.id);
+
+  it("goes from the root to the submission", () => {
+    expect(getPath(["a", "b", "c"], [edge("a", "b"), edge("b", "c")], "c")).toEqual(["a", "b", "c"]);
+    expect(getPath(["a"], [], "a")).toEqual(["a"]);
+  });
+
+  it("takes the shortest way with several parents", () => {
+    const edges = [edge("a", "b"), edge("b", "d"), edge("c", "d")];
+    expect(getPath(["a", "b", "c", "d"], edges, "d")).toEqual(["c", "d"]);
+  });
+
+  it("ends on a cycle", () => {
+    expect(getPath(["a", "b"], [edge("a", "b"), edge("b", "a")], "a")).toEqual(["a"]);
+    expect(getPath(["a", "b", "c"], [edge("a", "b"), edge("b", "c"), edge("c", "b")], "c")).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("Graph.getChildren", () => {
+  it("lists a child linked twice once", () => {
+    const edges = [edge("a", "c"), { ...edge("a", "b"), id: "second" }, edge("a", "b")];
+    const graph = new Graph({ nodes: ["a", "b", "c"].map((id) => ({ id, title: id })), edges });
+
+    expect(graph.getChildren("a")).toEqual([{ id: "b", title: "b" }, { id: "c", title: "c" }]);
+    expect(graph.getChildren("b")).toEqual([]);
+  });
+});
