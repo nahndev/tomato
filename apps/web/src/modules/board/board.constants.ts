@@ -10,6 +10,7 @@ export const BoardListColumn = {
 export type BoardListColumn = (typeof BoardListColumn)[keyof typeof BoardListColumn];
 
 export const SUBMISSION_LIST_PAGE_SIZE = 100;
+export const SUBMISSION_TITLE_MAX_LENGTH = 200;
 
 export const DEFAULT_COLUMN_SIZE: ColumnSize = { width: 300 };
 export const DAYS_PER_WEEK = 7;

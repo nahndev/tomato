@@ -27,6 +27,7 @@ const SNAPSHOT: TemplateSnapshot = {
     by: { id: 'by', type: WidgetType.SUBMITTED_BY, label: 'Created By' },
     updatedAt: { id: 'updatedAt', type: WidgetType.UPDATED_AT, label: 'Updated At' },
     template: { id: 'template', type: WidgetType.TEMPLATE, label: 'Template Name' },
+    title: { id: 'title', type: WidgetType.SUBMISSION_TITLE, label: 'Title' },
   },
   layouts: {},
   widgetToSession: {},
@@ -56,7 +57,7 @@ class FakeRepository {
   async findCreator(userId: string) {
     return userId === CREATOR.id ? CREATOR : null;
   }
-  async create(templateVersionId: string, createdById: string | null, createdAt: Date, dataDisplays: Record<string, unknown>) {
+  async create(templateVersionId: string, title: string, createdById: string | null, createdAt: Date, dataDisplays: Record<string, unknown>) {
     const entity = {
       id: crypto.randomUUID(),
       templateVersionId,
@@ -65,7 +66,7 @@ class FakeRepository {
       data: {},
       dataClocks: {},
       dataDisplays,
-      title: '',
+      title,
       metaClocks: {},
       createdAt,
       updatedAt: createdAt,
@@ -110,6 +111,17 @@ describe('SubmissionsService', () => {
     expect(submission.templateVersionId).toBe(VERSION_ID);
     expect(submission.templateVersion.templateId).toBe(TEMPLATE_ID);
     expect(submission.dataDisplays.name.default).toEqual({ text: '' });
+  });
+
+  it('stores the title and keeps it when only values change', async () => {
+    const { id, title, dataDisplays } = await service.create({ templateId: TEMPLATE_ID, title: 'Intake of Ada' }, null);
+    expect(title).toBe('Intake of Ada');
+    expect(dataDisplays.title.default).toEqual({ text: 'Intake of Ada' });
+
+    await service.applyChanges(id, { name: { value: 'Ada', clock: 3 } });
+
+    expect(repository.updates[0].title).toBe('Intake of Ada');
+    expect(repository.updates[0].dataDisplays.title.default).toEqual({ text: 'Intake of Ada' });
   });
 
   it('emits the created submission', async () => {

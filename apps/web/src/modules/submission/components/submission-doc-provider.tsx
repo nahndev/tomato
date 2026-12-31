@@ -98,7 +98,8 @@ export function useSubmissionValues() {
   return { values, setValue };
 }
 
-export function useSubmissionTitle() {
+/** `initialTitle` is the title given at creation: it is only in the database until the document has its own. */
+export function useSubmissionTitle(initialTitle: string) {
   const { doc, entries: meta } = useDocMap(SubmissionDocKey.META);
   const title = meta[SubmissionDocMetaKey.TITLE];
 
@@ -111,5 +112,5 @@ export function useSubmissionTitle() {
     [doc],
   );
 
-  return { title: typeof title === "string" ? title : "", setTitle };
+  return { title: typeof title === "string" ? title : initialTitle, setTitle };
 }

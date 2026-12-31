@@ -52,7 +52,7 @@ export class SubmissionsService {
     return entity;
   }
 
-  async create({ templateId }: CreateSubmissionDto, createdById: string | null): Promise<SubmissionEntity> {
+  async create({ templateId, title = '' }: CreateSubmissionDto, createdById: string | null): Promise<SubmissionEntity> {
     const template = await this.repository.findLatestVersionTemplate(templateId);
     if (!template)
       throw new BadRequestException({
@@ -66,10 +66,11 @@ export class SubmissionsService {
     const createdAt = new Date();
     const submission = await this.repository.create(
       version.id,
+      title,
       createdBy?.id ?? null,
       createdAt,
       buildDisplayDoc(
-        new ApplyChangesContext({ createdAt, updatedAt: createdAt, createdBy, templateVersion: { ...version, template } }),
+        new ApplyChangesContext({ title, createdAt, updatedAt: createdAt, createdBy, templateVersion: { ...version, template } }),
       ),
     );
     this.events.emit(new SubmissionCreatedEvent(submission));

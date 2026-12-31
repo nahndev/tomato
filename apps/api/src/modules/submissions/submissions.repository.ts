@@ -92,6 +92,7 @@ export class SubmissionsRepository {
 
   async create(
     templateVersionId: string,
+    title: string,
     createdById: string | null,
     createdAt: Date,
     dataDisplays: SubmissionDisplayDoc,
@@ -99,6 +100,7 @@ export class SubmissionsRepository {
     const entity = await this.prisma.submission.create({
       data: {
         templateVersionId,
+        title,
         createdById,
         createdAt,
         updatedAt: createdAt,

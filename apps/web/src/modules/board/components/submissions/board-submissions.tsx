@@ -11,6 +11,7 @@ import { BoardAgendaView } from "../views/board-agenda-view";
 import { BoardTableView } from "../views/board-table-view";
 import { BoardViewToggle } from "../views/board-view-toggle";
 import { NewSubmissionButton } from "./new-submission-button";
+import type { CreateSubmissionInput } from "../../board.schemas";
 import type { Board } from "../../board.types";
 import { getWeekRange, getWeekStart } from "../../utils/agenda";
 
@@ -29,8 +30,8 @@ export function BoardSubmissions({ board, views, view }: BoardSubmissionsProps) 
   const isTemplateMissing = board.templates.length === 0;
   const isViewToggleShown = view !== undefined && views.length > 1;
 
-  async function handleCreate(templateId: string) {
-    const submission = await add(templateId);
+  async function handleCreate(input: CreateSubmissionInput) {
+    const submission = await add(input);
     router.push(getSubmissionPath(submission.id));
   }
 

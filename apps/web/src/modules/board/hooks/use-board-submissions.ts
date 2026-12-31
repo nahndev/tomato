@@ -8,6 +8,7 @@ import type { PaginatedResponse } from "@/shared/types/api.types";
 import { useRealtimeEvent, useRealtimeRooms } from "@/shared/lib/realtime";
 import { boardKeys } from "../board.keys";
 import type { Board, BoardAgendaRange, Submission, SubmissionListChanged, SubmissionValues } from "../board.types";
+import type { CreateSubmissionInput } from "../board.schemas";
 import { createSubmission, deleteSubmission, listBoardViewSubmissions } from "../services/board-submissions.service";
 
 export function useBoardSubmissions(board: Board, view: BoardView | undefined, range?: BoardAgendaRange) {
@@ -40,7 +41,7 @@ export function useBoardSubmissions(board: Board, view: BoardView | undefined, r
   });
 
   const addMutation = useMutation({
-    mutationFn: (templateId: string) => createSubmission(templateId),
+    mutationFn: (input: CreateSubmissionInput) => createSubmission(input),
     onSuccess: invalidate,
   });
   const removeMutation = useMutation({ mutationFn: (id: string) => deleteSubmission(id), onSuccess: invalidate });
@@ -49,7 +50,7 @@ export function useBoardSubmissions(board: Board, view: BoardView | undefined, r
     submissions: data?.items ?? [],
     isLoading,
     hasError: isError,
-    add: async (templateId: string) => addMutation.mutateAsync(templateId),
+    add: async (input: CreateSubmissionInput) => addMutation.mutateAsync(input),
     remove: async (id: string) => {
       await removeMutation.mutateAsync(id);
     },

@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 
+export const SUBMISSION_TITLE_MAX_LENGTH = 200;
 export const SUBMISSION_INCLUDE = { templateVersion: { select: { templateId: true } } } satisfies Prisma.SubmissionInclude;
 export const SUBMISSION_DETAIL_INCLUDE = { templateVersion: true } satisfies Prisma.SubmissionInclude;
 export const SUBMISSION_CREATOR_SELECT = { id: true, name: true, familyName: true } satisfies Prisma.UserSelect;

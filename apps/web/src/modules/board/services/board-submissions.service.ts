@@ -1,5 +1,6 @@
 import { BoardView } from "@tomato/constants";
 import type { PaginatedResponse } from "@/shared/types/api.types";
+import type { CreateSubmissionInput } from "../board.schemas";
 import type { BoardAgendaRange, Submission } from "../board.types";
 import { apiClient } from "@/shared/lib/api-client";
 import { SUBMISSION_LIST_PAGE_SIZE } from "../board.constants";
@@ -18,8 +19,8 @@ export async function listBoardViewSubmissions(
   return data;
 }
 
-export async function createSubmission(templateId: string): Promise<Submission> {
-  const { data } = await apiClient.post<Submission>(SUBMISSIONS_URL, { templateId });
+export async function createSubmission(input: CreateSubmissionInput): Promise<Submission> {
+  const { data } = await apiClient.post<Submission>(SUBMISSIONS_URL, input);
   return data;
 }
 

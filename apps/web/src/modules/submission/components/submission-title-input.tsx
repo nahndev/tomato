@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import { useSubmissionTitle } from "./submission-doc-provider";
 
 interface SubmissionTitleInputProps {
+  initialTitle: string;
   placeholder: string;
 }
 
-export function SubmissionTitleInput({ placeholder }: SubmissionTitleInputProps) {
-  const { title, setTitle } = useSubmissionTitle();
+export function SubmissionTitleInput({ initialTitle, placeholder }: SubmissionTitleInputProps) {
+  const { title, setTitle } = useSubmissionTitle(initialTitle);
   const [text, setText] = useState(title);
 
   useEffect(() => setText(title), [title]);

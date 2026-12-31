@@ -33,7 +33,7 @@ Ported from `tomato-form2` (`server/src/{board,submission}`, `website/src/featur
 | DELETE | `/boards/:id`             | keeps the submissions (they belong to templates, not boards)                         |
 | GET    | `/submissions/:id`        | `SubmissionDetail` = submission + its `templateVersion`                              |
 | GET    | `/submissions/:id/graph`  | `SubmissionGraph` of the submission's dependencies (see below)                      |
-| POST   | `/submissions`            | `{ templateId }`; the template must exist (`400`) and be published (`409`)           |
+| POST   | `/submissions`            | `{ templateId, title? }`; the template must exist (`400`) and be published (`409`)   |
 | PUT    | `/submissions/:id/values` | `204`; called by collab (see below)                                                  |
 | DELETE | `/submissions/:id`        | also deletes the submissions it refers to (one level)                                |
 
@@ -52,7 +52,7 @@ On the web, `/submissions/[id]` shows it in a left sidebar (`SubmissionGraph`, m
 ## Realtime values
 
 - A submission is filled in through a Yjs document `submission/<submissionId>` on the collab websocket (same server and file storage as the template drafts). Its `values` map is `widgetId → value` (`SubmissionDocKey`).
-- Its `meta` map holds `SubmissionDocMetaKey`s: `title` (edited in the submission header) and `updated` (`Date.now()`, written by the web with every value or title change; kept in the document only).
+- Its `meta` map holds `SubmissionDocMetaKey`s: `title` (edited in the submission header) and `updated` (`Date.now()`, written by the web with every value or title change; kept in the document only). The title given at creation is only in `submissions.title`: the header shows it until the document has its own `title` (`useSubmissionTitle`).
 - When collab stores a submission document (debounced 1s, max 5s) it `PUT`s `{ values, meta }`, every key with the Yjs item clock that set it, to `${API_URL}/submissions/:id/values`. The api rewrites a key only when its clock changed, ignores keys that are not widgets of the version (values) or other than `title` (meta), rebuilds `data_displays`, and `applyMeta` stores a string `title` in its column (clock in `meta_clocks`). A failed push is logged and retried by the next store.
 
 ## Realtime events
