@@ -13,4 +13,4 @@ export const LoginError = {
 } as const;
 export type LoginError = (typeof LoginError)[keyof typeof LoginError];
 
-export const ACCOUNT_URL = `${process.env.NEXT_PUBLIC_IAM_URL ?? "http://localhost:3008"}/account`;
+export const ACCOUNT_URL = process.env.NEXT_PUBLIC_ACCOUNT_URL ?? "http://localhost:3008/account";
