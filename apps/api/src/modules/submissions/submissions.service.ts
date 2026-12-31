@@ -7,7 +7,7 @@ import {
 import { ErrorCode } from "@tomato/constants";
 import { EventBusService } from "@tomato/events";
 import type { PaginatedResponse, PaginationQueryDto } from "../../common";
-import { buildDisplayDoc } from "./display/submission-display.mapper";
+import { buildDisplayDoc, resolveTitle } from "./display/submission-display.mapper";
 import type { CreateSubmissionDto } from "./dto/create-submission.dto";
 import { SubmissionBehaviorsService } from "./submission-behaviors.service";
 import { SubmissionMetaService } from "./submission-meta.service";
@@ -70,7 +70,7 @@ export class SubmissionsService {
       createdBy?.id ?? null,
       createdAt,
       buildDisplayDoc(
-        new ApplyChangesContext({ title, createdAt, updatedAt: createdAt, createdBy, templateVersion: { ...version, template } }),
+        new ApplyChangesContext({ givenTitle: title, createdAt, updatedAt: createdAt, createdBy, templateVersion: { ...version, template } }),
       ),
     );
     this.events.emit(new SubmissionCreatedEvent(submission));
@@ -108,7 +108,8 @@ export class SubmissionsService {
       data: context.getData(),
       dataClocks: context.getDataClocks(),
       dataDisplays: buildDisplayDoc(context),
-      title: context.getTitle(),
+      title: resolveTitle(context),
+      givenTitle: context.getGivenTitle(),
       metaClocks: context.getMetaClocks(),
       updatedAt: context.getUpdatedAt(),
     });

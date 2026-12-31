@@ -118,3 +118,17 @@ describe("WidgetHandler.removeWidget", () => {
     expect(listener.mock.calls[0][0]).toMatchObject({ widgetId: "t", widget });
   });
 });
+
+describe("WidgetHandler submission title", () => {
+  it("keeps a single title widget", () => {
+    const { widgetHandler } = createHandlers();
+    widgetHandler.addWidget("a", WidgetType.TEXT, null);
+    widgetHandler.addWidget("b", WidgetType.TEXT, null);
+
+    widgetHandler.setProperty("a", "isSubmissionTitle", true);
+    widgetHandler.setProperties("b", { isSubmissionTitle: true });
+
+    expect(widgetHandler.getWidget("a")?.isSubmissionTitle).toBe(false);
+    expect(widgetHandler.getWidget("b")?.isSubmissionTitle).toBe(true);
+  });
+});

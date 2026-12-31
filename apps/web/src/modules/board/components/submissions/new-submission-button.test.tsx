@@ -1,3 +1,4 @@
+import { WidgetType } from "@tomato/constants";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +9,8 @@ import { NewSubmissionButton } from "./new-submission-button";
 const LIST_WIDTH = 320;
 const LIST_HEIGHT = 240;
 
-function getMockTemplate(templateId: string, name: string): BoardTemplate {
-  return { templateId, template: { name, versions: [{ version: "1.0.0" }] } } as unknown as BoardTemplate;
+function getMockTemplate(templateId: string, name: string, widgets = {}): BoardTemplate {
+  return { templateId, template: { name, versions: [{ version: "1.0.0", snapshot: { widgets } }] } } as unknown as BoardTemplate;
 }
 
 const TEMPLATES = [getMockTemplate("t1", "Intake"), getMockTemplate("t2", "Leave request")];
@@ -36,6 +37,17 @@ describe("NewSubmissionButton", () => {
     await userEvent.type(name, "Intake of Ada {Enter}");
 
     expect(onCreate).toHaveBeenCalledExactlyOnceWith({ templateId: "t1", title: "Intake of Ada" });
+  });
+
+  it("does not need a name when a widget of the template gives it", async () => {
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+    const widgets = { name: { id: "name", type: WidgetType.TEXT, label: "Name", isSubmissionTitle: true } };
+    render(<NewSubmissionButton templates={[getMockTemplate("t3", "Order", widgets)]} onCreate={onCreate} />);
+    await userEvent.click(screen.getByRole("button", { name: "New submission" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith({ templateId: "t3", title: "" });
   });
 
   it("filters the templates by name without submitting", async () => {

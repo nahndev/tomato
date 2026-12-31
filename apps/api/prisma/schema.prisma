@@ -78,7 +78,10 @@ model Submission {
   data              Json                   @default("{}")
   dataClocks        Json                   @default("{}") @map("data_clocks")
   dataDisplays      Json                   @default("{}") @map("data_displays")
+  /// Shown title: the value of the `isSubmissionTitle` widget, or `given_title` without one.
   title             String                 @default("")
+  /// Typed when the submission was created.
+  givenTitle        String                 @default("") @map("given_title")
   metaClocks        Json                   @default("{}") @map("meta_clocks")
   createdById       String?                @map("created_by_id") @db.Uuid
   createdBy         User?                  @relation(fields: [createdById], references: [id], onDelete: SetNull)

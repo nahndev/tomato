@@ -14,7 +14,7 @@ export interface SubmissionValueEntry {
 
 export type SubmissionValueEntries = Record<string, SubmissionValueEntry>;
 
-type SubmissionValues = Omit<Submission, 'data' | 'dataClocks' | 'dataDisplays' | 'metaClocks'> & {
+type SubmissionValues = Omit<Submission, 'data' | 'dataClocks' | 'dataDisplays' | 'givenTitle' | 'metaClocks'> & {
   data: Record<string, unknown>;
   dataDisplays: SubmissionDisplayDoc;
 };
@@ -41,6 +41,7 @@ export type SubmissionCreator = Pick<User, 'id' | 'name' | 'familyName'>;
 export type SubmissionClocksEntity = Omit<SubmissionDetailEntity, 'templateVersion'> & {
   templateVersion: TemplateVersionEntity & { template: Pick<Template, 'name'> };
   dataClocks: Record<string, number>;
+  givenTitle: string;
   metaClocks: Record<string, number>;
   createdBy: SubmissionCreator | null;
 };
@@ -50,6 +51,7 @@ export interface SubmissionValuesUpdate {
   dataClocks: Record<string, number>;
   dataDisplays: SubmissionDisplayDoc;
   title: string;
+  givenTitle: string;
   metaClocks: Record<string, number>;
   updatedAt: Date;
 }

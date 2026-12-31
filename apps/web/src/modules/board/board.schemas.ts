@@ -14,7 +14,7 @@ export interface UpdateBoardInput {
 
 export const createSubmissionSchema = z.object({
   templateId: z.string().min(1),
-  title: z.string().trim().min(1).max(SUBMISSION_TITLE_MAX_LENGTH),
+  title: z.string().trim().max(SUBMISSION_TITLE_MAX_LENGTH),
 });
 
 export type CreateSubmissionInput = z.infer<typeof createSubmissionSchema>;

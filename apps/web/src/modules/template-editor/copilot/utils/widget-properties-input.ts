@@ -32,6 +32,10 @@ export const widgetPropertiesInputSchema = z.object({
   label: z.string().optional(),
   placeholder: z.string().optional(),
   required: z.boolean().optional(),
+  isSubmissionTitle: z
+    .boolean()
+    .optional()
+    .describe("Text, number, date, time and choice widgets: the value names the submission. Only one widget per template."),
   options: z
     .array(z.string())
     .optional()

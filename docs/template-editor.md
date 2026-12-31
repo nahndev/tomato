@@ -116,6 +116,10 @@ template-form/
 - A submit button records a click like a button, so it can show a session (`button-clicked`).
 - `SessionSchemaBuilder` (`template-data/lib/session-schema`) builds the zod schema of one session from `widgets` and `widgetToSession`: `build(sessionId)`, its canvases and mixed view tabs included. Each widget type has a `WidgetSchemaStrategy` in `WidgetSchemaStrategies` whose `build(schema, context)` returns the extended schema: value widgets add their scoped key (`hasValue` when `required`, with the message "<label> is required"; optional otherwise), `canvas` and `mixed-view` build their nested sessions (tabs under `<viewId>.<tabId>`), the other types (buttons, labels, system fields, `repeat-view`) leave it as is.
 
+### Submission title
+
+`isSubmissionTitle` on a text, number, date, time or choice widget makes its value the title of the submission (see `board-submission.md`). `WidgetHandler` keeps one per template: checking it on a widget unchecks the previous one. The field is disabled inside a mixed or repeat view, whose values are stored per tab and not read by the api.
+
 ### Button clicks
 
 The value of a `button` or `submit-button` is the list of its clicks, oldest first: `{ userId, clickedAt }[]` (`ButtonClick`, `template-widget`; `userId` is `null` when the session is not loaded). Every click is recorded, whatever the options. Submissions clicked before this format hold `true`, so read "was it clicked" as a truthy value (`button-clicked` does).

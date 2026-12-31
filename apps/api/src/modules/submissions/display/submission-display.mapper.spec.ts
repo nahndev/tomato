@@ -2,7 +2,7 @@ import { WidgetType } from '@tomato/constants';
 import type { TemplateSnapshot, Widget } from '../../template-versions/template-versions.types';
 import { describe, expect, it } from 'vitest';
 import { ApplyChangesContext } from '../apply-changes-context';
-import { buildDisplayDoc } from './submission-display.mapper';
+import { buildDisplayDoc, resolveTitle } from './submission-display.mapper';
 
 const CREATED_AT = new Date('2026-10-19T08:00:00.000Z');
 const UPDATED_AT = new Date('2026-10-20T09:00:00.000Z');
@@ -103,7 +103,7 @@ describe('buildDisplayDoc', () => {
       new ApplyChangesContext({
         createdAt: CREATED_AT,
         updatedAt: UPDATED_AT,
-        title: 'Request #1',
+        givenTitle: 'Request #1',
         templateVersion: {
           snapshot: snapshotOf(
             widget('updated', WidgetType.UPDATED_AT),
@@ -136,5 +136,34 @@ describe('buildDisplayDoc', () => {
 
     expect(withCreator.by.default).toEqual({ entity: ['user-1'], text: 'Ada Lovelace' });
     expect(withoutCreator.by.default).toEqual({ entity: [], text: '' });
+  });
+});
+
+describe('resolveTitle', () => {
+  function titleOf(title: Widget, value: unknown) {
+    return resolveTitle(
+      new ApplyChangesContext({
+        createdAt: CREATED_AT,
+        updatedAt: UPDATED_AT,
+        givenTitle: 'Given',
+        templateVersion: { snapshot: snapshotOf(widget('other', WidgetType.TEXT), title), template: TEMPLATE },
+        data: { other: 'Other', [title.id]: value },
+      }),
+    );
+  }
+
+  it('reads the text of a choice', () => {
+    const options = [{ key: 'a', value: 'Alpha', index: 'a0' }];
+    expect(titleOf(widget('kind', WidgetType.SELECT, { options, isSubmissionTitle: true }), 'a')).toBe('Alpha');
+  });
+
+  it('keeps the given title without a usable title widget', () => {
+    expect(titleOf(widget('name', WidgetType.TEXT), 'Ada')).toBe('Given');
+    expect(titleOf(widget('name', WidgetType.TEXT, { isSubmissionTitle: true }), undefined)).toBe('Given');
+    expect(titleOf(widget('self', WidgetType.SUBMISSION_TITLE, { isSubmissionTitle: true }), undefined)).toBe('Given');
+  });
+
+  it('cuts a long text', () => {
+    expect(titleOf(widget('notes', WidgetType.TEXT_AREA, { isSubmissionTitle: true }), 'a'.repeat(500))).toHaveLength(200);
   });
 });

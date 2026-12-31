@@ -91,6 +91,14 @@ export class WidgetHandler {
   }
 
   @OnSyncEvent(WidgetPropertyChangedEvent)
+  onSubmissionTitleChanged({ widget, key }: WidgetPropertyChangedEvent): void {
+    if (key !== "isSubmissionTitle" || !widget.isSubmissionTitle) return;
+    [...this.widgets.values()]
+      .filter(({ id, isSubmissionTitle }) => id !== widget.id && isSubmissionTitle)
+      .forEach(({ id }) => this.setProperty(id, "isSubmissionTitle", false));
+  }
+
+  @OnSyncEvent(WidgetPropertyChangedEvent)
   onWidgetPropertyChanged({ widget, key, previous }: WidgetPropertyChangedEvent): void {
     if (!CONTENT_SESSION_KEYS.includes(key)) return;
     const kept = new Set(getContentSessions(widget).map(({ id }) => id));

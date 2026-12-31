@@ -5,7 +5,7 @@ import type { TemplateSnapshot, TemplateVersionEntity } from '../template-versio
 import type { SubmissionClocksEntity, SubmissionCreator } from './submissions.types';
 
 type ApplyChangesSource = Pick<SubmissionClocksEntity, 'createdAt' | 'updatedAt'> &
-  Partial<Pick<SubmissionClocksEntity, 'id' | 'data' | 'dataClocks' | 'title' | 'metaClocks' | 'createdBy'>> & {
+  Partial<Pick<SubmissionClocksEntity, 'id' | 'data' | 'dataClocks' | 'givenTitle' | 'metaClocks' | 'createdBy'>> & {
     templateVersion: Pick<TemplateVersionEntity, 'snapshot'> & { template: Pick<Template, 'name'> };
   };
 
@@ -13,7 +13,7 @@ export class ApplyChangesContext {
   private readonly id?: string;
   private readonly data: Record<string, unknown>;
   private readonly dataClocks: Record<string, number>;
-  private title: string;
+  private givenTitle: string;
   private readonly metaClocks: Record<string, number>;
   private readonly createdAt: Date;
   private readonly updatedAt: Date;
@@ -25,7 +25,7 @@ export class ApplyChangesContext {
     this.id = entity.id;
     this.data = { ...entity.data };
     this.dataClocks = { ...entity.dataClocks };
-    this.title = entity.title ?? '';
+    this.givenTitle = entity.givenTitle ?? '';
     this.metaClocks = { ...entity.metaClocks };
     this.createdAt = entity.createdAt;
     this.updatedAt = entity.updatedAt;
@@ -44,13 +44,13 @@ export class ApplyChangesContext {
     this.dataClocks[widgetId] = clock;
   }
 
-  setTitle(title: string, clock: number): void {
-    this.title = title;
+  setGivenTitle(title: string, clock: number): void {
+    this.givenTitle = title;
     this.metaClocks[SubmissionDocMetaKey.TITLE] = clock;
   }
 
-  getTitle(): string {
-    return this.title;
+  getGivenTitle(): string {
+    return this.givenTitle;
   }
 
   getMetaClocks(): Record<string, number> {

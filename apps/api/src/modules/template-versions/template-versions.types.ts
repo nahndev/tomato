@@ -48,6 +48,8 @@ export interface WidgetProperties {
   label: string;
   placeholder?: string;
   required?: boolean;
+  /** The value of the widget is the title of the submission; one widget per template. */
+  isSubmissionTitle?: boolean;
   options?: OptionItem[];
   content?: RichTextState;
   url?: string;

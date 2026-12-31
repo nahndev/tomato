@@ -8,7 +8,7 @@ export const SUBMISSION_CLOCKS_INCLUDE = {
   templateVersion: { include: { template: { select: { name: true } } } },
   createdBy: { select: SUBMISSION_CREATOR_SELECT },
 } satisfies Prisma.SubmissionInclude;
-export const SUBMISSION_OMIT = { dataClocks: true, metaClocks: true } satisfies Prisma.SubmissionOmit;
+export const SUBMISSION_OMIT = { dataClocks: true, givenTitle: true, metaClocks: true } satisfies Prisma.SubmissionOmit;
 export const LATEST_TEMPLATE_VERSION_INCLUDE = {
   versions: { orderBy: { createdAt: 'desc' }, take: 1 },
 } satisfies Prisma.TemplateInclude;

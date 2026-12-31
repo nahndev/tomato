@@ -14,6 +14,7 @@ import { OptionsField } from "./fields/options-field";
 import { PlaceholderField } from "./fields/placeholder-field";
 import { RequiredField } from "./fields/required-field";
 import { ShowHistoryField } from "./fields/show-history-field";
+import { SubmissionTitleField } from "./fields/submission-title-field";
 import { TabsField } from "./fields/tabs-field";
 import { TextStyleField } from "./fields/text-style-field";
 
@@ -23,6 +24,7 @@ export const PROPERTY_FIELD_REGISTRY: PropertyFieldRegistry = {
   [PropertyKey.LABEL]: { label: "Label", Component: LabelField as FieldComponent },
   [PropertyKey.PLACEHOLDER]: { label: "Placeholder", Component: PlaceholderField as FieldComponent },
   [PropertyKey.REQUIRED]: { label: "Required", Component: RequiredField as FieldComponent },
+  [PropertyKey.IS_SUBMISSION_TITLE]: { label: "Submission title", Component: SubmissionTitleField as FieldComponent },
   [PropertyKey.OPTIONS]: { label: "Options", Component: OptionsField as FieldComponent },
   [PropertyKey.TABS]: { label: "Tabs", Component: TabsField as FieldComponent },
   [PropertyKey.CONTENT]: { label: "Content", Component: ContentField as FieldComponent },

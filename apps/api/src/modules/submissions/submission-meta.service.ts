@@ -7,7 +7,7 @@ import type { ApplyChangesContext } from './apply-changes-context';
 export class SubmissionMetaService {
   applyMeta(context: ApplyChangesContext, changes: MetaChanges): void {
     for (const [key, { value, clock }] of changes.toEntries()) {
-      if (key === SubmissionDocMetaKey.TITLE && typeof value === 'string') context.setTitle(value, clock);
+      if (key === SubmissionDocMetaKey.TITLE && typeof value === 'string') context.setGivenTitle(value, clock);
     }
   }
 }

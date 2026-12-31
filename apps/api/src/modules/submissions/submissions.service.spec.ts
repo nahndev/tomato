@@ -26,6 +26,7 @@ const SNAPSHOT: TemplateSnapshot = {
     name: { id: 'name', type: WidgetType.TEXT, label: 'Name' },
     by: { id: 'by', type: WidgetType.SUBMITTED_BY, label: 'Created By' },
     updatedAt: { id: 'updatedAt', type: WidgetType.UPDATED_AT, label: 'Updated At' },
+    heading: { id: 'heading', type: WidgetType.TEXT, label: 'Heading', isSubmissionTitle: true },
     template: { id: 'template', type: WidgetType.TEMPLATE, label: 'Template Name' },
     title: { id: 'title', type: WidgetType.SUBMISSION_TITLE, label: 'Title' },
   },
@@ -67,6 +68,7 @@ class FakeRepository {
       dataClocks: {},
       dataDisplays,
       title,
+      givenTitle: title,
       metaClocks: {},
       createdAt,
       updatedAt: createdAt,
@@ -122,6 +124,16 @@ describe('SubmissionsService', () => {
 
     expect(repository.updates[0].title).toBe('Intake of Ada');
     expect(repository.updates[0].dataDisplays.title.default).toEqual({ text: 'Intake of Ada' });
+  });
+
+  it('takes the title from its widget, and the given one back once the widget is empty', async () => {
+    const { id } = await service.create({ templateId: TEMPLATE_ID, title: 'Given' }, null);
+
+    await service.applyChanges(id, { heading: { value: ' Order\n of Ada ', clock: 1 } });
+    await service.applyChanges(id, { heading: { value: '', clock: 2 } });
+
+    expect(repository.updates.map(({ title }) => title)).toEqual(['Order of Ada', 'Given']);
+    expect(repository.updates[0].dataDisplays.title.default).toEqual({ text: 'Order of Ada' });
   });
 
   it('emits the created submission', async () => {

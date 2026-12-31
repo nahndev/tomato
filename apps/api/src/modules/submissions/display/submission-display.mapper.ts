@@ -1,7 +1,8 @@
-import { DisplayBucket, ValueType, WidgetType } from '@tomato/constants';
+import { DisplayBucket, SUBMISSION_TITLE_WIDGET_TYPES, ValueType, WidgetType } from '@tomato/constants';
 import type { SubmissionDisplayDoc, SubmissionDisplayValue } from '../submissions.types';
 import type { Widget } from '../../template-versions/template-versions.types';
 import type { ApplyChangesContext } from '../apply-changes-context';
+import { SUBMISSION_TITLE_MAX_LENGTH } from '../submissions.constants';
 
 type ValueMap = SubmissionDisplayValue;
 type PropertyMaps = Partial<Record<ValueType, ValueMap>>;
@@ -64,7 +65,7 @@ const WIDGET_MAPPERS: Partial<Record<WidgetType, WidgetMapper>> = {
     [ValueType.DEFAULT]: dateValue(context.getUpdatedAt().getTime(), formatDate),
   }),
   [WidgetType.TEMPLATE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getTemplateName()) }),
-  [WidgetType.SUBMISSION_TITLE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(context.getTitle()) }),
+  [WidgetType.SUBMISSION_TITLE]: ({ context }) => ({ [ValueType.DEFAULT]: textValue(resolveTitle(context)) }),
   [WidgetType.SUBMITTED_BY]: ({ context }) => {
     const creator = context.getCreatedBy();
     return {
@@ -81,13 +82,25 @@ const WIDGET_MAPPERS: Partial<Record<WidgetType, WidgetMapper>> = {
   }),
 };
 
+/** On one line, the text of the title widget, or the title given at creation while it is empty. */
+export function resolveTitle(context: ApplyChangesContext): string {
+  const widget = Object.values(context.getSnapshot().widgets).find(
+    ({ isSubmissionTitle, type }) => isSubmissionTitle && SUBMISSION_TITLE_WIDGET_TYPES.includes(type),
+  );
+  if (!widget) return context.getGivenTitle();
+  const display = toDisplay(widget, context)[ValueType.DEFAULT];
+  const text = String(display?.[DisplayBucket.TEXT] ?? '').replace(/\s+/g, ' ').trim();
+  return text.slice(0, SUBMISSION_TITLE_MAX_LENGTH) || context.getGivenTitle();
+}
+
+function toDisplay(widget: Widget, context: ApplyChangesContext): PropertyMaps {
+  const mapper = WIDGET_MAPPERS[widget.type] ?? mapText;
+  return mapper({ raw: context.getData()[widget.id], widget, context });
+}
+
 /** Resolves every widget of the snapshot (not only the ones with data) so the board can render each cell without null checks. */
 export function buildDisplayDoc(context: ApplyChangesContext): SubmissionDisplayDoc {
-  const data = context.getData();
   return Object.fromEntries(
-    Object.values(context.getSnapshot().widgets).map((widget) => {
-      const mapper = WIDGET_MAPPERS[widget.type] ?? mapText;
-      return [widget.id, mapper({ raw: data[widget.id], widget, context })];
-    }),
+    Object.values(context.getSnapshot().widgets).map((widget) => [widget.id, toDisplay(widget, context)]),
   );
 }

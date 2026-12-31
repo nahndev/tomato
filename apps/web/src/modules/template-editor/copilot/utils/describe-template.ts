@@ -13,6 +13,8 @@ const PROPERTY_MEANINGS: Record<WidgetPropertyKey, string> = {
   label: "Text shown above the field (the field's name). Also how the user refers to the widget.",
   placeholder: "Hint shown inside an empty field.",
   required: "The submitter must fill the field before submitting.",
+  isSubmissionTitle:
+    "The value of the widget is the title of the submission. One widget per template: setting it unsets the previous one. No effect inside a mixed or repeat view.",
   options: "Choices of a select / checkbox / radio widget, as plain strings in display order.",
   content: "Static text of a label widget; a new line starts a new paragraph.",
   url: "Legacy button link; use `actions` instead.",
@@ -186,6 +188,7 @@ export function describeWidget(widget: Widget) {
     label: widget.label,
     placeholder: widget.placeholder,
     required: widget.required,
+    isSubmissionTitle: widget.isSubmissionTitle,
     options: widget.options && sortOptions(widget.options).map((option) => option.value),
     content: widget.content && richTextStateToText(widget.content),
     url: widget.url,

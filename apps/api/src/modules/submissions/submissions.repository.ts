@@ -101,6 +101,7 @@ export class SubmissionsRepository {
       data: {
         templateVersionId,
         title,
+        givenTitle: title,
         createdById,
         createdAt,
         updatedAt: createdAt,
@@ -114,7 +115,7 @@ export class SubmissionsRepository {
 
   async updateValues(
     id: string,
-    { data, dataClocks, dataDisplays, title, metaClocks, updatedAt }: SubmissionValuesUpdate,
+    { data, dataClocks, dataDisplays, title, givenTitle, metaClocks, updatedAt }: SubmissionValuesUpdate,
   ): Promise<UpdatedSubmissionEntity> {
     const entity = await this.prisma.submission.update({
       where: { id },
@@ -123,6 +124,7 @@ export class SubmissionsRepository {
         dataClocks: dataClocks as Prisma.InputJsonValue,
         dataDisplays: dataDisplays as Prisma.InputJsonValue,
         title,
+        givenTitle,
         metaClocks: metaClocks as Prisma.InputJsonValue,
         updatedAt,
       },
