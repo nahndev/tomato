@@ -11,28 +11,27 @@ import {
   DialogTitle,
   DialogTrigger,
   Input,
+  toast,
   Typography,
 } from "@tomato/ui";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { departmentSchema, type DepartmentInput } from "../department.schemas";
-import type { Department } from "../department.types";
 
 interface DepartmentFormDialogProps {
-  department?: Department;
   onSubmit: (input: DepartmentInput) => Promise<void>;
   children: ReactNode;
 }
 
-export function DepartmentFormDialog({ department, onSubmit, children }: DepartmentFormDialogProps) {
+export function DepartmentFormDialog({ onSubmit, children }: DepartmentFormDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [name, setName] = useState(department?.name ?? "");
+  const [name, setName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const parsed = departmentSchema.safeParse({ name });
 
   function handleOpenChange(nextOpen: boolean) {
     setIsOpen(nextOpen);
-    setName(department?.name ?? "");
+    setName("");
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -42,6 +41,8 @@ export function DepartmentFormDialog({ department, onSubmit, children }: Departm
     try {
       await onSubmit(parsed.data);
       handleOpenChange(false);
+    } catch {
+      toast.error("Could not create the department");
     } finally {
       setIsSubmitting(false);
     }
@@ -53,7 +54,7 @@ export function DepartmentFormDialog({ department, onSubmit, children }: Departm
       <DialogContent>
         <form onSubmit={handleSubmit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>{department ? "Edit department" : "Create department"}</DialogTitle>
+            <DialogTitle><Typography>Create department</Typography></DialogTitle>
             <DialogDescription><Typography>Name the department.</Typography></DialogDescription>
           </DialogHeader>
           <Input
@@ -69,7 +70,7 @@ export function DepartmentFormDialog({ department, onSubmit, children }: Departm
               </Button>
             </DialogClose>
             <Button type="submit" disabled={!parsed.success || isSubmitting}>
-              {department ? "Save" : "Add"}
+              <Typography>Add</Typography>
             </Button>
           </DialogFooter>
         </form>

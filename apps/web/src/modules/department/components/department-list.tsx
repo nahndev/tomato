@@ -3,13 +3,16 @@
 import { PageActionPortal, useSearchValue } from "@/modules/system";
 import { Button, DataState, toast, Typography } from "@tomato/ui";
 import { PlusIcon } from "lucide-react";
+import { useQueryState } from "nuqs";
 import { useDepartments } from "../hooks/use-departments";
+import { DepartmentDrawer } from "./department-drawer";
 import { DepartmentFormDialog } from "./department-form-dialog";
-import { DepartmentRow } from "./department-row";
+import { DepartmentTable } from "./department-table";
 
 export function DepartmentList() {
   const { departments, isLoading, hasError, add, edit, remove } = useDepartments();
   const query = useSearchValue();
+  const [openDepartmentId, setOpenDepartmentId] = useQueryState("department", { history: "push" });
 
   const visibleDepartments = departments.filter((department) =>
     department.name.toLowerCase().includes(query.toLowerCase()),
@@ -41,12 +44,17 @@ export function DepartmentList() {
         errorMessage="Could not load the departments."
         emptyMessage={departments.length === 0 ? "No departments yet." : "No department matches."}
       >
-        <ul className="flex flex-col gap-2">
-          {visibleDepartments.map((department) => (
-            <DepartmentRow key={department.id} department={department} onEdit={edit} onDelete={handleDelete} />
-          ))}
-        </ul>
+        <DepartmentTable
+          departments={visibleDepartments}
+          onEdit={(id) => void setOpenDepartmentId(id)}
+          onDelete={handleDelete}
+        />
       </DataState>
+      <DepartmentDrawer
+        department={departments.find(({ id, deletedAt }) => id === openDepartmentId && !deletedAt)}
+        onClose={() => void setOpenDepartmentId(null)}
+        onSubmit={edit}
+      />
     </div>
   );
 }

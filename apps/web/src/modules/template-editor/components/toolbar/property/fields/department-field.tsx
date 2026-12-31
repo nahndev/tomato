@@ -7,6 +7,7 @@ import { ALL_DEPARTMENTS_VALUE } from "../../../../template-editor.constants";
 
 export function DepartmentField({ value, onChange }: PropertyFieldProps<"departmentUuid">) {
   const { departments, isLoading } = useDepartments();
+  const options = departments.filter(({ id, deletedAt }) => !deletedAt || id === value);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -21,7 +22,7 @@ export function DepartmentField({ value, onChange }: PropertyFieldProps<"departm
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={ALL_DEPARTMENTS_VALUE}><Typography>All departments</Typography></SelectItem>
-          {departments.map((department) => (
+          {options.map((department) => (
             <SelectItem key={department.id} value={department.id}>
               {department.name}
             </SelectItem>
