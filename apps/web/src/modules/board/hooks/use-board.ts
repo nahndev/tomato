@@ -13,15 +13,19 @@ export function useBoard(id: string) {
 
   const setBoard = (board: Board) => queryClient.setQueryData(boardKeys.detail(id), board);
 
+  const mutationKey = boardKeys.detail(id);
+
   const updateMutation = useMutation({
+    mutationKey,
     mutationFn: (input: UpdateBoardInput) => updateBoard(id, input),
     onSuccess: (board) => {
       setBoard(board);
       void queryClient.invalidateQueries({ queryKey: boardKeys.all, exact: true });
     },
   });
-  const saveTableMutation = useMutation({ mutationFn: (setting: BoardColumn[]) => saveBoardTable(id, setting), onSuccess: setBoard });
+  const saveTableMutation = useMutation({ mutationKey, mutationFn: (setting: BoardColumn[]) => saveBoardTable(id, setting), onSuccess: setBoard });
   const saveAgendaMutation = useMutation({
+    mutationKey,
     mutationFn: (setting: BoardAgendaSettingInput[]) => saveBoardAgenda(id, setting),
     onSuccess: (board) => {
       setBoard(board);
@@ -34,7 +38,6 @@ export function useBoard(id: string) {
     isLoading,
     hasError: isError,
     update: async (input: UpdateBoardInput) => updateMutation.mutateAsync(input),
-    isUpdating: updateMutation.isPending || saveTableMutation.isPending || saveAgendaMutation.isPending,
     saveTable: async (setting: BoardColumn[]) => saveTableMutation.mutateAsync(setting),
     saveAgenda: async (setting: BoardAgendaSettingInput[]) => saveAgendaMutation.mutateAsync(setting),
   };

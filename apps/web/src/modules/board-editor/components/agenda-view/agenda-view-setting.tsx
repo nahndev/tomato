@@ -1,50 +1,34 @@
 "use client";
 
 import type { Board, BoardAgendaSettingInput } from "@/modules/board";
-import { Button, toast, Typography } from "@tomato/ui";
+import { Typography } from "@tomato/ui";
 import { useState } from "react";
 import type { AgendaSettingDraft } from "../../board-editor.types";
-import { prepareAgendaSettings, toAgendaSettingDrafts } from "../../utils/agenda-setting";
+import { useSettingAutoSave } from "../../hooks/use-setting-auto-save";
+import { isStartMissing, prepareAgendaSettings, toAgendaSettingDrafts } from "../../utils/agenda-setting";
+import { SettingSaveStatus } from "../setting-save-status";
 import { ViewSettingSection } from "../view-setting-section";
 import { TemplateAgendaSettingCard } from "./template-agenda-setting-card";
 
 interface AgendaViewSettingProps {
   board: Board;
   onSave: (setting: BoardAgendaSettingInput[]) => Promise<Board>;
-  isSaving: boolean;
 }
 
-export function AgendaViewSetting({ board, onSave, isSaving }: AgendaViewSettingProps) {
-  const [saved, setSaved] = useState<AgendaSettingDraft[]>(() => toAgendaSettingDrafts(board));
-  const [drafts, setDrafts] = useState<AgendaSettingDraft[]>(saved);
+export function AgendaViewSetting({ board, onSave }: AgendaViewSettingProps) {
+  const [drafts, setDrafts] = useState<AgendaSettingDraft[]>(() => toAgendaSettingDrafts(board));
   const { templates } = board;
-
-  const isDirty = JSON.stringify(drafts) !== JSON.stringify(saved);
-
-  async function handleSave() {
-    const prepared = prepareAgendaSettings(drafts);
-    if (!prepared) {
-      toast.error("Every template with agenda widgets needs a start widget");
-      return;
-    }
-    try {
-      const next = toAgendaSettingDrafts(await onSave(prepared));
-      setSaved(next);
-      setDrafts(next);
-      toast.success("Board saved");
-    } catch {
-      toast.error("Could not save the board");
-    }
-  }
+  const status = useSettingAutoSave(prepareAgendaSettings(drafts, toAgendaSettingDrafts(board)), onSave);
 
   return (
     <ViewSettingSection
       title="Agenda view"
       description="Pick, for each template, the widgets that give a submission its title, start date and end date (from its newest published version). Without an end, a submission shows on its start day only."
       actions={
-        <Button onClick={handleSave} disabled={!isDirty || isSaving}>
-          <Typography>Save</Typography>
-        </Button>
+        <SettingSaveStatus
+          status={status}
+          invalidMessage={drafts.some(isStartMissing) ? "Templates without a start widget are not saved" : undefined}
+        />
       }
     >
       {templates.length === 0 ? (

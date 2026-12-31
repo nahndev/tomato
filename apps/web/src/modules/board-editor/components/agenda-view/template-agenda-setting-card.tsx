@@ -4,6 +4,7 @@ import type { BoardTemplate } from "@/modules/board";
 import { Typography } from "@tomato/ui";
 import { AGENDA_FIELDS } from "../../board-editor.constants";
 import type { AgendaSettingDraft } from "../../board-editor.types";
+import { isStartMissing } from "../../utils/agenda-setting";
 import { AgendaWidgetSelect } from "./agenda-widget-select";
 
 interface TemplateAgendaSettingCardProps {
@@ -30,6 +31,9 @@ export function TemplateAgendaSettingCard({ template, setting, onChange }: Templ
           />
         </div>
       ))}
+      {isStartMissing(setting) && (
+        <Typography as="p" className="text-sm text-danger">Pick a start widget to save this template.</Typography>
+      )}
     </section>
   );
 }

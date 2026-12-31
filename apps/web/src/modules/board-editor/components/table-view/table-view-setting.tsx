@@ -1,13 +1,15 @@
 "use client";
 
 import type { Board, BoardColumn } from "@/modules/board";
-import { Button, Spinner, Typography, type DataTableGroup } from "@tomato/ui";
+import { Button, Typography, type DataTableGroup } from "@tomato/ui";
 import { DataTableEditor, DataTableEditorProvider } from "@tomato/ui/client";
-import { CheckIcon, CircleAlertIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useMemo } from "react";
 import type { TemplateRow } from "../../board-editor.types";
-import { useTableViewAutoSave } from "../../hooks/use-table-view-auto-save";
+import { useSettingAutoSave } from "../../hooks/use-setting-auto-save";
 import { useTableViewColumns } from "../../hooks/use-table-view-columns";
+import { prepareColumns } from "../../utils/column";
+import { SettingSaveStatus } from "../setting-save-status";
 import { ViewSettingSection } from "../view-setting-section";
 import { ColumnLabelHeader } from "./column-label-header";
 import { TableViewToolbar } from "./table-view-toolbar";
@@ -19,44 +21,15 @@ interface TableViewSettingProps {
   onSave: (setting: BoardColumn[]) => Promise<Board>;
 }
 
-function SaveStatus({ isInvalid, isFailed, isPending }: { isInvalid: boolean; isFailed: boolean; isPending: boolean }) {
-  if (isInvalid) {
-    return (
-      <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-danger">
-        <CircleAlertIcon className="size-4" />
-        Every column with a widget needs a label
-      </Typography>
-    );
-  }
-  if (isFailed) {
-    return (
-      <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-danger">
-        <CircleAlertIcon className="size-4" />
-        Could not save
-      </Typography>
-    );
-  }
-  if (isPending) {
-    return (
-      <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground">
-        <Spinner className="size-4" />
-        Saving…
-      </Typography>
-    );
-  }
-  return (
-    <Typography as="p" className="flex shrink-0 items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground">
-      <CheckIcon className="size-4 text-success" />
-      Saved automatically
-    </Typography>
-  );
-}
-
 export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
   const { templates } = board;
   const { columns, addedId, isReverted, setColumns, revert, insertColumn, updateColumn, removeColumn, clearTemplate } =
     useTableViewColumns(board);
-  const { isInvalid, isFailed, isPending } = useTableViewAutoSave(board, columns, onSave);
+  const prepared = useMemo(
+    () => prepareColumns(columns, templates.map((template) => template.templateId)),
+    [columns, templates],
+  );
+  const status = useSettingAutoSave(prepared, onSave);
 
   const groups = useMemo<DataTableGroup<TemplateRow>[]>(
     () =>
@@ -72,7 +45,12 @@ export function TableViewSetting({ board, onSave }: TableViewSettingProps) {
     <ViewSettingSection
       title="Table view"
       description="Choose a widget for each template in every column. Drag a column edge to resize it; the board keeps the same proportions."
-      actions={<SaveStatus isInvalid={isInvalid} isFailed={isFailed} isPending={isPending} />}
+      actions={
+        <SettingSaveStatus
+          status={status}
+          invalidMessage={prepared ? undefined : "Every column with a widget needs a label"}
+        />
+      }
     >
       <DataTableEditorProvider onRemove={removeColumn}>
         {templates.length > 0 && (

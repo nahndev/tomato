@@ -28,11 +28,14 @@ describe("prepareAgendaSettings", () => {
   it("keeps the drafts with a start widget and drops the empty ones", () => {
     const ready = draft({ startWidget: "w-start", endWidget: "w-end" });
 
-    expect(prepareAgendaSettings([ready, draft({ templateId: TEMPLATE_B })])).toEqual([ready]);
+    expect(prepareAgendaSettings([ready, draft({ templateId: TEMPLATE_B })], [])).toEqual([ready]);
   });
 
-  it("rejects a draft with a title or end widget but no start widget", () => {
-    expect(prepareAgendaSettings([draft({ titleWidget: "w-title" })])).toBeNull();
-    expect(prepareAgendaSettings([draft({ endWidget: "w-end" })])).toBeNull();
+  it("keeps the saved setting of a draft without a start widget, and saves the others", () => {
+    const saved = draft({ startWidget: "w-start" });
+    const other = draft({ templateId: TEMPLATE_B, startWidget: "w-start" });
+
+    expect(prepareAgendaSettings([draft({ titleWidget: "w-title" }), other], [saved])).toEqual([saved, other]);
+    expect(prepareAgendaSettings([draft({ endWidget: "w-end" }), other], [draft()])).toEqual([other]);
   });
 });
