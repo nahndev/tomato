@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../../config';
 import type { Session } from '../../generated/prisma/client';
 import type { IamClient } from './iam.client';
-import { SESSION_WATCH_INTERVAL_MS } from './sessions.constants';
+import { SESSION_MAX_AGE_MS, SESSION_WATCH_INTERVAL_MS } from './sessions.constants';
 import type { SessionsRepository } from './sessions.repository';
 import { SessionsService } from './sessions.service';
-import type { SessionTokensData } from './sessions.types';
+import type { SessionRenewal } from './sessions.types';
 
 const createConfig = (secret: string) => ({ get: () => secret }) as unknown as ConfigService<Env, true>;
 const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
@@ -26,7 +26,7 @@ class FakeRepository {
     const row = [...this.rows.values()].find((item) => item.id === id || item.tokenHash === tokenHash);
     return row && row.expiresAt > new Date() ? { ...row, user: { departmentId: 'department-1' } } : null;
   }
-  async renew(id: string, renew: (session: Session) => Promise<SessionTokensData | null>) {
+  async renew(id: string, renew: (session: Session) => Promise<SessionRenewal | null>) {
     const row = this.rows.get(id);
     if (!row) return false;
     const data = await renew(row);
@@ -91,6 +91,27 @@ describe('SessionsService', () => {
     await service.authenticate(token);
     expect(refresh).toHaveBeenLastCalledWith({ refreshToken: 'refresh-2', idToken: 'id-2' });
     expect(await service.delete(token)).toBe('id-3');
+  });
+
+  it('lasts 30 days from the last refresh', async () => {
+    vi.useFakeTimers();
+    const service = createService();
+    const token = await service.create('user-1', createTokens(1, 15));
+    const getExpiry = () => repository.rows.get('session-1')?.expiresAt.getTime();
+    const createdExpiry = Date.now() + SESSION_MAX_AGE_MS;
+
+    vi.advanceTimersByTime(10 * 60_000);
+    await service.authenticate(token);
+    expect(getExpiry()).toBe(createdExpiry);
+
+    vi.advanceTimersByTime(SESSION_MAX_AGE_MS - 20 * 60_000);
+    refresh.mockResolvedValueOnce(createTokens(2, 15));
+    expect(await service.authenticate(token)).not.toBeNull();
+    expect(getExpiry()).toBe(Date.now() + SESSION_MAX_AGE_MS);
+
+    vi.advanceTimersByTime(SESSION_MAX_AGE_MS);
+    expect(await service.authenticate(token)).toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('ends the session when IAM refuses the refresh', async () => {

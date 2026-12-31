@@ -4,7 +4,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { CookieOptions, Request, Response } from 'express';
 import type { Env } from '../../config';
 import { IamClient } from '../sessions/iam.client';
-import { SESSION_MAX_AGE_MS } from '../sessions/sessions.constants';
+import { SESSION_COOKIE_MAX_AGE_MS } from '../sessions/sessions.constants';
 import { UserSettingDto } from '../users/dto/user-setting.dto';
 import type { UserWithRelations } from '../users/users.types';
 import { LOGIN_COOKIE_PREFIX, LOGIN_MAX_AGE_MS, LoginError, SESSION_COOKIE } from './auth.constants';
@@ -60,7 +60,7 @@ export class AuthController {
     );
     if (cookie) response.clearCookie(cookieName, this.loginCookie);
     if (sessionToken) {
-      response.cookie(SESSION_COOKIE, sessionToken, { ...this.sessionCookie, maxAge: SESSION_MAX_AGE_MS });
+      response.cookie(SESSION_COOKIE, sessionToken, { ...this.sessionCookie, maxAge: SESSION_COOKIE_MAX_AGE_MS });
     }
     response.redirect(redirectTo);
   }
