@@ -1,4 +1,4 @@
-# Make SSO global, with a Tomato login page and a long-lasting login
+# Add a Tomato login page (SSO, PIN, RFID) and make the SSO login long-lasting
 
 ## Currently
 
@@ -31,34 +31,40 @@ Login duration
 
 ## Acceptance Criteria
 
-- [ ] Create a new login page for the Tomato software with multiple login methods (only SSO for now)
-- [ ] All Tomato apps use this one login page
-- [ ] The SSO method calls IAM
+- [ ] The web (`apps/web`, port 3000) has the Tomato login page, with three methods: SSO, PIN and RFID
+- [ ] SSO logs in through IAM
+- [ ] PIN and RFID are UI only: their screens can be opened and closed, but log nobody in and send nothing to a server
+- [ ] The login page of IAM (`apps/iam-web`, port 3008) has only the email and password form, without a list of methods
 - [ ] SSO keeps the user logged in for 30 days, extended each time they use an app: only 30 days without use ask for the login again
 - [ ] Disabling an account, changing its password or revoking a session still cuts off access within 15 minutes
-- [ ] Logging out of the web ends only the web session: IAM and the other apps stay logged in, and the web stays logged out until the user clicks `Log in`
+- [ ] Logging out of the web ends only the web session: IAM and the other apps stay logged in, and the web stays logged out until the user picks a login method
 
 ## Solutions
 
 Decisions (confirmed)
 
-- [ ] "Global" means one login page shared by all Tomato apps. Checking the session in `storage`, `copilot` and `collab` is not in this ticket
-- [ ] The page is `/login` of `apps/iam-web`: every app already goes through it, and the IAM session cookie belongs to its origin
+- [ ] The login methods belong to the web, not to IAM. IAM stays the shared password login of every app that uses SSO
 - [ ] The SSO method is the current email and password login of IAM. External providers (Google, Microsoft...) are not in this ticket
+- [ ] PIN and RFID get no endpoint, table or card reader in this ticket. Checking the session in `storage`, `copilot` and `collab` is not in it either
 - [ ] A login lasts 30 days, sliding: using one app extends the IAM session, so the other apps stay logged in too
 
-Login page (`apps/iam-web`, `modules/auth`)
+Login page of IAM (`apps/iam-web`): undo the method list of `761a9f1`
 
-- [x] `LoginMethods`: the Tomato logo, a title and one button per login method, now only `Continue with SSO`. The button opens `LoginForm` in the same card, with a link back to the methods
-- [x] The methods are listed in `auth.constants.ts` (`LoginMethod`, an `as const` object) and mapped to their component in `login-methods.tsx`, so a new method adds an entry and a component without changing the page
-- [x] `/login` opened directly, without `?interaction=`, starts a login with `startLogin()` and ends on `/account`, instead of showing `This login has expired`. That message stays for an interaction that IAM refuses (`404`)
-- [x] `iam-api` keeps `POST /interactions/:uid/login` for the password. A later method gets its own endpoint and ends with the same `OauthProviderService.finishLogin`, so the apps do not change
-- [x] `apps/web` keeps `/login` only as the redirect to IAM and the `No access` / `Could not log in` page. A new app only has to be registered in `/admin/clients`
+- [x] `/login` renders `LoginForm` again. Remove `LoginMethods`, its test, `LoginMethod`, `LoginMethodProps` and the `Other ways to log in` button
+- [x] Keep: `/login` opened without `?interaction=` starts a login that ends on `/account`; an interaction that IAM refuses (`404`) shows `This login has expired`
+
+Login page of the web (`apps/web`, `modules/auth`)
+
+- [x] `LoginMethods` on `/login`: the Tomato logo, a title and one button per method (`SSO`, `PIN`, `RFID`). The methods are a `LoginMethod` `as const` object in `auth.constants.ts`
+- [x] `/login` no longer opens IAM by itself: it always waits for a click. A logged-out user therefore clicks once, even while the IAM session is alive
+- [x] SSO opens `GET /rest/core/auth/login?next=`, so the user comes back to the page they asked for. A small `Use another account` link adds `switchAccount=true`, which asks for the password
+- [x] PIN opens a screen with a masked, digits-only field; RFID opens a screen that asks to hold the card near the reader. Both have a way back and say that the method is not available yet. The PIN is neither sent nor stored
+- [x] `No access` and `Could not log in` stay, shown above the methods, so the user can pick one again
 
 Logout of the web only (replaces the logout of 0.4.0, which also ended the IAM session)
 
 - [x] `POST /auth/logout` deletes the web session and returns `204`. The api no longer stores the ID token, which only the IAM logout needed
-- [x] It sets a `tomato_logged_out` cookie, cleared by the next login. While it exists, `/login` shows `You are logged out` with `Log in` and `Use another account`, instead of opening IAM, which would log the user in again at once (also from another open tab)
+- [x] Remove the `tomato_logged_out` cookie and the `You are logged out` page (`7581459`): they only stopped `/login` from opening IAM by itself, which it no longer does. After a logout the user sees the login methods
 
 30 days, sliding: `apps/iam-api`
 
@@ -80,18 +86,21 @@ Cookies
 
 Docs
 
-- [x] `docs/iam.md`: login page and methods, new lifetimes, and key rotation: remove an old signing key after 30 days instead of 7. Removing an old cookie key may ask for the login again
+- [x] `docs/iam.md`: the login methods move from IAM to the web, and the logout no longer uses a cookie
+- [x] `docs/iam.md`: new lifetimes, and key rotation: remove an old signing key after 30 days instead of 7. Removing an old cookie key may ask for the login again
 
 Tests
 
-- [x] `iam-web`: the method list opens the form and goes back; `/login` without an interaction starts a login; an expired interaction still shows its message
+- [x] `iam-web`: `/login` shows the form at once; without an interaction it starts a login; an expired interaction still shows its message
+- [x] `web`: `/login` opens nothing by itself; SSO keeps `next`; PIN and RFID open, go back and call no service; the errors still show the methods
 - [x] `iam-api`: a refresh extends the session and its grant; a revoked session is not brought back; a failed extension still returns the tokens; the cookie rewrite skips cleared cookies
 - [x] `api`: a refresh moves `expires_at`; a request with a fresh token does not; a refused refresh still deletes the session
 - [ ] By hand, with short lifetimes: use only the web past the first expiry, then open `/account` without typing the password; stay idle past the expiry and the password is asked; disable the account and access ends within 15 minutes
 
 Order
 
-- [ ] 1. `iam-api` lifetimes and cookie; 2. `api` lifetimes and cookie; 3. login page; 4. docs. `iam-api` goes first: a longer web session is useless while the IAM session ends after 7 days
+- [x] 1. `iam-api` lifetimes and cookie; 2. `api` lifetimes and cookie
+- [x] 3. login page of the web; 4. login page of IAM; 5. remove the logged-out cookie; 6. docs
 
 Risks / not covered
 
@@ -99,4 +108,5 @@ Risks / not covered
 - [ ] A tab left open counts as use, because its event stream checks the session every minute and refreshes the tokens
 - [ ] Browsers logged in before the release keep their 7-day cookies, so each user logs in once more
 - [ ] After 400 days without passing through the login, the cookie ends and the user logs in again, even if active
-- [ ] The method list adds one click to each login while SSO is the only method
+- [ ] The method list adds one click to each login of the web, and an expired session no longer comes back by itself
+- [ ] Users see PIN and RFID before they work: hide them if the release comes before their backend
