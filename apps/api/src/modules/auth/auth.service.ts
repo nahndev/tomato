@@ -7,7 +7,7 @@ import { IamClient } from '../sessions/iam.client';
 import { SessionsService } from '../sessions/sessions.service';
 import { UsersService } from '../users/users.service';
 import type { UserSetting, UserWithRelations } from '../users/users.types';
-import { NEXT_MAX_LENGTH } from './auth.constants';
+import { NEXT_MAX_LENGTH, RETRY_STATE_PREFIX } from './auth.constants';
 import type { FinishedLogin, LogoutResult, SessionUser, StartedLogin } from './auth.types';
 import type { LoginQueryDto } from './dto/login-query.dto';
 
@@ -28,9 +28,12 @@ export class AuthService {
   }
 
   /** Null when IAM cannot be reached. */
-  async startLogin({ next, switchAccount }: LoginQueryDto): Promise<StartedLogin | null> {
+  async startLogin({ next, switchAccount, retry }: LoginQueryDto): Promise<StartedLogin | null> {
     try {
-      const { url, state, nonce, codeVerifier } = await this.iamClient.startLogin(switchAccount === 'true');
+      const { url, state, nonce, codeVerifier } = await this.iamClient.startLogin({
+        isSwitchingAccount: switchAccount === 'true',
+        statePrefix: retry && RETRY_STATE_PREFIX,
+      });
       return { url, state, cookie: JSON.stringify({ nonce, codeVerifier, next: this.toLocalUrl(next) }) };
     } catch (error) {
       this.logger.error(error);
@@ -45,6 +48,10 @@ export class AuthService {
     cookie: string | null,
     previousToken: string | null,
   ): Promise<FinishedLogin> {
+    // The login started on another host (`127.0.0.1`) or its cookie expired: start again on `WEB_URL`.
+    if (!cookie && !state.startsWith(RETRY_STATE_PREFIX)) {
+      return { redirectTo: new URL('/rest/core/auth/login?retry=true', this.webUrl).href, sessionToken: null };
+    }
     try {
       const { nonce, codeVerifier, next } = loginCookieSchema.parse(JSON.parse(cookie ?? 'null'));
       const { identity, tokens } = await this.iamClient.finishLogin(search, { state, nonce, codeVerifier });

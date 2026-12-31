@@ -64,14 +64,25 @@ describe('AuthService', () => {
   });
 
   it('refuses a login that this browser did not start', async () => {
-    for (const cookie of [null, 'not json', '{}']) {
-      expect(await service.finishLogin('?code=1', CHECKS.state, cookie, 'old-token')).toEqual({
+    for (const [state, cookie] of [['retry-1', null], [CHECKS.state, 'not json'], [CHECKS.state, '{}']] as const) {
+      expect(await service.finishLogin('?code=1', state, cookie, 'old-token')).toEqual({
         redirectTo: `${WEB_URL}/login?error=failed`,
         sessionToken: null,
       });
     }
     expect(iamClient.finishLogin).not.toHaveBeenCalled();
     expect(sessions.delete).not.toHaveBeenCalled();
+  });
+
+  it('starts again once when the login cookie is missing', async () => {
+    expect(await service.finishLogin('?code=1', CHECKS.state, null, 'old-token')).toEqual({
+      redirectTo: `${WEB_URL}/rest/core/auth/login?retry=true`,
+      sessionToken: null,
+    });
+    expect(iamClient.finishLogin).not.toHaveBeenCalled();
+
+    await service.startLogin({ retry: 'true' });
+    expect(iamClient.startLogin).toHaveBeenCalledWith({ isSwitchingAccount: false, statePrefix: 'retry-' });
   });
 
   it('opens no session for an account without a user', async () => {

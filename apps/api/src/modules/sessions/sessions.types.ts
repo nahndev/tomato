@@ -20,6 +20,11 @@ export interface IamIdentity {
   email: string;
 }
 
+export interface IamLoginOptions {
+  isSwitchingAccount: boolean;
+  statePrefix?: string;
+}
+
 export interface IamLoginChecks {
   state: string;
   nonce: string;

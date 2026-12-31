@@ -54,7 +54,9 @@ The account pages of `iam-web` use the `iam-web` client with `response_type=none
 
 To add a person: create the account in `/admin/accounts` and pass on its link, and create the user with the same email in the department workspace. Until the first login, changing the user's email changes which account gets linked.
 
-The web must be opened on the origin of `WEB_URL` (not `127.0.0.1` instead of `localhost`), and `<WEB_URL>/rest/core/auth/callback` and `<WEB_URL>/` must be registered in the client.
+When the callback misses its cookie (the web was opened on `127.0.0.1` instead of `localhost`, or the login took over an hour), the api starts the login again once, on `WEB_URL`, and opens `/system`.
+
+`<WEB_URL>/rest/core/auth/callback` and `<WEB_URL>/` must be registered in the client.
 
 ## Clients
 

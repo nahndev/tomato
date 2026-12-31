@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as oidc from 'openid-client';
 import type { Env } from '../../config';
 import { IAM_TIMEOUT_SECONDS } from './sessions.constants';
-import type { IamIdentity, IamLoginChecks, IamTokens } from './sessions.types';
+import type { IamIdentity, IamLoginChecks, IamLoginOptions, IamTokens } from './sessions.types';
 
 @Injectable()
 export class IamClient {
@@ -19,10 +19,10 @@ export class IamClient {
     this.redirectUri = new URL('/rest/core/auth/callback', this.webUrl);
   }
 
-  async startLogin(isSwitchingAccount: boolean): Promise<IamLoginChecks & { url: string }> {
+  async startLogin({ isSwitchingAccount, statePrefix = '' }: IamLoginOptions): Promise<IamLoginChecks & { url: string }> {
     const configuration = await this.getConfiguration();
     const checks = {
-      state: oidc.randomState(),
+      state: `${statePrefix}${oidc.randomState()}`,
       nonce: oidc.randomNonce(),
       codeVerifier: oidc.randomPKCECodeVerifier(),
     };

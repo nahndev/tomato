@@ -11,4 +11,9 @@ export class LoginQueryDto {
   @IsOptional()
   @IsIn(['true'])
   switchAccount?: 'true';
+
+  @ApiPropertyOptional({ enum: ['true'], description: 'Set by the callback when it starts the login again' })
+  @IsOptional()
+  @IsIn(['true'])
+  retry?: 'true';
 }
