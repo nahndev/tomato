@@ -13,6 +13,7 @@ export * from './components/checkbox';
 export * from './components/label';
 export * from './components/separator';
 export * from './components/scroll-area';
+export * from './components/alert';
 export * from './components/alert-dialog';
 export * from './components/confirm-dialog';
 export * from './components/sonner';
