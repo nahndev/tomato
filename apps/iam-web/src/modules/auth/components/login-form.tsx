@@ -2,6 +2,7 @@
 
 import { FormField } from "@/shared/components/form-field";
 import { FormHeading } from "@/shared/components/form-heading";
+import { IAM_NAME } from "@/shared/constants/app.constants";
 import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
 import { startLogin } from "@/shared/lib/login-url";
@@ -68,7 +69,7 @@ export function LoginForm({ interactionId }: LoginFormProps) {
 
   return (
     <form onSubmit={(event) => void handleSubmit(event, interactionId)} className="flex flex-col gap-4">
-      <FormHeading title="Log in" description="Use your Tomato account." />
+      <FormHeading title="Log in" description={`Use your ${IAM_NAME} account.`} />
       <FormField
         label="Email"
         type="email"

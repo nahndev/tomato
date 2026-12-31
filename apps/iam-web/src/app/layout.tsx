@@ -1,3 +1,4 @@
+import { IAM_NAME } from "@/shared/constants/app.constants";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { Toaster } from "@tomato/ui";
 import type { Metadata } from "next";
@@ -15,7 +16,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Tomato account",
+  title: `${IAM_NAME} account`,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

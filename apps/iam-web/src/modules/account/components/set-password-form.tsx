@@ -1,6 +1,7 @@
 "use client";
 
 import { FormHeading } from "@/shared/components/form-heading";
+import { IAM_NAME } from "@/shared/constants/app.constants";
 import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
 import { Button, Typography } from "@tomato/ui";
@@ -23,7 +24,7 @@ export function SetPasswordForm() {
   if (isDone)
     return (
       <div className="flex flex-col gap-4">
-        <FormHeading title="Your password is set" description="Use it to log in to Tomato." />
+        <FormHeading title="Your password is set" description={`Use it to log in to ${IAM_NAME}.`} />
         <Button asChild>
           <a href="/account">
             <Typography>Log in</Typography>
