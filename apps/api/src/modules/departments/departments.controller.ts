@@ -26,7 +26,7 @@ export class DepartmentsController {
   constructor(private readonly departmentsService: DepartmentsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List departments' })
+  @ApiOperation({ summary: 'List departments, the deleted ones last' })
   list(@Query() query: PaginationQueryDto): Promise<PaginatedResponse<Department>> {
     return this.departmentsService.list(query);
   }
@@ -52,7 +52,7 @@ export class DepartmentsController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete a department' })
+  @ApiOperation({ summary: 'Soft-delete a department' })
   @ApiUuidParam()
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {

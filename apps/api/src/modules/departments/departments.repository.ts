@@ -8,7 +8,11 @@ export class DepartmentsRepository {
 
   async findMany(skip: number, take: number): Promise<{ items: DepartmentEntity[]; total: number }> {
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.department.findMany({ orderBy: { name: 'asc' }, skip, take }),
+      this.prisma.department.findMany({
+        orderBy: [{ deletedAt: { sort: 'asc', nulls: 'first' } }, { name: 'asc' }],
+        skip,
+        take,
+      }),
       this.prisma.department.count(),
     ]);
     return { items, total };
@@ -24,16 +28,16 @@ export class DepartmentsRepository {
 
   async update(id: string, data: Prisma.DepartmentUpdateInput): Promise<DepartmentEntity | null> {
     try {
-      return await this.prisma.department.update({ where: { id }, data });
+      return await this.prisma.department.update({ where: { id, deletedAt: null }, data });
     } catch (error) {
       if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) return null;
       throw error;
     }
   }
 
-  async delete(id: string): Promise<boolean> {
+  async softDelete(id: string): Promise<boolean> {
     try {
-      await this.prisma.department.delete({ where: { id } });
+      await this.prisma.department.update({ where: { id, deletedAt: null }, data: { deletedAt: new Date() } });
       return true;
     } catch (error) {
       if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) return false;

@@ -8,7 +8,7 @@ const MISSING_ID = 'a4c8e6b0-91d2-4a3f-b5e7-6f0d1c2b3a49';
 
 function makeEntity(id: string, name: string): DepartmentEntity {
   const now = new Date();
-  return { id, name, createdAt: now, updatedAt: now };
+  return { id, name, createdAt: now, updatedAt: now, deletedAt: null };
 }
 
 class FakeRepository {
@@ -27,13 +27,16 @@ class FakeRepository {
   }
   async update(id: string, data: { name?: string }) {
     const current = this.store.get(id);
-    if (!current) return null;
+    if (!current || current.deletedAt) return null;
     const next = makeEntity(id, data.name ?? current.name);
     this.store.set(id, next);
     return next;
   }
-  async delete(id: string) {
-    return this.store.delete(id);
+  async softDelete(id: string) {
+    const current = this.store.get(id);
+    if (!current || current.deletedAt) return false;
+    this.store.set(id, { ...current, deletedAt: new Date() });
+    return true;
   }
 }
 
@@ -65,10 +68,11 @@ describe('DepartmentsService', () => {
     await expect(service.update(MISSING_ID, { name: 'Support' })).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('removes a department and throws for an unknown id', async () => {
+  it('keeps a removed department readable, but no longer editable or removable', async () => {
     const created = await service.create({ name: 'Sales' });
     await service.remove(created.id);
-    expect(repository.store.size).toBe(0);
+    await expect(service.get(created.id)).resolves.toMatchObject({ name: 'Sales', deletedAt: expect.any(Date) });
+    await expect(service.update(created.id, { name: 'Support' })).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.remove(created.id)).rejects.toBeInstanceOf(NotFoundException);
   });
 });

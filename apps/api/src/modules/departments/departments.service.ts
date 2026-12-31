@@ -32,6 +32,6 @@ export class DepartmentsService {
   }
 
   async remove(id: string): Promise<void> {
-    if (!(await this.repository.delete(id))) throw new NotFoundException();
+    if (!(await this.repository.softDelete(id))) throw new NotFoundException();
   }
 }
