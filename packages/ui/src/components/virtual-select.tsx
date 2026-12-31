@@ -45,7 +45,10 @@ interface VirtualSelectProps {
   isDisabled?: boolean;
   renderOption?: (option: VirtualSelectOption) => ReactNode;
   className?: string;
+  id?: string;
   "aria-label"?: string;
+  "aria-invalid"?: true;
+  "aria-describedby"?: string;
 }
 
 interface VirtualMultiSelectProps extends Omit<VirtualSelectProps, "value" | "onValueChange"> {
@@ -265,7 +268,7 @@ function VirtualSelect({
   isDisabled,
   renderOption,
   className,
-  "aria-label": ariaLabel,
+  ...triggerProps
 }: VirtualSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
@@ -282,7 +285,7 @@ function VirtualSelect({
         <VirtualSelectTrigger
           isOpen={isOpen}
           isPlaceholder={!selected}
-          aria-label={ariaLabel}
+          {...triggerProps}
           disabled={isDisabled}
           className={className}
         >
@@ -324,7 +327,7 @@ function VirtualMultiSelect({
   isDisabled,
   renderOption,
   className,
-  "aria-label": ariaLabel,
+  ...triggerProps
 }: VirtualMultiSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
@@ -364,7 +367,7 @@ function VirtualMultiSelect({
         <VirtualSelectTrigger
           isOpen={isOpen}
           isPlaceholder={count === 0}
-          aria-label={ariaLabel}
+          {...triggerProps}
           disabled={isDisabled}
           className={className}
         >
