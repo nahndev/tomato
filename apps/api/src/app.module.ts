@@ -21,6 +21,7 @@ import { JobsModule } from './modules/jobs/jobs.module';
 import { MapsModule } from './modules/maps/maps.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { RolesModule } from './modules/roles/roles.module';
+import { TestKitsModule } from './modules/test-kits/test-kits.module';
 import { TodosModule } from './modules/todos/todos.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -49,6 +50,7 @@ import { UsersModule } from './modules/users/users.module';
     CertificationTypesModule,
     CertificationsModule,
     TodosModule,
+    TestKitsModule,
   ],
 })
 export class AppModule {}

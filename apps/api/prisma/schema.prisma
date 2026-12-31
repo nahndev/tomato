@@ -365,6 +365,34 @@ model Map {
   @@map("maps")
 }
 
+model TestKit {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  name      String
+  questions Question[]
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@map("test_kits")
+}
+
+model Question {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  testKitId String   @map("test_kit_id") @db.Uuid
+  testKit   TestKit  @relation(fields: [testKitId], references: [id], onDelete: Cascade)
+  type      String
+  content   String
+  /// `QuestionOption[]` (`questions.types.ts`): empty for a type without options.
+  options   Json     @default("[]")
+  /// `QuestionAnswer` (`questions.types.ts`): the shape depends on `type`.
+  answer    Json
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([testKitId, position])
+  @@map("questions")
+}
+
 model DebeziumSignal {
   id   String  @id @db.VarChar(42)
   type String  @db.VarChar(32)
