@@ -6,7 +6,7 @@ import {
   WidgetType,
 } from "@/shared/constants/template.constants";
 import type { TemplateSnapshot } from "@/shared/types/template.types";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TemplateForm } from "./template-form";
@@ -166,6 +166,7 @@ class MeasuringResizeObserver {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -282,28 +283,29 @@ describe("TemplateForm", () => {
     expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
   });
 
-  it("shows a pending change as running while its apply is recent", () => {
+  it("shows a pending change as running after a click on apply, until it times out", () => {
+    vi.useFakeTimers();
     vi.stubGlobal("ResizeObserver", MeasuringResizeObserver);
     dependencies.targets = { "s1:refer:user-0000aaaa": "removed" };
-    render(
-      <TemplateForm
-        snapshot={REFER_SNAPSHOT}
-        values={{ people: [], refer: new Date().toISOString() }}
-        onChange={vi.fn()}
-      />,
-    );
+    render(<TemplateForm snapshot={REFER_SNAPSHOT} values={{ people: [] }} onChange={vi.fn()} />);
+    const applyButton = screen.getByRole("button", { name: "Apply" });
 
+    fireEvent.click(applyButton);
     expect(screen.getByText("Deleting submission…")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+    expect(applyButton).toBeDisabled();
+
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(screen.getByText("Will delete submission")).toBeInTheDocument();
+    expect(applyButton).toBeEnabled();
   });
 
-  it("falls back to the pending change once its apply is stale", () => {
+  it("does not show a pending change as running because of an earlier apply", () => {
     vi.stubGlobal("ResizeObserver", MeasuringResizeObserver);
     dependencies.targets = {};
     render(
       <TemplateForm
         snapshot={REFER_SNAPSHOT}
-        values={{ people: ["user-0000bbbb"], refer: "2020-01-01T00:00:00.000Z" }}
+        values={{ people: ["user-0000bbbb"], refer: new Date().toISOString() }}
         onChange={vi.fn()}
       />,
     );
