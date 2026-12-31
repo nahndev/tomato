@@ -20,6 +20,7 @@ export * from './components/sonner';
 export { toast } from 'sonner';
 export * from './components/tabs';
 export * from './components/popover';
+export * from './components/collapsible';
 export * from './components/hover-card';
 export * from './components/tooltip';
 export * from './components/avatar';
