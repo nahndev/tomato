@@ -13,7 +13,8 @@
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "client:register": "tsx prisma/register-client.ts"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.8",

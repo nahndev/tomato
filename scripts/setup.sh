@@ -33,5 +33,6 @@ pnpm --filter @tomato/iam-api migrate:deploy
 
 pnpm --filter @tomato/iam-api^... build
 pnpm db:seed:iam
+pnpm register:web
 
 echo "Done. Set GEMINI_AI_KEY in apps/copilot/.env if it is empty, then run: pnpm main:dev and pnpm iam:dev (or pnpm dev for every app). Log in as admin@tomato.com with SEED_ADMIN_PASSWORD of apps/iam-api/.env"

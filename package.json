@@ -24,7 +24,8 @@
     "migrate:storage": "pnpm --filter @tomato/storage migrate",
     "migrate:iam": "pnpm --filter @tomato/iam-api migrate",
     "db:seed": "pnpm --filter @tomato/api db:seed",
-    "db:seed:iam": "pnpm --filter @tomato/iam-api db:seed"
+    "db:seed:iam": "pnpm --filter @tomato/iam-api db:seed",
+    "register:web": "node scripts/register-web-client.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.9",
