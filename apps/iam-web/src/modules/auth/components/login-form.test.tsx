@@ -1,4 +1,5 @@
 import { ErrorCode } from "@/shared/constants/error-code.constants";
+import { startLogin } from "@/shared/lib/login-url";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AxiosError, type AxiosResponse } from "axios";
@@ -7,12 +8,13 @@ import { login } from "../services/auth.service";
 import { LoginForm } from "./login-form";
 
 vi.mock("../services/auth.service", () => ({ login: vi.fn() }));
+vi.mock("@/shared/lib/login-url", () => ({ startLogin: vi.fn() }));
 
 const createError = (code: ErrorCode) =>
   new AxiosError("", undefined, undefined, undefined, { data: { error: { code } } } as AxiosResponse);
 
 async function submit() {
-  render(<LoginForm interactionId="interaction-1" onBack={vi.fn()} />);
+  render(<LoginForm interactionId="interaction-1" />);
   await userEvent.type(screen.getByLabelText("Email"), "ann@tomato.com");
   await userEvent.type(screen.getByLabelText("Password"), "a-password");
   await userEvent.click(screen.getByRole("button", { name: "Log in" }));
@@ -48,6 +50,12 @@ describe("LoginForm", () => {
     vi.mocked(login).mockRejectedValue(createError(ErrorCode.NOT_FOUND));
     await submit();
     expect(await screen.findByText("This login has expired")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+  });
+
+  it("starts a login when opened without an interaction", () => {
+    render(<LoginForm interactionId={null} />);
+    expect(startLogin).toHaveBeenCalledOnce();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   });
 });

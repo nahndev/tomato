@@ -13,8 +13,3 @@ export interface LoginInput {
   email: string;
   password: string;
 }
-
-export interface LoginMethodProps {
-  interactionId: string;
-  onBack: () => void;
-}

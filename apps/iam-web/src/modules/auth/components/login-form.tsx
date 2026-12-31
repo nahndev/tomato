@@ -4,9 +4,9 @@ import { FormField } from "@/shared/components/form-field";
 import { FormHeading } from "@/shared/components/form-heading";
 import { ErrorCode } from "@/shared/constants/error-code.constants";
 import { getApiErrorCode } from "@/shared/lib/api-client";
-import { Button, Typography } from "@tomato/ui";
-import { type FormEvent, useState } from "react";
-import type { LoginMethodProps } from "../auth.types";
+import { startLogin } from "@/shared/lib/login-url";
+import { Button, Spinner, Typography } from "@tomato/ui";
+import { type FormEvent, useEffect, useState } from "react";
 import { login } from "../services/auth.service";
 
 function describeError(error: unknown) {
@@ -21,12 +21,22 @@ function describeError(error: unknown) {
   }
 }
 
-export function LoginForm({ interactionId, onBack }: LoginMethodProps) {
+interface LoginFormProps {
+  interactionId: string | null;
+}
+
+export function LoginForm({ interactionId }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
+
+  useEffect(() => {
+    if (!interactionId) startLogin();
+  }, [interactionId]);
+
+  if (!interactionId) return <Spinner className="mx-auto" />;
 
   if (isExpired)
     return (
@@ -43,12 +53,12 @@ export function LoginForm({ interactionId, onBack }: LoginMethodProps) {
       </div>
     );
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent, id: string) {
     event.preventDefault();
     setIsSubmitting(true);
     setError(null);
     try {
-      window.location.assign(await login(interactionId, { email, password }));
+      window.location.assign(await login(id, { email, password }));
     } catch (caught) {
       if (getApiErrorCode(caught) === ErrorCode.NOT_FOUND) setIsExpired(true);
       setError(describeError(caught));
@@ -57,7 +67,7 @@ export function LoginForm({ interactionId, onBack }: LoginMethodProps) {
   }
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
+    <form onSubmit={(event) => void handleSubmit(event, interactionId)} className="flex flex-col gap-4">
       <FormHeading title="Log in" description="Use your Tomato account." />
       <FormField
         label="Email"
@@ -81,9 +91,6 @@ export function LoginForm({ interactionId, onBack }: LoginMethodProps) {
       />
       <Button type="submit" disabled={!email || !password || isSubmitting}>
         <Typography>Log in</Typography>
-      </Button>
-      <Button type="button" variant="ghost" onClick={onBack} disabled={isSubmitting}>
-        <Typography>Other ways to log in</Typography>
       </Button>
       <Typography as="p" className="text-sm text-muted-foreground">
         Forgot your password? Ask an administrator for a new link.
