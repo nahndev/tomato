@@ -6,6 +6,7 @@ export * from './components/page-navigation';
 export * from './components/page-sidebar';
 export * from './components/search-bar';
 export * from './components/sidebar-nav';
+export * from './components/sidebar-shell';
 export * from './hooks/use-search-value';
 export * from './system.constants';
 export * from './system.utils';

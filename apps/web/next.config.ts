@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
     // Rewrites cut request bodies at 10 MB by default.
     proxyClientMaxBodySize: STORAGE_FILE_MAX_SIZE + MULTIPART_OVERHEAD,
   },
+  async redirects() {
+    return [
+      {
+        source: "/system/departments/:path+",
+        destination: "/departments/:path+",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
