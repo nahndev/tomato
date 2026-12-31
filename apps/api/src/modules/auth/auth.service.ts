@@ -7,7 +7,7 @@ import { SessionsService } from '../sessions/sessions.service';
 import { UsersService } from '../users/users.service';
 import type { UserSetting, UserWithRelations } from '../users/users.types';
 import { LoginError, NEXT_MAX_LENGTH, RETRY_STATE_PREFIX } from './auth.constants';
-import type { FinishedLogin, LogoutResult, SessionUser, StartedLogin } from './auth.types';
+import type { FinishedLogin, SessionUser, StartedLogin } from './auth.types';
 import type { LoginQueryDto } from './dto/login-query.dto';
 
 const loginCookieSchema = z.object({ nonce: z.string(), codeVerifier: z.string(), next: z.string() });
@@ -67,16 +67,8 @@ export class AuthService {
     }
   }
 
-  async logout(token: string | null): Promise<LogoutResult> {
-    const homeUrl = new URL('/', this.webUrl).href;
-    const idToken = token && (await this.sessionsService.delete(token));
-    if (!idToken) return { redirectTo: homeUrl };
-    try {
-      return { redirectTo: await this.iamClient.getLogoutUrl(idToken) };
-    } catch (error) {
-      this.logger.error(error);
-      return { redirectTo: homeUrl };
-    }
+  async logout(token: string | null): Promise<void> {
+    if (token) await this.sessionsService.delete(token);
   }
 
   getErrorUrl(error: LoginError): string {

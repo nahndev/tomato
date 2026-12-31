@@ -1,4 +1,6 @@
 export const SESSION_COOKIE = 'tomato_session';
+/** Tells the web login page to wait for a click: IAM is still logged in and would open a session at once. */
+export const LOGGED_OUT_COOKIE = 'tomato_logged_out';
 export const INTERNAL_KEY_HEADER = 'x-internal-key';
 
 /** `?error=` of the web login page. */

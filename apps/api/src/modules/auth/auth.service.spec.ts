@@ -10,9 +10,9 @@ import { AuthService } from './auth.service';
 const WEB_URL = 'https://web.test';
 const CHECKS = { state: 'state-1', nonce: 'nonce-1', codeVerifier: 'verifier-1' };
 const IDENTITY = { accountId: 'account-1', email: 'ada@tomato.dev' };
-const TOKENS = { refreshToken: 'refresh-1', idToken: 'id-1', accessExpiresAt: new Date() };
+const TOKENS = { refreshToken: 'refresh-1', accessExpiresAt: new Date() };
 
-const iamClient = { startLogin: vi.fn(), finishLogin: vi.fn(), getLogoutUrl: vi.fn() };
+const iamClient = { startLogin: vi.fn(), finishLogin: vi.fn() };
 const sessions = { create: vi.fn(), delete: vi.fn() };
 const users = { findByAccount: vi.fn() };
 const config = { get: () => WEB_URL } as unknown as ConfigService<Env, true>;
@@ -34,7 +34,6 @@ describe('AuthService', () => {
     Logger.overrideLogger(false);
     iamClient.startLogin.mockResolvedValue({ ...CHECKS, url: 'https://iam.test/oauth/authorize' });
     iamClient.finishLogin.mockResolvedValue({ identity: IDENTITY, tokens: TOKENS });
-    iamClient.getLogoutUrl.mockImplementation(async (idToken: string) => `https://iam.test/logout?${idToken}`);
     users.findByAccount.mockResolvedValue({ id: 'user-1' });
     sessions.create.mockResolvedValue('session-token');
   });
@@ -95,13 +94,10 @@ describe('AuthService', () => {
     expect(sessions.create).not.toHaveBeenCalled();
   });
 
-  it('logs out of IAM too, and still logs out when IAM is down', async () => {
-    sessions.delete.mockResolvedValue('id-1');
-    expect(await service.logout('token')).toEqual({ redirectTo: 'https://iam.test/logout?id-1' });
-    iamClient.getLogoutUrl.mockRejectedValue(new ServiceUnavailableException());
-    expect(await service.logout('token')).toEqual({ redirectTo: `${WEB_URL}/` });
-    expect(sessions.delete).toHaveBeenCalledTimes(2);
-    expect(await service.logout(null)).toEqual({ redirectTo: `${WEB_URL}/` });
+  it('ends only the session of the app', async () => {
+    await service.logout('token');
+    await service.logout(null);
+    expect(sessions.delete).toHaveBeenCalledExactlyOnceWith('token');
   });
 
   it('returns nothing when IAM is down', async () => {

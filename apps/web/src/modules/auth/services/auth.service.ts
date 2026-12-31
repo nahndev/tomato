@@ -9,10 +9,9 @@ export function getLoginUrl({ next, isSwitchingAccount }: { next?: string; isSwi
   return `${API_BASE_URL}/auth/login?${params}`;
 }
 
-/** Returns the page to open to log out of IAM too. */
-export async function logout(): Promise<string> {
-  const { data } = await apiClient.post<{ redirectTo: string }>("/auth/logout");
-  return data.redirectTo;
+/** Logs out of this app only: IAM stays logged in. */
+export async function logout(): Promise<void> {
+  await apiClient.post("/auth/logout");
 }
 
 export async function getCurrentUser(): Promise<User> {

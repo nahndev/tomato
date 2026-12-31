@@ -27,7 +27,8 @@ export function AccountMenu({ isIconOnly, className }: AccountMenuProps) {
 
   async function handleLogout() {
     try {
-      window.location.assign(await logout());
+      await logout();
+      window.location.assign("/login");
     } catch {
       toast.error("Could not log out");
     }

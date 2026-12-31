@@ -22,7 +22,3 @@ export interface FinishedLogin {
   redirectTo: string;
   sessionToken: string | null;
 }
-
-export interface LogoutResult {
-  redirectTo: string;
-}

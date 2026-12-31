@@ -16,6 +16,16 @@ describe("LoginRedirect", () => {
     expect(screen.getByRole("link", { name: "Try again" })).toHaveAttribute("href", "/rest/core/auth/login?");
   });
 
+  it("waits for the user after a logout, as IAM would log them in again", () => {
+    render(<LoginRedirect next="/todos" isLoggedOut />);
+    expect(getRefresh()).toBeUndefined();
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/rest/core/auth/login?next=%2Ftodos");
+    expect(screen.getByRole("link", { name: "Use another account" })).toHaveAttribute(
+      "href",
+      "/rest/core/auth/login?next=%2Ftodos&switchAccount=true",
+    );
+  });
+
   it("offers another account when this one has no access", () => {
     render(<LoginRedirect error="no-access" />);
     expect(getRefresh()).toBeUndefined();

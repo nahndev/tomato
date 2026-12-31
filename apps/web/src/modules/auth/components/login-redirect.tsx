@@ -5,10 +5,36 @@ import { getLoginUrl } from "../services/auth.service";
 interface LoginRedirectProps {
   next?: string;
   error?: string;
+  isLoggedOut?: boolean;
 }
 
-export function LoginRedirect({ next, error }: LoginRedirectProps) {
+export function LoginRedirect({ next, error, isLoggedOut }: LoginRedirectProps) {
   const hasNoAccess = error === LoginError.NO_ACCESS;
+
+  if (!error && isLoggedOut) {
+    return (
+      <div className="flex w-full max-w-sm flex-col gap-4 rounded-lg bg-card p-6 shadow-card">
+        <div className="flex flex-col gap-1">
+          <Typography as="h1" className="text-lg font-semibold">
+            You are logged out
+          </Typography>
+          <Typography as="p" className="text-sm text-muted-foreground">
+            Your Tomato account may still be logged in to other apps.
+          </Typography>
+        </div>
+        <Button asChild>
+          <a href={getLoginUrl({ next })}>
+            <Typography>Log in</Typography>
+          </a>
+        </Button>
+        <Button asChild variant="ghost">
+          <a href={getLoginUrl({ next, isSwitchingAccount: true })}>
+            <Typography>Use another account</Typography>
+          </a>
+        </Button>
+      </div>
+    );
+  }
 
   if (!error) {
     return (

@@ -13,7 +13,6 @@ const createConfig = (secret: string) => ({ get: () => secret }) as unknown as C
 const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
 const createTokens = (id: number, minutes: number) => ({
   refreshToken: `refresh-${id}`,
-  idToken: `id-${id}`,
   accessExpiresAt: minutesFromNow(minutes),
 });
 
@@ -37,7 +36,6 @@ class FakeRepository {
   async delete(tokenHash: string) {
     const row = [...this.rows.values()].find((item) => item.tokenHash === tokenHash);
     if (row) this.rows.delete(row.id);
-    return row ?? null;
   }
 }
 
@@ -60,10 +58,10 @@ describe('SessionsService', () => {
     vi.useRealTimers();
   });
 
-  it('stores neither the session token nor the IAM tokens in clear', async () => {
+  it('stores neither the session token nor the IAM token in clear', async () => {
     const token = await createService().create('user-1', createTokens(1, 15));
     const stored = JSON.stringify([...repository.rows.values()]);
-    for (const secret of [token, 'refresh-1', 'id-1']) expect(stored).not.toContain(secret);
+    for (const secret of [token, 'refresh-1']) expect(stored).not.toContain(secret);
   });
 
   it('reads the user of a session without calling IAM', async () => {
@@ -86,11 +84,12 @@ describe('SessionsService', () => {
     const users = await Promise.all([1, 2, 3].map(() => service.authenticate(token)));
     expect(users.every((user) => user?.userId === 'user-1')).toBe(true);
     expect(refresh).toHaveBeenCalledTimes(1);
-    expect(refresh).toHaveBeenLastCalledWith({ refreshToken: 'refresh-1', idToken: 'id-1' });
+    expect(refresh).toHaveBeenLastCalledWith('refresh-1');
 
     await service.authenticate(token);
-    expect(refresh).toHaveBeenLastCalledWith({ refreshToken: 'refresh-2', idToken: 'id-2' });
-    expect(await service.delete(token)).toBe('id-3');
+    expect(refresh).toHaveBeenLastCalledWith('refresh-2');
+    await service.delete(token);
+    expect(await service.authenticate(token)).toBeNull();
   });
 
   it('lasts 30 days from the last refresh', async () => {

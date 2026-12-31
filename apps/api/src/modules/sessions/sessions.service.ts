@@ -63,11 +63,8 @@ export class SessionsService {
     );
   }
 
-  /** Returns the ID token of the session, needed to log out of IAM. */
-  async delete(token: string): Promise<string | null> {
-    const session = await this.repository.delete(hashToken(token));
-    const tokens = session && this.decrypt(session.tokens);
-    return tokens?.idToken ?? null;
+  delete(token: string): Promise<void> {
+    return this.repository.delete(hashToken(token));
   }
 
   private async findActive(where: { id: string } | { tokenHash: string }): Promise<SessionWithUser | null> {
@@ -82,30 +79,30 @@ export class SessionsService {
     const refresh = this.repository
       .renew(id, async (session) => {
         if (isFresh(session)) return { tokens: session.tokens, accessExpiresAt: session.accessExpiresAt };
-        const tokens = this.decrypt(session.tokens);
-        const renewed = tokens && (await this.iamClient.refresh(tokens));
-        return renewed && { ...this.encrypt(renewed), expiresAt: getExpiry() };
+        const refreshToken = this.decrypt(session.tokens);
+        const renewed = refreshToken && (await this.iamClient.refresh(refreshToken));
+        return renewed ? { ...this.encrypt(renewed), expiresAt: getExpiry() } : null;
       })
       .finally(() => this.refreshes.delete(id));
     this.refreshes.set(id, refresh);
     return refresh;
   }
 
-  private encrypt({ refreshToken, idToken, accessExpiresAt }: IamTokens): SessionTokensData {
+  private encrypt({ refreshToken, accessExpiresAt }: IamTokens): SessionTokensData {
     const iv = randomBytes(IV_LENGTH);
     const cipher = createCipheriv(CIPHER, this.key, iv);
-    const content = Buffer.concat([cipher.update(JSON.stringify({ refreshToken, idToken })), cipher.final()]);
+    const content = Buffer.concat([cipher.update(JSON.stringify({ refreshToken })), cipher.final()]);
     return { tokens: Buffer.concat([iv, cipher.getAuthTag(), content]).toString('base64'), accessExpiresAt };
   }
 
-  /** Null when `AUTH_SECRET` has changed. */
-  private decrypt(value: string): Pick<IamTokens, 'refreshToken' | 'idToken'> | null {
+  /** Returns the refresh token; null when `AUTH_SECRET` has changed. */
+  private decrypt(value: string): string | null {
     const data = Buffer.from(value, 'base64');
     try {
       const decipher = createDecipheriv(CIPHER, this.key, data.subarray(0, IV_LENGTH), { authTagLength: TAG_LENGTH });
       decipher.setAuthTag(data.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH));
       const content = Buffer.concat([decipher.update(data.subarray(IV_LENGTH + TAG_LENGTH)), decipher.final()]);
-      return JSON.parse(content.toString()) as Pick<IamTokens, 'refreshToken' | 'idToken'>;
+      return (JSON.parse(content.toString()) as Pick<IamTokens, 'refreshToken'>).refreshToken;
     } catch {
       return null;
     }

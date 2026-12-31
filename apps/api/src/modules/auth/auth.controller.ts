@@ -7,9 +7,9 @@ import { IamClient } from '../sessions/iam.client';
 import { SESSION_COOKIE_MAX_AGE_MS } from '../sessions/sessions.constants';
 import { UserSettingDto } from '../users/dto/user-setting.dto';
 import type { UserWithRelations } from '../users/users.types';
-import { LOGIN_COOKIE_PREFIX, LOGIN_MAX_AGE_MS, LoginError, SESSION_COOKIE } from './auth.constants';
+import { LOGIN_COOKIE_PREFIX, LOGGED_OUT_COOKIE, LOGIN_MAX_AGE_MS, LoginError, SESSION_COOKIE } from './auth.constants';
 import { AuthService } from './auth.service';
-import type { LogoutResult, SessionUser } from './auth.types';
+import type { SessionUser } from './auth.types';
 import { getCookie } from './auth.utils';
 import { CurrentUser } from './current-user.decorator';
 import { LoginQueryDto } from './dto/login-query.dto';
@@ -61,17 +61,19 @@ export class AuthController {
     if (cookie) response.clearCookie(cookieName, this.loginCookie);
     if (sessionToken) {
       response.cookie(SESSION_COOKIE, sessionToken, { ...this.sessionCookie, maxAge: SESSION_COOKIE_MAX_AGE_MS });
+      response.clearCookie(LOGGED_OUT_COOKIE, this.sessionCookie);
     }
     response.redirect(redirectTo);
   }
 
   @Post('logout')
   @IsPublic()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'End the session; the browser must then open `redirectTo` to log out of IAM' })
-  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<LogoutResult> {
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'End the session of this app only: IAM and the other apps stay logged in' })
+  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
     response.clearCookie(SESSION_COOKIE, this.sessionCookie);
-    return this.authService.logout(getCookie(request, SESSION_COOKIE));
+    response.cookie(LOGGED_OUT_COOKIE, 'true', { ...this.sessionCookie, maxAge: SESSION_COOKIE_MAX_AGE_MS });
+    await this.authService.logout(getCookie(request, SESSION_COOKIE));
   }
 
   @Get('me')

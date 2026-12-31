@@ -16,7 +16,6 @@ export interface SessionRenewal extends SessionTokensData {
 
 export interface IamTokens {
   refreshToken: string;
-  idToken: string;
   accessExpiresAt: Date;
 }
 

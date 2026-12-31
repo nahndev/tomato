@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaErrorCode, PrismaService, isPrismaError } from '../../common';
+import { PrismaService } from '../../common';
 import type { Session } from '../../generated/prisma/client';
 import { REFRESH_TRANSACTION } from './sessions.constants';
 import type { SessionRenewal, SessionTokensData, SessionWithUser } from './sessions.types';
@@ -39,12 +39,7 @@ export class SessionsRepository {
     }, REFRESH_TRANSACTION);
   }
 
-  async delete(tokenHash: string): Promise<Session | null> {
-    try {
-      return await this.prisma.session.delete({ where: { tokenHash } });
-    } catch (error) {
-      if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) return null;
-      throw error;
-    }
+  async delete(tokenHash: string): Promise<void> {
+    await this.prisma.session.deleteMany({ where: { tokenHash } });
   }
 }

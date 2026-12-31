@@ -9,14 +9,12 @@ import type { IamIdentity, IamLoginChecks, IamLoginOptions, IamTokens } from './
 export class IamClient {
   private readonly logger = new Logger(IamClient.name);
   private readonly issuer: URL;
-  private readonly webUrl: string;
   readonly redirectUri: URL;
   private configuration?: Promise<oidc.Configuration>;
 
   constructor(private readonly config: ConfigService<Env, true>) {
     this.issuer = new URL(config.get('IAM_ISSUER', { infer: true }));
-    this.webUrl = config.get('WEB_URL', { infer: true });
-    this.redirectUri = new URL('/rest/core/auth/callback', this.webUrl);
+    this.redirectUri = new URL('/rest/core/auth/callback', config.get('WEB_URL', { infer: true }));
   }
 
   async startLogin({ isSwitchingAccount, statePrefix = '' }: IamLoginOptions): Promise<IamLoginChecks & { url: string }> {
@@ -56,10 +54,10 @@ export class IamClient {
   }
 
   /** Null when IAM ended the session. */
-  async refresh({ refreshToken, idToken }: Pick<IamTokens, 'refreshToken' | 'idToken'>): Promise<IamTokens | null> {
+  async refresh(refreshToken: string): Promise<IamTokens | null> {
     const configuration = await this.getConfiguration();
     try {
-      return this.toTokens(await oidc.refreshTokenGrant(configuration, refreshToken), idToken);
+      return this.toTokens(await oidc.refreshTokenGrant(configuration, refreshToken));
     } catch (error) {
       if (error instanceof oidc.ResponseBodyError && error.error === 'invalid_grant') return null;
       this.logger.error(error);
@@ -67,22 +65,10 @@ export class IamClient {
     }
   }
 
-  async getLogoutUrl(idToken: string): Promise<string> {
-    return oidc.buildEndSessionUrl(await this.getConfiguration(), {
-      id_token_hint: idToken,
-      post_logout_redirect_uri: new URL('/', this.webUrl).href,
-    }).href;
-  }
-
-  private toTokens(
-    response: oidc.TokenEndpointResponse & oidc.TokenEndpointResponseHelpers,
-    previousIdToken?: string,
-  ): IamTokens {
-    const idToken = response.id_token ?? previousIdToken;
-    if (!response.refresh_token || !idToken) throw new UnauthorizedException();
+  private toTokens(response: oidc.TokenEndpointResponse & oidc.TokenEndpointResponseHelpers): IamTokens {
+    if (!response.refresh_token) throw new UnauthorizedException();
     return {
       refreshToken: response.refresh_token,
-      idToken,
       accessExpiresAt: new Date(Date.now() + (response.expiresIn() ?? 0) * 1000),
     };
   }
