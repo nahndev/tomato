@@ -47,8 +47,8 @@ The account pages of `iam-web` use the `iam-web` client with `response_type=none
 2. The api keeps the nonce, PKCE verifier and `next` in a `tomato_login_<state>` cookie (1 hour) and redirects to IAM.
 3. `GET /auth/callback` exchanges the code, finds the user and opens a session (`tomato_session` cookie), then opens `next`. Only pages of `WEB_URL` are accepted.
 
-- **User**: found by `users.account_id`. The first login links the user with the same email if it has no account yet; the email is never used afterwards. Without a user → `/login?error=no-access`; any other failure → `/login?error=failed`.
-- **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM refresh token, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out. It lasts 30 days from its last refresh, like the IAM session it extends; the cookie lasts 400 days, as only the stored session decides.
+- **User**: found by `users.account_id`, the `sub` of the ID token as text. The first login links the user with the same email if it has no account yet; the email is never used afterwards. Without a user → `/login?error=no-access`; any other failure → `/login?error=failed`.
+- **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM refresh token, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out. IAM alone decides how long it lasts, by accepting or refusing the refresh; the row and its cookie end after 400 days, the most browsers keep a cookie.
 - **Refresh**: when the access token has expired, the next request refreshes it, once for parallel requests. A refusal ends the session (`401`); IAM unreachable → `503` and the session is kept. Open event streams check their session every minute.
 - **Logout**: `POST /auth/logout` ends the session of the web only; IAM and the other apps stay logged in. `Continue with SSO` then does not ask for the password while the IAM session is alive, `Use another account` does. To log out of IAM, use `/account`.
 
@@ -84,7 +84,7 @@ The type cannot change afterwards. To connect an app, give its OpenID Connect li
 
 ## Sessions and tokens
 
-- A session and refresh tokens last 30 days since their last use, access and ID tokens 15 minutes. Refreshing a token or using the pages of `iam-web` extends the session. The `tomato_iam_session` cookie lasts 400 days: only the stored session decides. A refresh token works once; using it again revokes the grant.
+- A session and refresh tokens last 30 days since their last use, access and ID tokens 15 minutes. Refreshing a token or using the pages of `iam-web` extends the session. The `iam_session` cookie lasts 400 days: only the stored session decides. A refresh token works once; using it again revokes the grant.
 - Tokens belong to the session they were issued in: deleting it refuses the next refresh, so apps lose access within 15 minutes.
 - Disabling an account or using a set-password link deletes all of its sessions. Changing the password keeps only the current one.
 - `/oauth/logout` with a valid `id_token_hint` logs out at once; without it, the user must confirm.
@@ -121,4 +121,8 @@ Passwords have 12 to 200 characters.
 
 `IAM_COOKIE_KEYS` and `IAM_SIGNING_KEYS` (base64 PKCS#8 RSA) are comma-separated lists: the first key signs, the others are still accepted. To rotate a key, put the new one first and remove the old one after 30 days; browsers whose cookie an old cookie key signed must log in again. `node scripts/iam-keys.mjs <env file>` generates the empty ones.
 
-`pnpm db:seed:iam` reads the `SEED_*` variables. It creates the admin account, whose password it never changes afterwards, and the `tomato-web` client, which it does not change afterwards either: edit it in `/admin/clients`. It always updates the built-in `iam-web` client. Change `SEED_ADMIN_PASSWORD` and `SEED_WEB_CLIENT_SECRET` outside of development.
+`pnpm db:seed:iam` reads the `SEED_*` variables. It creates the admin account, whose password it never changes afterwards, and always updates the built-in `iam-web` client. It knows no other app. Change `SEED_ADMIN_PASSWORD` outside of development.
+
+`pnpm register:web` registers the web in development, from `WEB_URL`, `IAM_CLIENT_ID` and `IAM_CLIENT_SECRET` of `apps/api/.env`. It keeps an existing client: edit it in `/admin/clients`. In production, create the client in `/admin/clients` and copy its ID and secret to the api. It runs `client:register` of `iam-api`, which registers any confidential client from its `CLIENT_*` variables.
+
+`NEXT_PUBLIC_IAM_NAME` of `iam-web` is the name shown on its pages; `NEXT_PUBLIC_ACCOUNT_URL` of the web is the account page its menu opens. Both are read at build time.
