@@ -1,10 +1,10 @@
 import { Button, cn, ConfirmDialog, DataTable, Typography, type DataTableColumn } from "@tomato/ui";
 import { useTimeAgo } from "@tomato/use-relative-time";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { IdCardIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { DepartmentColumn } from "../department.constants";
 import type { Department } from "../department.types";
-import { getDepartmentHref } from "../department.utils";
+import { getDepartmentHref, getHrmHref } from "../department.utils";
 
 const COLUMNS: DataTableColumn[] = [
   { id: DepartmentColumn.NAME, label: "NAME", size: { width: 3 } },
@@ -56,6 +56,11 @@ export function DepartmentTable({ departments, onEdit, onDelete }: DepartmentTab
       renderRowActions={(department) =>
         !department.deletedAt && (
           <>
+            <Button asChild variant="ghost" size="icon-xs" className="text-muted-foreground">
+              <a href={getHrmHref(department.id)} aria-label={`Open the HRM of ${department.name}`}>
+                <IdCardIcon />
+              </a>
+            </Button>
             <Button
               variant="ghost"
               size="icon-xs"

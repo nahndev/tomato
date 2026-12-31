@@ -7,3 +7,5 @@ export const DepartmentColumn = {
   UPDATED: "updated",
 } as const;
 export type DepartmentColumn = (typeof DepartmentColumn)[keyof typeof DepartmentColumn];
+
+export const HRM_URL = process.env.NEXT_PUBLIC_HRM_URL ?? "http://localhost:3010";
