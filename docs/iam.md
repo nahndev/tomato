@@ -26,7 +26,7 @@ Expired rows are deleted every hour.
 
 1. The app sends the browser to `/oauth/authorize` (authorization code, PKCE required, scope `openid email`).
 2. Without a session, IAM redirects to `/rest/interactions/:uid`, then to `/login?interaction=<uid>` of `iam-web`.
-3. The page posts `{ email, password }` to `/rest/interactions/:uid/login`, then opens the returned `redirectTo`. The interaction cookie is limited to that path.
+3. The page lists the login methods (`LoginMethods`, only SSO for now). SSO asks for the email and password and posts `{ email, password }` to `/rest/interactions/:uid/login`, then opens the returned `redirectTo`. The interaction cookie is limited to that path.
 4. The app exchanges the code at `/oauth/token` (`client_secret_basic`; a public client sends only its `client_id`). The ID token holds `sub` (account id) and `email`.
 
 | Login error | Meaning |
@@ -45,10 +45,10 @@ The account pages of `iam-web` use the `iam-web` client with `response_type=none
 
 1. Without a session, `proxy.ts` opens `/login?next=<page>`, which opens `GET /rest/core/auth/login?next=`.
 2. The api keeps the nonce, PKCE verifier and `next` in a `tomato_login_<state>` cookie (1 hour) and redirects to IAM.
-3. `GET /auth/callback` exchanges the code, finds the user and opens a session (`tomato_session` cookie, 7 days), then opens `next`. Only pages of `WEB_URL` are accepted.
+3. `GET /auth/callback` exchanges the code, finds the user and opens a session (`tomato_session` cookie), then opens `next`. Only pages of `WEB_URL` are accepted.
 
 - **User**: found by `users.account_id`. The first login links the user with the same email if it has no account yet; the email is never used afterwards. Without a user → `/login?error=no-access`; any other failure → `/login?error=failed`.
-- **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM tokens, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out.
+- **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM tokens, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out. It lasts 30 days from its last refresh, like the IAM session it extends; the cookie lasts 400 days, as only the stored session decides.
 - **Refresh**: when the access token has expired, the next request refreshes it, once for parallel requests. A refusal ends the session (`401`); IAM unreachable → `503` and the session is kept. Open event streams check their session every minute.
 - **Logout**: `POST /auth/logout` deletes the session and returns `{ redirectTo }`, the IAM logout page, to open in the browser.
 
@@ -84,7 +84,7 @@ The type cannot change afterwards. To connect an app, give its OpenID Connect li
 
 ## Sessions and tokens
 
-- A session (`tomato_iam_session` cookie) and refresh tokens last 7 days, access and ID tokens 15 minutes. A refresh token works once; using it again revokes the grant.
+- A session and refresh tokens last 30 days since their last use, access and ID tokens 15 minutes. Refreshing a token or using the pages of `iam-web` extends the session. The `tomato_iam_session` cookie lasts 400 days: only the stored session decides. A refresh token works once; using it again revokes the grant.
 - Tokens belong to the session they were issued in: deleting it refuses the next refresh, so apps lose access within 15 minutes.
 - Disabling an account or using a set-password link deletes all of its sessions. Changing the password keeps only the current one.
 - `/oauth/logout` with a valid `id_token_hint` logs out at once; without it, the user must confirm.
@@ -111,7 +111,7 @@ Passwords have 12 to 200 characters.
 
 | Path | Purpose |
 | --- | --- |
-| `/login?interaction=` | login form, opened by the login flow only |
+| `/login?interaction=` | login page of every app: the login methods, then the form of the chosen one. Without `interaction` it starts a login that ends on `/account` |
 | `/set-password#token=` | set the password with a one-time link |
 | `/account` | change the password, list and log out sessions |
 | `/admin/accounts` | search, create, enable, disable accounts, change their role, issue links; admins only |
@@ -119,6 +119,6 @@ Passwords have 12 to 200 characters.
 
 ## Configuration
 
-`IAM_COOKIE_KEYS` and `IAM_SIGNING_KEYS` (base64 PKCS#8 RSA) are comma-separated lists: the first key signs, the others are still accepted. To rotate a key, put the new one first and remove the old one after 7 days. `node scripts/iam-keys.mjs <env file>` generates the empty ones.
+`IAM_COOKIE_KEYS` and `IAM_SIGNING_KEYS` (base64 PKCS#8 RSA) are comma-separated lists: the first key signs, the others are still accepted. To rotate a key, put the new one first and remove the old one after 30 days; browsers whose cookie an old cookie key signed must log in again. `node scripts/iam-keys.mjs <env file>` generates the empty ones.
 
 `pnpm db:seed:iam` reads the `SEED_*` variables. It creates the admin account, whose password it never changes afterwards, and the `tomato-web` client, which it does not change afterwards either: edit it in `/admin/clients`. It always updates the built-in `iam-web` client. Change `SEED_ADMIN_PASSWORD` and `SEED_WEB_CLIENT_SECRET` outside of development.
