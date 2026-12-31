@@ -11,7 +11,7 @@
 ## 2. Overview
 
 - Monorepo: **pnpm workspaces + Turborepo**
-- `apps/`: runnable applications (web, api, collab, copilot, authorize, storage, iam-api, iam-web)
+- `apps/`: runnable applications (web, api, collab, copilot, authorize, storage, iam-api, iam-web, hrm-api, hrm-web)
 - `packages/`: libraries shared between modules
 - `modules/` (optional): individual business modules, each may have its own web + api parts
 
@@ -34,6 +34,8 @@
 │   ├── storage/                # NestJS + Prisma: files and folders of users and departments (own database)
 │   ├── iam-api/                # NestJS + Prisma: accounts and OAuth2 / OpenID Connect login (own database)
 │   ├── iam-web/                # Next.js: login page and account manager, on top of iam-api
+│   ├── hrm-api/                # NestJS + Prisma: people of each department (own database, departments synced by CDC)
+│   ├── hrm-web/                # Next.js: HRM pages, on top of hrm-api
 │   └── api/                    # NestJS
 │       └── src/
 │           ├── modules/
@@ -70,7 +72,7 @@ First-time setup: `scripts/setup.sh`. Other helper commands: [scripts/README.md]
 
 ```bash
 pnpm install
-pnpm dev        # everything: web (http://localhost:3000) + api (http://localhost:3001/rest) + collab (ws://localhost:3003, http://localhost:3005) + copilot (http://localhost:3004) + storage (http://localhost:3006/rest) + iam-api (http://localhost:3007/rest) + iam-web (http://localhost:3008)
+pnpm dev        # everything: web (http://localhost:3000) + api (http://localhost:3001/rest) + collab (ws://localhost:3003, http://localhost:3005) + copilot (http://localhost:3004) + storage (http://localhost:3006/rest) + iam-api (http://localhost:3007/rest) + iam-web (http://localhost:3008) + hrm-api (http://localhost:3009/rest) + hrm-web (http://localhost:3010)
 pnpm build
 pnpm start      # build if needed, then run the production builds of every app
 pnpm lint
@@ -84,6 +86,7 @@ Usually only a part of the project is needed. Each command runs in its own termi
 | --- | --- |
 | `pnpm main:dev` | web, api, collab: enough for most of the work, with `pnpm iam:dev` for the login |
 | `pnpm iam:dev` | iam-web, iam-api: login and accounts; the web needs it to log in |
+| `pnpm hrm:dev` | hrm-web, hrm-api: the HRM; needs `pnpm iam:dev` to log in |
 | `pnpm storage:dev` | storage: files, avatars and images in the web |
 | `pnpm copilot:dev` | copilot: the assistant panel in the web |
 | `pnpm authorize:dev` | authorize: SpiceDB sync (needs Kafka and SpiceDB) |
@@ -91,14 +94,14 @@ Usually only a part of the project is needed. Each command runs in its own termi
 
 - Scripts run through Turborepo; `packages/*` are built (tsup → `dist/`) before the apps use them.
 - Database (api): `docker compose up -d` starts PostgreSQL (plus Kafka, Debezium and SpiceDB for the authorize app, see [docs/cdc.md](docs/cdc.md)); copy `apps/api/.env.example` → `apps/api/.env` (`DATABASE_URL`, `COLLAB_URL`, `STORAGE_URL`, `WEB_URL`, `IAM_*`; `pnpm register:web` registers `IAM_CLIENT_ID` and `IAM_CLIENT_SECRET` in IAM), then `pnpm migrate` (dev migration; `pnpm --filter @tomato/api migrate:deploy` in production). `pnpm db:seed` creates the `Tomato` department and its `admin@tomato.com` user (safe to rerun). `pnpm generate` regenerates the Prisma client in `apps/api/src/generated` (gitignored); it also runs on install/build/dev.
-- Web environment variables: copy `apps/web/.env.example` → `apps/web/.env.local` (`API_URL`, `NEXT_PUBLIC_COLLAB_URL`, `COPILOT_URL`, `STORAGE_URL`, `NEXT_PUBLIC_ACCOUNT_URL`).
+- Web environment variables: copy `apps/web/.env.example` → `apps/web/.env.local` (`API_URL`, `NEXT_PUBLIC_COLLAB_URL`, `COPILOT_URL`, `STORAGE_URL`, `NEXT_PUBLIC_ACCOUNT_URL`, `NEXT_PUBLIC_HRM_URL`).
 - The api listens on `PORT` (default `3001`) with the `/rest` prefix, e.g. `GET /rest/health`. Swagger UI is served at `/rest/docs`. The web app reaches it through the `/rest/core/:path*` rewrite in `apps/web/next.config.ts`.
-- The collab app (`apps/collab`) serves the template editor's realtime websocket on `COLLAB_WS_PORT` and a small HTTP API (template snapshot export, used by the api to publish) on `COLLAB_HTTP_PORT`; it pushes live submission values to the api at `API_URL` (all required); copy `apps/collab/.env.example` → `apps/collab/.env`. Drafts are stored as files in `COLLAB_DATA_DIR`. The copilot app (`apps/copilot`) serves the CopilotKit runtime at `/copilotkit` on `COPILOT_PORT`; copy `apps/copilot/.env.example` → `apps/copilot/.env` and set `GEMINI_AI_KEY`. The api, collab and copilot validate their env at startup (`@tomato/config`, zod) and refuse to start when a variable is missing or invalid: every variable listed in their `.env.example` is required, there are no defaults. The authorize app (`apps/authorize`) consumes the Debezium change events and writes SpiceDB relationships; copy `apps/authorize/.env.example` → `apps/authorize/.env`, see [docs/authorize.md](docs/authorize.md). The storage app (`apps/storage`) has its own database and syncs groups from Kafka (it starts without it); copy `apps/storage/.env.example` → `apps/storage/.env`, then `pnpm --filter @tomato/storage migrate:deploy`, see [docs/storage.md](docs/storage.md). The iam app (`apps/iam-api`) has its own database, `iam`; copy `apps/iam-api/.env.example` → `apps/iam-api/.env`, fill its keys with `node scripts/iam-keys.mjs apps/iam-api/.env`, then `pnpm --filter @tomato/iam-api migrate:deploy` and `pnpm db:seed:iam`; `pnpm register:web` then registers the web as its client. Its pages are in `apps/iam-web`; copy `apps/iam-web/.env.example` → `apps/iam-web/.env.local` (`IAM_API_URL`, `NEXT_PUBLIC_IAM_NAME`), see [docs/iam.md](docs/iam.md). See [docs/template-editor.md](docs/template-editor.md) and [docs/board-submission.md](docs/board-submission.md).
+- The collab app (`apps/collab`) serves the template editor's realtime websocket on `COLLAB_WS_PORT` and a small HTTP API (template snapshot export, used by the api to publish) on `COLLAB_HTTP_PORT`; it pushes live submission values to the api at `API_URL` (all required); copy `apps/collab/.env.example` → `apps/collab/.env`. Drafts are stored as files in `COLLAB_DATA_DIR`. The copilot app (`apps/copilot`) serves the CopilotKit runtime at `/copilotkit` on `COPILOT_PORT`; copy `apps/copilot/.env.example` → `apps/copilot/.env` and set `GEMINI_AI_KEY`. The api, collab and copilot validate their env at startup (`@tomato/config`, zod) and refuse to start when a variable is missing or invalid: every variable listed in their `.env.example` is required, there are no defaults. The authorize app (`apps/authorize`) consumes the Debezium change events and writes SpiceDB relationships; copy `apps/authorize/.env.example` → `apps/authorize/.env`, see [docs/authorize.md](docs/authorize.md). The storage app (`apps/storage`) has its own database and syncs groups from Kafka (it starts without it); copy `apps/storage/.env.example` → `apps/storage/.env`, then `pnpm --filter @tomato/storage migrate:deploy`, see [docs/storage.md](docs/storage.md). The iam app (`apps/iam-api`) has its own database, `iam`; copy `apps/iam-api/.env.example` → `apps/iam-api/.env`, fill its keys with `node scripts/iam-keys.mjs apps/iam-api/.env`, then `pnpm --filter @tomato/iam-api migrate:deploy` and `pnpm db:seed:iam`; `pnpm register:web` then registers the web as its client. Its pages are in `apps/iam-web`; copy `apps/iam-web/.env.example` → `apps/iam-web/.env.local` (`IAM_API_URL`, `NEXT_PUBLIC_IAM_NAME`), see [docs/iam.md](docs/iam.md). The HRM (`apps/hrm-api`, `apps/hrm-web`) has its own database, `hrm`, see [docs/hrm.md](docs/hrm.md#setup). See [docs/template-editor.md](docs/template-editor.md) and [docs/board-submission.md](docs/board-submission.md).
 
 ## 4. Shared Packages
 
 - `@tomato/protocol`: the shared meaning between apps: id/color/room/document/refer formats and Json column operations, framework- and language-independent; spec and what belongs there in [packages/protocol/README.md](packages/protocol/README.md)
-- `@tomato/config`: env validation (zod) + `@nestjs/config` module for Nest apps (api, collab, copilot, authorize, storage, iam-api)
+- `@tomato/config`: env validation (zod) + `@nestjs/config` module for Nest apps (api, collab, copilot, authorize, storage, iam-api, hrm-api)
 - `@tomato/events`: in-process domain events for Nest apps: `EventsModule` (global), `EventBusService.emit(new SomethingEvent())`, `@OnDomainEvent(SomethingEvent)`; events extend `DomainEvent` and are routed by class name (unique per app)
 - `@tomato/use-relative-time`: React hooks for date/time text relative to now, each re-rendering when its text changes (`useTimeAgo` → `5 minutes ago`, `useRelativeDay` → `Today` / `22/12`, `useRelativeDayTime` → `Tomorrow 14:00`, `useLate` → `2 min late`); they take a `Date`, an ISO string or nothing (→ `null`)
 - `@tomato/time-parser`: date/time detection in free text, framework-free: `parseTimeText(input, now)` → `{ text, date, tokens }` (`22/12`, `14:00`, `3pm`, `tomorrow`, `friday`, `Now + 2d`, `Yesterday - 8h`), `findTimeTokens` → the detected ranges
