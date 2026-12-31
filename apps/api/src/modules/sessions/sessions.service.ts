@@ -14,7 +14,6 @@ const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
-const getExpiry = () => new Date(Date.now() + SESSION_MAX_AGE_MS);
 const isFresh = ({ accessExpiresAt }: { accessExpiresAt: Date }) => accessExpiresAt.getTime() > Date.now();
 
 @Injectable()
@@ -38,7 +37,7 @@ export class SessionsService {
     await this.repository.create({
       tokenHash: hashToken(token),
       userId,
-      expiresAt: getExpiry(),
+      expiresAt: new Date(Date.now() + SESSION_MAX_AGE_MS),
       ...this.encrypt(tokens),
     });
     return token;
@@ -81,7 +80,7 @@ export class SessionsService {
         if (isFresh(session)) return { tokens: session.tokens, accessExpiresAt: session.accessExpiresAt };
         const refreshToken = this.decrypt(session.tokens);
         const renewed = refreshToken && (await this.iamClient.refresh(refreshToken));
-        return renewed ? { ...this.encrypt(renewed), expiresAt: getExpiry() } : null;
+        return renewed ? this.encrypt(renewed) : null;
       })
       .finally(() => this.refreshes.delete(id));
     this.refreshes.set(id, refresh);

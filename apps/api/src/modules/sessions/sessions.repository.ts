@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common';
 import type { Session } from '../../generated/prisma/client';
 import { REFRESH_TRANSACTION } from './sessions.constants';
-import type { SessionRenewal, SessionTokensData, SessionWithUser } from './sessions.types';
+import type { SessionTokensData, SessionWithUser } from './sessions.types';
 
 @Injectable()
 export class SessionsRepository {
@@ -27,7 +27,7 @@ export class SessionsRepository {
    * Locks the row while `renew` runs, as a refresh token works only once.
    * Deletes the session when it returns null; returns whether the session remains.
    */
-  renew(id: string, renew: (session: Session) => Promise<SessionRenewal | null>): Promise<boolean> {
+  renew(id: string, renew: (session: Session) => Promise<SessionTokensData | null>): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM sessions WHERE id = ${id}::uuid FOR UPDATE`;
       const session = await tx.session.findUnique({ where: { id } });

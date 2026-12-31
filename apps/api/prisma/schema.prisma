@@ -153,8 +153,8 @@ model User {
   name         String
   familyName   String?       @map("family_name")
   email        String        @unique
-  /// IAM account; set by the first login with the same email.
-  accountId    String?       @unique @map("account_id") @db.Uuid
+  /// `sub` of the IAM account, in any format; set by the first login with the same email.
+  accountId    String?       @unique @map("account_id")
   sessions     Session[]
   tel          String?
   avatarFileId String?       @map("avatar_file_id") @db.Uuid

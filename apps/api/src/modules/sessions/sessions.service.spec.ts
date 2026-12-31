@@ -7,7 +7,7 @@ import type { IamClient } from './iam.client';
 import { SESSION_MAX_AGE_MS, SESSION_WATCH_INTERVAL_MS } from './sessions.constants';
 import type { SessionsRepository } from './sessions.repository';
 import { SessionsService } from './sessions.service';
-import type { SessionRenewal } from './sessions.types';
+import type { SessionTokensData } from './sessions.types';
 
 const createConfig = (secret: string) => ({ get: () => secret }) as unknown as ConfigService<Env, true>;
 const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
@@ -25,7 +25,7 @@ class FakeRepository {
     const row = [...this.rows.values()].find((item) => item.id === id || item.tokenHash === tokenHash);
     return row && row.expiresAt > new Date() ? { ...row, user: { departmentId: 'department-1' } } : null;
   }
-  async renew(id: string, renew: (session: Session) => Promise<SessionRenewal | null>) {
+  async renew(id: string, renew: (session: Session) => Promise<SessionTokensData | null>) {
     const row = this.rows.get(id);
     if (!row) return false;
     const data = await renew(row);
@@ -92,21 +92,14 @@ describe('SessionsService', () => {
     expect(await service.authenticate(token)).toBeNull();
   });
 
-  it('lasts 30 days from the last refresh', async () => {
+  it('lets IAM decide how long an unused session lasts', async () => {
     vi.useFakeTimers();
     const service = createService();
     const token = await service.create('user-1', createTokens(1, 15));
-    const getExpiry = () => repository.rows.get('session-1')?.expiresAt.getTime();
-    const createdExpiry = Date.now() + SESSION_MAX_AGE_MS;
 
-    vi.advanceTimersByTime(10 * 60_000);
-    await service.authenticate(token);
-    expect(getExpiry()).toBe(createdExpiry);
-
-    vi.advanceTimersByTime(SESSION_MAX_AGE_MS - 20 * 60_000);
+    vi.advanceTimersByTime(90 * 24 * 60 * 60_000);
     refresh.mockResolvedValueOnce(createTokens(2, 15));
     expect(await service.authenticate(token)).not.toBeNull();
-    expect(getExpiry()).toBe(Date.now() + SESSION_MAX_AGE_MS);
 
     vi.advanceTimersByTime(SESSION_MAX_AGE_MS);
     expect(await service.authenticate(token)).toBeNull();

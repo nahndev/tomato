@@ -9,11 +9,6 @@ export interface SessionTokensData {
   accessExpiresAt: Date;
 }
 
-export interface SessionRenewal extends SessionTokensData {
-  /** Absent when the session was already fresh. */
-  expiresAt?: Date;
-}
-
 export interface IamTokens {
   refreshToken: string;
   accessExpiresAt: Date;
