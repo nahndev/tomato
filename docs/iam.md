@@ -26,7 +26,7 @@ Expired rows are deleted every hour.
 
 1. The app sends the browser to `/oauth/authorize` (authorization code, PKCE required, scope `openid email`).
 2. Without a session, IAM redirects to `/rest/interactions/:uid`, then to `/login?interaction=<uid>` of `iam-web`.
-3. The page lists the login methods (`LoginMethods`, only SSO for now). SSO asks for the email and password and posts `{ email, password }` to `/rest/interactions/:uid/login`, then opens the returned `redirectTo`. The interaction cookie is limited to that path.
+3. The page asks for the email and password and posts `{ email, password }` to `/rest/interactions/:uid/login`, then opens the returned `redirectTo`. The interaction cookie is limited to that path.
 4. The app exchanges the code at `/oauth/token` (`client_secret_basic`; a public client sends only its `client_id`). The ID token holds `sub` (account id) and `email`.
 
 | Login error | Meaning |
@@ -43,14 +43,14 @@ The account pages of `iam-web` use the `iam-web` client with `response_type=none
 
 `apps/api` is the client `tomato-web`; IAM tokens never reach the browser.
 
-1. Without a session, `proxy.ts` opens `/login?next=<page>`, which opens `GET /rest/core/auth/login?next=`.
+1. Without a session, `proxy.ts` opens `/login?next=<page>`, which lists the login methods and waits for a click. SSO opens `GET /rest/core/auth/login?next=`; PIN and RFID are screens only and log nobody in yet.
 2. The api keeps the nonce, PKCE verifier and `next` in a `tomato_login_<state>` cookie (1 hour) and redirects to IAM.
 3. `GET /auth/callback` exchanges the code, finds the user and opens a session (`tomato_session` cookie), then opens `next`. Only pages of `WEB_URL` are accepted.
 
 - **User**: found by `users.account_id`. The first login links the user with the same email if it has no account yet; the email is never used afterwards. Without a user → `/login?error=no-access`; any other failure → `/login?error=failed`.
 - **Session**: the `sessions` table of the api holds the hash of the cookie and the IAM refresh token, encrypted with `AUTH_SECRET`. Changing `AUTH_SECRET` logs everyone out. It lasts 30 days from its last refresh, like the IAM session it extends; the cookie lasts 400 days, as only the stored session decides.
 - **Refresh**: when the access token has expired, the next request refreshes it, once for parallel requests. A refusal ends the session (`401`); IAM unreachable → `503` and the session is kept. Open event streams check their session every minute.
-- **Logout**: `POST /auth/logout` ends the session of the web only; IAM and the other apps stay logged in. It sets the `tomato_logged_out` cookie, so `/login` waits for a click instead of logging in again at once; the next login clears it. `Log in` does not ask for the password while the IAM session is alive, `Use another account` does. To log out of IAM, use `/account`.
+- **Logout**: `POST /auth/logout` ends the session of the web only; IAM and the other apps stay logged in. `Continue with SSO` then does not ask for the password while the IAM session is alive, `Use another account` does. To log out of IAM, use `/account`.
 
 To add a person: create the account in `/admin/accounts` and pass on its link, and create the user with the same email in the department workspace. Until the first login, changing the user's email changes which account gets linked.
 
@@ -111,7 +111,7 @@ Passwords have 12 to 200 characters.
 
 | Path | Purpose |
 | --- | --- |
-| `/login?interaction=` | login page of every app: the login methods, then the form of the chosen one. Without `interaction` it starts a login that ends on `/account` |
+| `/login?interaction=` | email and password form, for every app that logs in through IAM. Without `interaction` it starts a login that ends on `/account` |
 | `/set-password#token=` | set the password with a one-time link |
 | `/account` | change the password, list and log out sessions |
 | `/admin/accounts` | search, create, enable, disable accounts, change their role, issue links; admins only |
