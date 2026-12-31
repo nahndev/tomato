@@ -14,10 +14,10 @@ import {
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiUuidParam, ListQueryDto } from '../../common';
 import type { PaginatedResponse } from '../../common';
-import type { User } from '../../generated/prisma/client';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
+import type { UserWithJobs } from './users.types';
 
 @ApiTags('users')
 @ApiUuidParam('departmentId')
@@ -30,7 +30,7 @@ export class UsersController {
   list(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,
     @Query() query: ListQueryDto,
-  ): Promise<PaginatedResponse<User>> {
+  ): Promise<PaginatedResponse<UserWithJobs>> {
     return this.usersService.list(departmentId, query);
   }
 
@@ -40,7 +40,7 @@ export class UsersController {
   get(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<User> {
+  ): Promise<UserWithJobs> {
     return this.usersService.get(departmentId, id);
   }
 
@@ -49,7 +49,7 @@ export class UsersController {
   create(
     @Param('departmentId', ParseUUIDPipe) departmentId: string,
     @Body() dto: CreateUserDto,
-  ): Promise<User> {
+  ): Promise<UserWithJobs> {
     return this.usersService.create(departmentId, dto);
   }
 
@@ -60,7 +60,7 @@ export class UsersController {
     @Param('departmentId', ParseUUIDPipe) departmentId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserDto,
-  ): Promise<User> {
+  ): Promise<UserWithJobs> {
     return this.usersService.update(departmentId, id, dto);
   }
 

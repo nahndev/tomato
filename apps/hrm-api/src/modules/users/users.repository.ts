@@ -1,7 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaErrorCode, PrismaService, isPrismaError } from '../../common';
-import type { Prisma, User } from '../../generated/prisma/client';
-import type { UserData } from './users.types';
+import type { Prisma } from '../../generated/prisma/client';
+import { USER_INCLUDE } from './users.constants';
+import type { UserData, UserWithJobs } from './users.types';
 
 @Injectable()
 export class UsersRepository {
@@ -13,7 +14,7 @@ export class UsersRepository {
     search: string,
     skip: number,
     take: number,
-  ): Promise<{ items: User[]; total: number }> {
+  ): Promise<{ items: UserWithJobs[]; total: number }> {
     const where: Prisma.UserWhereInput = {
       departmentId,
       AND: search
@@ -25,30 +26,49 @@ export class UsersRepository {
         }),
     };
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.user.findMany({ where, orderBy: [{ name: 'asc' }, { id: 'asc' }], skip, take }),
+      this.prisma.user.findMany({
+        where,
+        include: USER_INCLUDE,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip,
+        take,
+      }),
       this.prisma.user.count({ where }),
     ]);
     return { items, total };
   }
 
-  findById(departmentId: string, id: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { id, departmentId } });
+  findById(departmentId: string, id: string): Promise<UserWithJobs | null> {
+    return this.prisma.user.findUnique({ where: { id, departmentId }, include: USER_INCLUDE });
   }
 
-  async create(departmentId: string, data: UserData): Promise<User> {
+  async create(departmentId: string, data: UserData, jobIds: string[]): Promise<UserWithJobs> {
     try {
-      return await this.prisma.user.create({ data: { ...data, departmentId } });
+      return await this.prisma.user.create({
+        data: { ...data, departmentId, jobs: { create: jobIds.map((jobId) => ({ jobId })) } },
+        include: USER_INCLUDE,
+      });
     } catch (error) {
-      throw this.toConflict(error);
+      throw this.toHttpError(error);
     }
   }
 
-  async update(departmentId: string, id: string, data: Partial<UserData>): Promise<User | null> {
+  /** `jobIds` replaces all the jobs, in the same transaction. */
+  async update(
+    departmentId: string,
+    id: string,
+    data: Partial<UserData>,
+    jobIds?: string[],
+  ): Promise<UserWithJobs | null> {
     try {
-      return await this.prisma.user.update({ where: { id, departmentId }, data });
+      return await this.prisma.user.update({
+        where: { id, departmentId },
+        data: { ...data, jobs: jobIds && { deleteMany: {}, create: jobIds.map((jobId) => ({ jobId })) } },
+        include: USER_INCLUDE,
+      });
     } catch (error) {
       if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) return null;
-      throw this.toConflict(error);
+      throw this.toHttpError(error);
     }
   }
 
@@ -66,7 +86,10 @@ export class UsersRepository {
     }
   }
 
-  private toConflict(error: unknown): unknown {
-    return isPrismaError(error, PrismaErrorCode.UNIQUE_VIOLATION) ? new ConflictException() : error;
+  private toHttpError(error: unknown): unknown {
+    if (isPrismaError(error, PrismaErrorCode.UNIQUE_VIOLATION)) return new ConflictException();
+    // A job deleted after it was checked.
+    if (isPrismaError(error, PrismaErrorCode.FOREIGN_KEY_VIOLATION)) return new NotFoundException();
+    return error;
   }
 }

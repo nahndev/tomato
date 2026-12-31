@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsEmail, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import { IsName, NAME_MAX_LENGTH, NAME_MIN_LENGTH, Trim } from '../../../common';
-import { EMAIL_MAX_LENGTH, USER_EID_MAX_LENGTH, USER_TEL_PATTERN } from '../users.constants';
+import { EMAIL_MAX_LENGTH, USER_EID_MAX_LENGTH, USER_MAX_JOBS, USER_TEL_PATTERN } from '../users.constants';
 
 export class CreateUserDto {
   @ApiProperty({ minLength: NAME_MIN_LENGTH, maxLength: NAME_MAX_LENGTH })
@@ -15,6 +15,14 @@ export class CreateUserDto {
   @IsEmail()
   @MaxLength(EMAIL_MAX_LENGTH)
   email!: string;
+
+  @ApiProperty({ type: [String], format: 'uuid', minItems: 1, maxItems: USER_MAX_JOBS })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(USER_MAX_JOBS)
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  jobIds!: string[];
 
   @ApiPropertyOptional({ type: String, nullable: true, minLength: 1, maxLength: USER_EID_MAX_LENGTH })
   @IsOptional()

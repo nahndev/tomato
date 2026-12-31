@@ -4,6 +4,7 @@ export * from './http-exception.filter';
 export * from './dto/list-query.dto';
 export * from './dto/pagination-query.dto';
 export * from './swagger/api-uuid-param.decorator';
+export * from './validation/is-date-only.decorator';
 export * from './validation/is-name.decorator';
 export * from './validation/trim.decorator';
 export * from './validation/validation.pipe';

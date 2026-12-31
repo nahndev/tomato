@@ -19,6 +19,13 @@ export class DepartmentsService {
     return entity;
   }
 
+  /** For what a deleted department no longer accepts. */
+  async getActive(id: string): Promise<Department> {
+    const entity = await this.get(id);
+    if (entity.deletedAt) throw new NotFoundException();
+    return entity;
+  }
+
   /** Idempotent: CDC events can be replayed. */
   sync(department: SyncedDepartment): Promise<void> {
     return this.repository.upsert(department);
