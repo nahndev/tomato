@@ -49,7 +49,6 @@ export interface SystemNavLink {
   label: string;
   href: string;
   icon: NavIcon;
-  children?: readonly SystemNavLink[];
 }
 
 export interface SystemNavGroup {
