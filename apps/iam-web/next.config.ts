@@ -4,6 +4,9 @@ const IAM_API_URL = process.env.IAM_API_URL ?? "http://localhost:3007";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  experimental: {
+    agentUpgrade: "security",
+  },
   async headers() {
     return [
       {
