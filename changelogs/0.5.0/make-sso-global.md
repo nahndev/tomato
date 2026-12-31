@@ -36,6 +36,7 @@ Login duration
 - [ ] The SSO method calls IAM
 - [ ] SSO keeps the user logged in for 30 days, extended each time they use an app: only 30 days without use ask for the login again
 - [ ] Disabling an account, changing its password or revoking a session still cuts off access within 15 minutes
+- [ ] Logging out of the web ends only the web session: IAM and the other apps stay logged in, and the web stays logged out until the user clicks `Log in`
 
 ## Solutions
 
@@ -53,6 +54,11 @@ Login page (`apps/iam-web`, `modules/auth`)
 - [x] `/login` opened directly, without `?interaction=`, starts a login with `startLogin()` and ends on `/account`, instead of showing `This login has expired`. That message stays for an interaction that IAM refuses (`404`)
 - [x] `iam-api` keeps `POST /interactions/:uid/login` for the password. A later method gets its own endpoint and ends with the same `OauthProviderService.finishLogin`, so the apps do not change
 - [x] `apps/web` keeps `/login` only as the redirect to IAM and the `No access` / `Could not log in` page. A new app only has to be registered in `/admin/clients`
+
+Logout of the web only (replaces the logout of 0.4.0, which also ended the IAM session)
+
+- [x] `POST /auth/logout` deletes the web session and returns `204`. The api no longer stores the ID token, which only the IAM logout needed
+- [x] It sets a `tomato_logged_out` cookie, cleared by the next login. While it exists, `/login` shows `You are logged out` with `Log in` and `Use another account`, instead of opening IAM, which would log the user in again at once (also from another open tab)
 
 30 days, sliding: `apps/iam-api`
 
