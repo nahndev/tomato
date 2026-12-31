@@ -7,7 +7,6 @@ import { parseEnv } from 'node:util';
 
 const APPS = {
   web: { name: 'Tomato', envFile: 'apps/api/.env', urlKey: 'WEB_URL', callback: '/rest/core/auth/callback' },
-  hrm: { name: 'Tomato HRM', envFile: 'apps/hrm-api/.env', urlKey: 'HRM_WEB_URL', callback: '/rest/auth/callback' },
 };
 
 const app = APPS[process.argv[2]];
