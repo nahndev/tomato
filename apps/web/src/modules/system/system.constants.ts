@@ -49,6 +49,7 @@ export interface SystemNavLink {
   label: string;
   href: string;
   icon: NavIcon;
+  children?: readonly SystemNavLink[];
 }
 
 export interface SystemNavGroup {
@@ -71,6 +72,7 @@ export const SYSTEM_NAV_ITEMS: readonly SystemNavGroup[] = [
     label: "Management",
     children: [
       { label: "Maps", href: "/system/maps", icon: NavIcon.MAP },
+      { label: "Departments", href: "/system/departments", icon: NavIcon.BUILDING },
       { label: "Settings", href: "/system/settings", icon: NavIcon.SETTINGS },
     ],
   },

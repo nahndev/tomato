@@ -1,18 +1,17 @@
 import { BoardMenu } from "@/modules/board";
-import { DepartmentMenu } from "@/modules/department";
 import { DepartmentFastMenu } from "@/modules/department-workspace";
-import { AppLayout, AppSidebar } from "@/modules/system";
+import { AppLayout } from "@/modules/system";
 import type { ReactNode } from "react";
+import { WorkspaceSidebar } from "./workspace-sidebar";
 
 export default function SystemLayout({ children }: { children: ReactNode }) {
   return (
     <AppLayout
       sidebar={
-        <AppSidebar>
+        <WorkspaceSidebar>
           <DepartmentFastMenu />
           <BoardMenu />
-          <DepartmentMenu />
-        </AppSidebar>
+        </WorkspaceSidebar>
       }
     >
       {children}
