@@ -1,0 +1,86 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  /// Trimmed and lower-case (`IsAccountEmail`).
+  email        String         @unique
+  /// argon2id; null until the account sets its first password.
+  passwordHash String?        @map("password_hash")
+  /// `AccountStatus` (`@tomato/constants`).
+  status       String         @default("active")
+  /// `AccountRole` (`@tomato/constants`).
+  role         String         @default("member")
+  tokens       AccountToken[]
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("accounts")
+}
+
+/// One-time set-password links.
+model AccountToken {
+  tokenHash String   @id @map("token_hash")
+  accountId String   @map("account_id") @db.Uuid
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([accountId])
+  @@map("account_tokens")
+}
+
+model OauthClient {
+  /// The OAuth2 `client_id`.
+  id                     String   @id
+  name                   String
+  /// Null for a public client.
+  secretHash             String?  @map("secret_hash")
+  redirectUris           String[] @map("redirect_uris")
+  postLogoutRedirectUris String[] @map("post_logout_redirect_uris")
+  /// `OauthResponseType` (`oauth.constants.ts`).
+  responseType           String   @default("code") @map("response_type")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("oauth_clients")
+}
+
+/// Storage of `oidc-provider`: sessions, interactions, grants, codes and tokens.
+model OauthPayload {
+  model      String
+  id         String
+  payload    Json
+  accountId  String?   @map("account_id")
+  /// The session a `Session` row is, or a token was issued in.
+  sessionUid String?   @map("session_uid")
+  grantId    String?   @map("grant_id")
+  userAgent  String?   @map("user_agent")
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+  expiresAt  DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([model, id])
+  @@index([accountId])
+  @@index([sessionUid])
+  @@index([grantId])
+  @@index([expiresAt])
+  @@map("oauth_payloads")
+}
+
+model LoginAttempt {
+  key       String   @id
+  count     Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("login_attempts")
+}
